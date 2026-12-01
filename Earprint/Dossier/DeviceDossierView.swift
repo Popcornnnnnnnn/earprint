@@ -656,6 +656,11 @@ struct DeviceDossierView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(
+                            grade.hasRecentData
+                                ? AppLanguage.current.text("30-day Ear Grade, %@ out of 10, %@", grade.scoreText, AppLanguage.current.text(grade.label))
+                                : AppLanguage.current.text("30-day Ear Grade, ungraded")
+                        )
                     }
 
                     Rectangle()

@@ -1,10 +1,10 @@
-# App Store Release Checklist for Earprint v1.1.0 (build 15)
+# App Store Release Checklist for Earprint v1.1.0 (build 16)
 
 App `com.popcornnn.earprint` · widget extension `com.popcornnn.earprint.widgets` · App Group `group.com.popcornnn.earprint`.
 
 Earprint v1.1.0 ships **100% free with zero In-App Purchases** so early collectors can unlock every feature immediately without friction.
 
-## v1.1.0 (build 15) release gates
+## v1.1.0 (build 16) release gates
 
 ### App Store Connect
 
@@ -29,8 +29,8 @@ Earprint v1.1.0 ships **100% free with zero In-App Purchases** so early collecto
 
 ### Final Release archive
 
-- [ ] Confirm `project.yml` and the generated Release settings use `MARKETING_VERSION = 1.1.0` and `CURRENT_PROJECT_VERSION = 15`. Run `EarprintTests` and archive the exact release commit with the Release configuration.
-- [ ] Check the archived `Earprint.app` and embedded widget extension for bundle version `1.1.0` and build `15`. Confirm the read-only HealthKit purpose strings and `ITSAppUsesNonExemptEncryption = NO`.
+- [ ] Confirm `project.yml` and the generated Release settings use `MARKETING_VERSION = 1.1.0` and `CURRENT_PROJECT_VERSION = 16`. Run `EarprintTests` and archive the exact release commit with the Release configuration.
+- [ ] Check the archived `Earprint.app` and embedded widget extension for bundle version `1.1.0` and build `16`. Confirm the read-only HealthKit purpose strings and `ITSAppUsesNonExemptEncryption = NO`.
 - [ ] Confirm the Release code requests only Headphone Audio Levels with `toShare: []` and excludes the DEBUG-only HealthKit seeder. Inspect the binary with `nm -u` and verify zero HealthKit write, save, or delete symbols (filtering out the read-only `HKAnchoredObjectQueryDescriptor.Result.deletedObjects.getter` delta property). Check the Objective-C selector table for direct HealthKit save/delete calls.
 - [ ] Confirm the Release `Earprint.app`, including the embedded extension, contains zero `.storekit` or `l10n-*.json` files.
 - [ ] Upload the verified archive, confirm TestFlight export compliance, and complete the smoke tests above on the uploaded build before submitting to App Review.

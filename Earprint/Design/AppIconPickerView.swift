@@ -798,7 +798,7 @@ struct CreditsView: View {
                     Text("Not affiliated with Apple Inc.")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.primaryText)
-                    Text("Earprint is an independent app and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, AirPods Max, and Beats are trademarks of Apple Inc.")
+                    Text("Earprint is an independent app and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, and AirPods Max are trademarks of Apple Inc. Beats is a trademark of Beats Electronics, LLC.")
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

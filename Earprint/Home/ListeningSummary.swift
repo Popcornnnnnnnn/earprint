@@ -286,12 +286,16 @@ struct SplitMix64 {
 
 extension Double {
     /// 2820 minutes -> "47h 0m", 149418 minutes -> "2,490h 18m"
-    var minutesText: String {
+    func minutesText(in language: AppLanguage) -> String {
         let total = Int(self.rounded())
-        guard total >= 60 else { return AppLanguage.current.text("%lldm", total) }
+        guard total >= 60 else { return language.text("%lldm", total) }
         let hours = total / 60
         let mins = total % 60
         let hoursText = hours >= 1000 ? hours.formatted() : "\(hours)"
-        return AppLanguage.current.text("%@h %lldm", hoursText, mins)
+        return language.text("%@h %lldm", hoursText, mins)
+    }
+
+    var minutesText: String {
+        minutesText(in: .current)
     }
 }

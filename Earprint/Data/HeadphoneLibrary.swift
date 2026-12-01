@@ -183,12 +183,11 @@ final class HeadphoneLibrary: ObservableObject {
         return cachedCombinedSummary
     }
 
-    private static func localizedSamplePrimary(now: Date, calendar: Calendar) -> ListeningSummary {
+    static func localizedSamplePrimary(now: Date, calendar: Calendar) -> ListeningSummary {
         var summary = SampleData.summary
         summary.periodLabel = DateText.weekRange(endingAt: now, calendar: calendar)
-        if let parsed = DateText.parse("2026.10.30", dateFormat: "yyyy.MM.dd", calendar: calendar) {
-            summary.firstUse = DateText.dotted(parsed, calendar: calendar)
-        }
+        summary.periodEndDate = now
+        summary.firstUse = localizedSampleFirstUse(summary.firstUse, calendar: calendar)
         return summary
     }
 
@@ -199,12 +198,13 @@ final class HeadphoneLibrary: ObservableObject {
         return DateText.dotted(parsed, calendar: calendar)
     }
 
-    private static func sampleSummary(for card: HeadphoneCard, now: Date, calendar: Calendar) -> ListeningSummary {
+    static func sampleSummary(for card: HeadphoneCard, now: Date, calendar: Calendar) -> ListeningSummary {
         ListeningSummary(
             deviceName: card.nickname,
             deviceModel: card.model,
             deviceSymbol: card.symbol,
             periodLabel: DateText.weekRange(endingAt: now, calendar: calendar),
+            periodEndDate: now,
             grid: card.grid,
             lifetimeMinutes: card.lifetimeMinutes,
             sessions: card.sessions,
@@ -214,7 +214,7 @@ final class HeadphoneLibrary: ObservableObject {
         )
     }
 
-    private static func combinedSampleSummary(from cards: [HeadphoneCard], now: Date, calendar: Calendar) -> ListeningSummary {
+    static func combinedSampleSummary(from cards: [HeadphoneCard], now: Date, calendar: Calendar) -> ListeningSummary {
         let dayCount = cards.map(\.grid.days).max() ?? 28
         var combinedMinutes = Array(repeating: Array(repeating: 0.0, count: 24), count: dayCount)
         var combinedEnergy = combinedMinutes
@@ -254,6 +254,7 @@ final class HeadphoneLibrary: ObservableObject {
             deviceModel: AppLanguage.current.text("%lld pairs", cards.count),
             deviceSymbol: "headphones",
             periodLabel: DateText.weekRange(endingAt: now, calendar: calendar),
+            periodEndDate: now,
             grid: ListeningGrid(minutes: combinedMinutes, decibels: combinedDecibels),
             lifetimeMinutes: totalMinutes,
             sessions: totalSessions,

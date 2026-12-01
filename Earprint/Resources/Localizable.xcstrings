@@ -2944,12 +2944,18 @@
         }
       }
     },
-    "Earprint is an independent app and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, AirPods Max, and Beats are trademarks of Apple Inc.": {
+    "Earprint is an independent app and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, and AirPods Max are trademarks of Apple Inc. Beats is a trademark of Beats Electronics, LLC.": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earprint is an independent app and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, and AirPods Max are trademarks of Apple Inc. Beats is a trademark of Beats Electronics, LLC."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Earprint 为独立开发者作品，与 Apple Inc. 无任何关联、赞助或官方背书关系。Apple、Apple Health、AirPods、AirPods Pro、AirPods Max 与 Beats 均为 Apple Inc. 的注册商标。"
+            "value": "Earprint 为独立开发者作品，与 Apple Inc. 无任何关联、赞助或官方背书关系。Apple、Apple Health、AirPods、AirPods Pro 与 AirPods Max 均为 Apple Inc. 的注册商标；Beats 为 Beats Electronics, LLC 的商标。"
           }
         }
       }
@@ -9417,6 +9423,23 @@
         }
       }
     },
+    "%@, %@, back face, %@ in last 28 days, lifetime %@, %lld wears%@%@, ungraded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, back face, %3$@ in last 28 days, lifetime %4$@, %5$lld wears%6$@%7$@, ungraded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，%2$@，背面，近 28 天聆听 %3$@，累计 %4$@，%5$lld 次佩戴%6$@%7$@，未评分"
+          }
+        }
+      }
+    },
     "Vaulted · %@, %@, %@ preserved": {
       "extractionState": "manual",
       "localizations": {
@@ -9556,6 +9579,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@，%2$@，30 天护耳评分 %3$@（满分 10），%4$@，累计 %5$@，%6$lld 次佩戴，始于 %7$@"
+          }
+        }
+      }
+    },
+    "%@, %@, 30-day Ear Grade ungraded, %@, %lld wears, since %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, 30-day Ear Grade ungraded, %3$@, %4$lld wears, since %5$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，%2$@，30 天护耳评分未评分，累计 %3$@，%4$lld 次佩戴，始于 %5$@"
+          }
+        }
+      }
+    },
+    "30-day Ear Grade, %@ out of 10, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30-day Ear Grade, %1$@ out of 10, %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 天护耳评分，%1$@（满分 10），%2$@"
+          }
+        }
+      }
+    },
+    "30-day Ear Grade, ungraded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30-day Ear Grade, ungraded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 天护耳评分，未评分"
           }
         }
       }
