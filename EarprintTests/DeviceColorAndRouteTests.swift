@@ -52,6 +52,35 @@ final class DeviceColorAndRouteTests: XCTestCase {
         XCTAssertEqual(store2.selectedColor(for: combined)?.id, "apm.blue")
     }
 
+    @MainActor
+    func testRegroupingPinsTheKeptFinishBeforeAliasPriorityChanges() throws {
+        let suite = "DeviceColorStoreTests.Grouping.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = DeviceColorStore(defaults: defaults)
+        let template = try XCTUnwrap(SampleCards.all.first { $0.modelKey == .airpodsMax })
+        func card(_ id: String, aliases: [String] = []) -> HeadphoneCard {
+            HeadphoneCard(id: id, nickname: template.nickname, model: template.model, symbol: template.symbol,
+                          lifetimeMinutes: 60, sessions: 1, longestMinutes: 60, averageDecibels: 65,
+                          firstMet: "", lastUsed: "", serial: 1, grid: template.grid,
+                          modelKey: template.modelKey, aliasIDs: aliases)
+        }
+        let kept = card("lid:z", aliases: ["lid:b"])
+        let inherited = card("lid:b")
+        let earlier = card("lid:c")
+        let orange = try XCTUnwrap(DeviceColorOption.airPodsMaxFinishes.first { $0.id == "apm.orange" })
+        let blue = try XCTUnwrap(DeviceColorOption.airPodsMaxFinishes.first { $0.id == "apm.blue" })
+        store.select(orange, for: inherited)
+        store.select(blue, for: earlier)
+        XCTAssertEqual(store.selectedColor(for: kept), orange)
+
+        store.preserveColor(for: kept, withAliases: [inherited.id, earlier.id])
+        let reloaded = DeviceColorStore(defaults: defaults)
+        XCTAssertEqual(reloaded.selectedColor(for: card(kept.id, aliases: [earlier.id, inherited.id])), orange)
+        XCTAssertEqual(reloaded.selectedColor(for: card(kept.id)), orange)
+        XCTAssertEqual(reloaded.selectedColor(for: earlier), blue)
+    }
+
     func testActiveAudioRouteMatchingNormalizesApostrophesAndCase() {
         XCTAssertTrue(ActiveAudioRouteMonitor.matches(
             cardNickname: "🧸's AirPods Pro",

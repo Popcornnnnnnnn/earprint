@@ -99,7 +99,7 @@ extension WidgetSnapshot {
                             lifetimeMinutes: device.lifetimeSeconds / 60,
                             weekMinutes: device.weekSeconds / 60,
                             sessions: device.sessionCount,
-                            serial: listening.sourceSerials[device.id] ?? 0,
+                            serial: listening.serial(for: device),
                             hasCollectionCard: false
                         )
                     )

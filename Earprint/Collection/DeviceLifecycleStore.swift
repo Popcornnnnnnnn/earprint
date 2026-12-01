@@ -261,7 +261,14 @@ struct RetirementCutoffScope: Codable, Equatable, Hashable, Sendable {
         "\(Int(cutoff.timeIntervalSince1970))|\(timeZoneIdentifier)"
     }
 
-    func matches(deviceKey: String, descriptor: DeviceDescriptor?) -> Bool {
+    func matches(
+        deviceKey: String, descriptor: DeviceDescriptor?, grouping: PairGroupingOverrides = .init()
+    ) -> Bool {
+        let manualDevice = grouping.cardID(for: deviceKey)
+        let manualRetirement = grouping.cardID(for: cardID)
+        if manualDevice != nil || manualRetirement != nil {
+            return (manualDevice ?? deviceKey) == (manualRetirement ?? cardID)
+        }
         if deviceKey == cardID || aliasIDs.contains(deviceKey) {
             return true
         }
@@ -392,16 +399,39 @@ final class DeviceLifecycleStore {
             retirements.removeValue(forKey: alias)
             cutoffScopesByID.removeValue(forKey: alias)
         }
+        storeRetirement(normalized, for: card)
+        persist()
+    }
+
+    /// Before changing a card's membership, keep its visible Vault entry on the retained ID.
+    /// Only the entry that the card currently shows moves. Other Vault entries stay on their records.
+    func preserveRetirement(for card: HeadphoneCard) {
+        guard retirements[card.id] == nil,
+              let oldID = card.aliasIDs.first(where: { retirements[$0] != nil }),
+              let value = retirements[oldID] else { return }
+        retirements.removeValue(forKey: oldID)
+        cutoffScopesByID.removeValue(forKey: oldID)
+        storeRetirement(value, for: card)
+        persist()
+    }
+
+    func updateRetirementAliases(for cardID: String, to aliasIDs: [String]) {
+        guard var scope = cutoffScopesByID[cardID], scope.aliasIDs != aliasIDs else { return }
+        scope.aliasIDs = aliasIDs
+        cutoffScopesByID[cardID] = scope
+        persist()
+    }
+
+    private func storeRetirement(_ retirement: DeviceRetirement, for card: HeadphoneCard) {
         cutoffScopesByID[card.id] = RetirementCutoffScope(
             cardID: card.id,
             aliasIDs: card.aliasIDs,
             modelName: card.model,
             nickname: card.nickname,
-            cutoff: normalized.careerCutoffEnd,
-            timeZoneIdentifier: normalized.timeZoneIdentifier
+            cutoff: retirement.careerCutoffEnd,
+            timeZoneIdentifier: retirement.timeZoneIdentifier
         )
-        retirements[card.id] = normalized
-        persist()
+        retirements[card.id] = retirement
     }
 
     func retire(
@@ -446,15 +476,7 @@ final class DeviceLifecycleStore {
             retirements.removeValue(forKey: alias)
             cutoffScopesByID.removeValue(forKey: alias)
         }
-        cutoffScopesByID[card.id] = RetirementCutoffScope(
-            cardID: card.id,
-            aliasIDs: card.aliasIDs,
-            modelName: card.model,
-            nickname: card.nickname,
-            cutoff: normalized.careerCutoffEnd,
-            timeZoneIdentifier: normalized.timeZoneIdentifier
-        )
-        retirements[card.id] = normalized
+        storeRetirement(normalized, for: card)
         persist()
     }
 

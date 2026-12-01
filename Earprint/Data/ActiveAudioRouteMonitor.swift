@@ -80,11 +80,15 @@ final class ActiveAudioRouteMonitor {
         return cards[index]
     }
 
-    func isCurrentlyWorn(_ card: HeadphoneCard) -> Bool {
+    func isCurrentlyWorn(_ card: HeadphoneCard, among cards: [HeadphoneCard]) -> Bool {
         if let debugActiveCardID, card.id == debugActiveCardID {
             return true
         }
-        return Self.matches(cardNickname: card.nickname, cardModel: card.model, activeOutputNames: activeOutputNames)
+        return activeOutputNames.contains { name in
+            guard let index = Self.bestMatchIndex(in: cards, nickname: \.nickname, model: \.model,
+                                                  activeOutputNames: [name]) else { return false }
+            return cards[index].id == card.id
+        }
     }
 
     nonisolated static func bestMatchIndex<T>(
@@ -97,22 +101,23 @@ final class ActiveAudioRouteMonitor {
         let outputs = activeOutputNames.map(normalize).filter { !$0.isEmpty }
         guard !outputs.isEmpty else { return nil }
 
-        // 1. Prefer exact normalized nickname or model match before any substring heuristic.
-        if let exactIndex = items.firstIndex(where: { item in
-            let nick = normalize(nickname(item))
-            let modelName = normalize(model(item))
-            return outputs.contains { output in
-                (!nick.isEmpty && output == nick) || (!modelName.isEmpty && output == modelName)
-            }
-        }) {
-            return exactIndex
+        let nicknames = items.map { normalize(nickname($0)) }
+        let models = items.map { normalize(model($0)) }
+        var exactIndices: [Int] = []
+        var partialOutputs: [String] = []
+        for output in outputs {
+            let exactNicknames = items.indices.filter { nicknames[$0] == output }
+            let exact = exactNicknames.isEmpty ? items.indices.filter { models[$0] == output } : exactNicknames
+            if exact.count == 1, let index = exact.first { exactIndices.append(index) }
+            if exact.isEmpty { partialOutputs.append(output) }
         }
+        if let exact = exactIndices.min() { return exact }
 
         // 2. Use substring matching only when a single item matches unambiguously.
         let partialIndices = items.indices.filter { index in
-            let nick = normalize(nickname(items[index]))
+            let nick = nicknames[index]
             guard !nick.isEmpty else { return false }
-            return outputs.contains { $0.contains(nick) || nick.contains($0) }
+            return partialOutputs.contains { $0.contains(nick) || nick.contains($0) }
         }
         return partialIndices.count == 1 ? partialIndices.first : nil
     }

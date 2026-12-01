@@ -247,4 +247,12 @@ final class DeviceColorStore {
         selections[card.id] = color.id
         defaults.set(selections, forKey: Self.storageKey)
     }
+
+    func preserveColor(for card: HeadphoneCard, withAliases aliasIDs: [String]) {
+        // Alias priority can change when records are sorted by first use. Pin the visible finish
+        // to its card when either set of aliases has a saved selection.
+        guard (card.aliasIDs + aliasIDs).contains(where: { selections[$0] != nil }),
+              let color = selectedColor(for: card), selections[card.id] != color.id else { return }
+        select(color, for: card)
+    }
 }

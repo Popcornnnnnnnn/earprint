@@ -205,11 +205,11 @@ struct ListeningAggregate: Codable, Sendable {
 
     var isEmpty: Bool { devices.isEmpty }
 
-    func hasSpanCrossing(scopes: [RetirementCutoffScope]) -> Bool {
+    func hasSpanCrossing(scopes: [RetirementCutoffScope], grouping: PairGroupingOverrides = .init()) -> Bool {
         guard !scopes.isEmpty else { return false }
         for device in devices.values {
             let deviceCutoffs = scopes
-                .filter { $0.matches(deviceKey: device.key, descriptor: device.descriptor) }
+                .filter { $0.matches(deviceKey: device.key, descriptor: device.descriptor, grouping: grouping) }
                 .map { $0.cutoff.timeIntervalSince1970 }
             guard !deviceCutoffs.isEmpty else { continue }
             for span in device.sessions.spans {
@@ -221,8 +221,8 @@ struct ListeningAggregate: Codable, Sendable {
         return false
     }
 
-    func needsRebuild(for scopes: [RetirementCutoffScope]) -> Bool {
-        if hasSpanCrossing(scopes: scopes) {
+    func needsRebuild(for scopes: [RetirementCutoffScope], grouping: PairGroupingOverrides = .init()) -> Bool {
+        if hasSpanCrossing(scopes: scopes, grouping: grouping) {
             return true
         }
         for scope in scopes where !indexedArchivalBucketKeys.contains(scope.bucketKey) {
@@ -237,7 +237,8 @@ struct ListeningAggregate: Codable, Sendable {
         _ samples: [RawListeningSample],
         now: Date = Date(),
         calendar: Calendar = .current,
-        cutoffScopes: [RetirementCutoffScope] = []
+        cutoffScopes: [RetirementCutoffScope] = [],
+        grouping: PairGroupingOverrides = .init()
     ) {
         let slotCutoff = now.addingTimeInterval(-Double(Self.slotRetentionDays) * 86_400).timeIntervalSince1970
         var dayCache = DayCache(calendar: calendar)
@@ -328,7 +329,7 @@ struct ListeningAggregate: Codable, Sendable {
             // Isolate sessions only across retirement cutoffs matching this physical device.
             let deviceCutoffs = Array(Set(
                 cutoffScopes
-                    .filter { $0.matches(deviceKey: key, descriptor: sample.device ?? acc.descriptor) }
+                    .filter { $0.matches(deviceKey: key, descriptor: sample.device ?? acc.descriptor, grouping: grouping) }
                     .map { $0.cutoff.timeIntervalSince1970 }
             )).sorted()
             var sessionCursor = sample.start.timeIntervalSince1970
