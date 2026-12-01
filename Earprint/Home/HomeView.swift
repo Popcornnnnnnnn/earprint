@@ -53,9 +53,9 @@ struct HomeView: View {
         let revision: WrappedRevision
     }
 
-    private static let emptyWrapped = WrappedAggregator.summarize(
-        aggregate: ListeningAggregate(), cards: [], year: WrappedAggregator.currentYear
-    )
+    private static var emptyWrapped: WrappedSummary {
+        WrappedAggregator.summarize(aggregate: ListeningAggregate(), cards: [], year: WrappedAggregator.currentYear)
+    }
 
     private var wrappedInput: WrappedInput {
         let revision = WrappedRevision(

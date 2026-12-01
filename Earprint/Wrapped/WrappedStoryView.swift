@@ -6,6 +6,13 @@ private let wrappedInk = Color(red: 0.04, green: 0.06, blue: 0.09)
 private let wrappedPlum = Color(red: 0.19, green: 0.11, blue: 0.28)
 private let wrappedDeepTeal = Color(red: 0.06, green: 0.16, blue: 0.20)
 
+private func wrappedDeviceName(_ name: String, language: AppLanguage) -> String {
+    switch name {
+    case "Studio Headphones", "Over-ear headphones", "Headphones", "Earbuds": language.text(name)
+    default: name
+    }
+}
+
 struct WrappedStoryView: View {
     let summaries: [WrappedSummary]
     var aggregate: ListeningAggregate? = nil
@@ -38,7 +45,7 @@ struct WrappedStoryView: View {
         if let idx = args.firstIndex(of: "-wrappedSlide"),
            idx + 1 < args.count,
            let value = Int(args[idx + 1]) {
-            return max(0, min(4, value))
+            return max(0, min(5, value))
         }
         #endif
         return 0
@@ -58,6 +65,8 @@ struct WrappedStoryView: View {
     }
 
     private var slideCount: Int { (summary.isThinData ? 2 : 5) + (comparison == nil ? 0 : 1) }
+
+    private var language: AppLanguage { .systemResolved(preferredLanguages: [locale.identifier]) }
 
     private var resolvedTopCard: HeadphoneCard {
         summary.topCard ?? .wrappedFallback(from: summary)
@@ -223,6 +232,7 @@ struct WrappedStoryView: View {
                     selection: Binding(get: { summary.year }, set: { year in
                         guard year != summary.year else { return }
                         page = 0
+                        comparisonYear = nil
                         selectedYear = year
                     }),
                     onCompare: { move(to: slideCount - 2) }
@@ -446,14 +456,14 @@ struct WrappedStoryView: View {
                     heroPedestal(card: topCard, size: 176, glow: rarity.glow)
 
                     VStack(spacing: 8) {
-                        Text(verbatim: localizedDeviceName(summary.topDeviceName))
+                        Text(verbatim: wrappedDeviceName(summary.topDeviceName, language: language))
                             .font(.system(.title, design: .rounded, weight: .black))
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
 
                         if summary.topDeviceModel != summary.topDeviceName {
-                            Text(verbatim: localizedDeviceName(summary.topDeviceModel))
+                            Text(verbatim: wrappedDeviceName(summary.topDeviceModel, language: language))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.white.opacity(0.76))
                         }
@@ -541,7 +551,7 @@ struct WrappedStoryView: View {
 
                     HStack(spacing: 12) {
                         metric(
-                            summary.whoSafeWeeksCount.formatted(),
+                            whoBudgetWeeks(summary) ?? language.text("Unavailable"),
                             label: "Weeks within the WHO listening budget"
                         )
                         if summary.hasMeasuredListening {
@@ -602,10 +612,12 @@ struct WrappedStoryView: View {
                 Text(yearText(selection.wrappedValue)).monospacedDigit()
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(wrappedMint)
             .padding(.horizontal, 14)
+            .padding(.vertical, 8)
             .frame(minHeight: 44)
             .background(.white.opacity(0.08), in: Capsule())
         }
@@ -631,17 +643,19 @@ struct WrappedStoryView: View {
             }
             .padding(.horizontal, 12)
             comparisonRow("Time listened", years: years) {
-                $0.totalMinutes.minutesText(in: .systemResolved(preferredLanguages: [locale.identifier]))
+                $0.totalMinutes.minutesText(in: language)
             }
-            comparisonRow("Top headphones", years: years) { localizedDeviceName($0.topDeviceName) }
+            comparisonRow("Top headphones", years: years) { wrappedDeviceName($0.topDeviceName, language: language) }
             comparisonRow("Average listening level", years: years) {
                 guard $0.hasMeasuredListening else { return nil }
                 return $0.averageDecibels.formatted(.number.precision(.fractionLength(0)).locale(locale)) + " dB"
             }
-            comparisonRow("Weeks within the WHO listening budget", years: years) {
-                $0.hasMeasuredListening ? $0.whoSafeWeeksCount.formatted(.number.locale(locale)) : nil
-            }
+            comparisonRow("Weeks within the WHO listening budget", years: years, value: whoBudgetWeeks)
         }
+    }
+
+    private func whoBudgetWeeks(_ summary: WrappedSummary) -> String? {
+        summary.hasMeasuredListening ? summary.whoSafeWeeksCount.formatted(.number.locale(locale)) : nil
     }
 
     private func comparisonRow(
@@ -653,7 +667,7 @@ struct WrappedStoryView: View {
                 .foregroundStyle(.white.opacity(0.78))
             HStack(alignment: .top) {
                 ForEach(years, id: \.year) { year in
-                    let text = value(year) ?? String(localized: "Unavailable", locale: locale)
+                    let text = value(year) ?? language.text("Unavailable")
                     Text(text)
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
@@ -764,15 +778,6 @@ struct WrappedStoryView: View {
             .buttonStyle(.plain)
         }
         .disabled(exportTask != nil || archiveTask != nil)
-    }
-
-    private func localizedDeviceName(_ name: String) -> String {
-        switch name {
-        case "Studio Headphones", "Over-ear headphones", "Headphones", "Earbuds":
-            AppLanguage.systemResolved(preferredLanguages: [locale.identifier]).text(name)
-        default:
-            name
-        }
     }
 
     private func monthName(_ month: Int) -> String? {
@@ -980,11 +985,14 @@ struct WrappedReelPoster: View {
     var colorOption: DeviceColorOption? = nil
     var proFoil: ProFoilStyle? = nil
 
+    @Environment(\.locale) private var locale
+
     private var posterCard: HeadphoneCard {
         summary.topCard ?? .wrappedFallback(from: summary)
     }
 
     var body: some View {
+        let language = AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
         let wave = sin(progress * 2 * .pi)
         let phase = cos(progress * 2 * .pi)
         let rarity = summary.topCard?.rarity ?? Rarity(minutes: summary.topDeviceMinutes)
@@ -1012,7 +1020,7 @@ struct WrappedReelPoster: View {
             }
 
             VStack(spacing: 6) {
-                Text(summary.year.formatted(.number.grouping(.never)))
+                Text(summary.year.formatted(.number.grouping(.never).locale(locale)))
                     .font(.system(size: 16, weight: .bold, design: .monospaced))
                     .tracking(6)
                     .foregroundStyle(wrappedMint)
@@ -1056,7 +1064,7 @@ struct WrappedReelPoster: View {
 
             VStack(spacing: 14) {
                 VStack(spacing: 4) {
-                    Text(summary.topDeviceName)
+                    Text(verbatim: wrappedDeviceName(summary.topDeviceName, language: language))
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -1071,8 +1079,8 @@ struct WrappedReelPoster: View {
                 }
 
                 HStack(spacing: 18) {
-                    posterMetric(summary.totalMinutes.minutesText, label: "Time listened")
-                    posterMetric(summary.activeDays.formatted(), label: "Active days")
+                    posterMetric(summary.totalMinutes.minutesText(in: language), label: "Time listened")
+                    posterMetric(summary.activeDays.formatted(.number.locale(locale)), label: "Active days")
                 }
             }
             .padding(.horizontal, 26)
