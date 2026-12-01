@@ -58,7 +58,7 @@ You remain in full control of your data at all times:
 ### 6. Informational Purpose & Non-Affiliation
 
 - **Not a Medical Device:** Earprint's listening rings, WHO weekly budget indicators, and Ear Grade scores are for personal informational and collectible entertainment purposes only. They are not medical advice and are not intended to diagnose, treat, or prevent hearing loss or any medical condition.
-- **Independent App:** Earprint is an independent product and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, AirPods Max, and Beats are trademarks of Apple Inc.
+- **Independent App:** Earprint is an independent product and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, and AirPods Max are trademarks of Apple Inc. Beats is a trademark of Beats Electronics, LLC.
 
 ### 7. Children's Privacy
 
@@ -122,7 +122,7 @@ Earprint **不会**：
 ### 六、非医疗声明与独立声明
 
 - **非医疗器械：** Earprint 展示的聆听环、世界卫生组织（WHO）每周听力预算参考与聆听评分（Ear Grade）仅用于个人兴趣展示与健康意识参考，不构成医疗建议，亦不用于诊断、治疗或预防任何听力疾病。
-- **独立开发者声明：** Earprint 为独立开发作品，与 Apple Inc. 无任何关联、赞助或官方背书关系。Apple、Apple Health、AirPods、AirPods Pro、AirPods Max 与 Beats 均为 Apple Inc. 的注册商标。
+- **独立开发者声明：** Earprint 为独立开发作品，与 Apple Inc. 无任何关联、赞助或官方背书关系。Apple、Apple Health、AirPods、AirPods Pro 与 AirPods Max 均为 Apple Inc. 的注册商标；Beats 为 Beats Electronics, LLC 的商标。
 
 ### 七、未成年人隐私
 

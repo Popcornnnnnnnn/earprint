@@ -189,4 +189,4 @@ See [docs/ASSETS.md](docs/ASSETS.md) for full provenance links and `AirPods4Cred
 
 ## Disclaimer
 
-Earprint is an independent app developed by Weizhi Wang and is **not** affiliated with, sponsored by, or endorsed by Apple Inc. **Apple**, **Apple Health**, **AirPods**, **AirPods Pro**, **AirPods Max**, and **Beats** are trademarks of Apple Inc. Earprint visualizations, WHO weekly budget bars, and Ear Grade scores are for personal informational and collectible entertainment purposes only and are not a medical device.
+Earprint is an independent app developed by Weizhi Wang and is **not** affiliated with, sponsored by, or endorsed by Apple Inc. **Apple**, **Apple Health**, **AirPods**, **AirPods Pro**, and **AirPods Max** are trademarks of Apple Inc. **Beats** is a trademark of Beats Electronics, LLC. Earprint visualizations, WHO weekly budget bars, and Ear Grade scores are for personal informational and collectible entertainment purposes only and are not a medical device.

@@ -189,4 +189,4 @@ plutil -p build/Build/Products/Release-iphoneos/Earprint.app/Info.plist \
 
 ## 免责声明
 
-Earprint 是由 Weizhi Wang 独立开发的应用程序，与 Apple Inc.**没有**任何关联、赞助或背书关系。**Apple**、**Apple 健康**、**AirPods**、**AirPods Pro**、**AirPods Max** 与 **Beats** 均为 Apple Inc. 的商标。Earprint 的可视化图表、WHO 每周预算条与 Ear Grade 评分仅用于个人参考和收藏娱乐目的，并非医疗器械。
+Earprint 是由 Weizhi Wang 独立开发的应用程序，与 Apple Inc.**没有**任何关联、赞助或背书关系。**Apple**、**Apple 健康**、**AirPods**、**AirPods Pro** 与 **AirPods Max** 均为 Apple Inc. 的商标；**Beats** 为 Beats Electronics, LLC 的商标。Earprint 的可视化图表、WHO 每周预算条与 Ear Grade 评分仅用于个人参考和收藏娱乐目的，并非医疗器械。

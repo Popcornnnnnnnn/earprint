@@ -762,7 +762,7 @@
 
   #tier-spotlight :is(.eyebrow, .section-lead),
   [data-tier-card] .meta-caption {
-    opacity: 0.86;
+    opacity: 0.96;
   }
 
   .binder-title {

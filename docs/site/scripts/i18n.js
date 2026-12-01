@@ -54,7 +54,7 @@ export const MESSAGES = {
 
     'showcase.eyebrow': '02 / REALITYKIT MOTION & METALLURGY',
     'showcase.title': 'Sculpted in RealityKit. Tempered by hours.',
-    'showcase.lead': 'Every pair renders in real-time 3D above an anodized collector plate — drag with momentum, pinch to zoom, long-press to twirl, and level across 6 curated foil finishes.',
+    'showcase.lead': 'Supported AirPods and Beats pairs render in real-time 3D above a sculpted collector plate — drag with momentum, pinch to zoom, long-press to twirl, and level across 6 Series 4 foil finishes.',
     'showcase.video1Title': 'DARK STUDIO · AIRPODS PRO 2',
     'showcase.video2Title': 'MUSEUM LIGHT · AIRPODS MAX',
     'showcase.pauseVideos': 'Pause 3D Loops',
@@ -86,7 +86,7 @@ export const MESSAGES = {
     'rings.posterHeading': '3:4 & 9:16 Share Poster Preview',
 
     'dossier.eyebrow': '04 / PSA-STYLE DEVICE DOSSIER · EAR GRADE',
-    'dossier.title': 'Each pair, acoustically graded.',
+    'dossier.title': 'Every collectible, acoustically graded.',
     'dossier.lead': 'Behind every collectible sits a transparent Ear Grade (1.0–10.0), 30-day loudness trend, 24-hour Day Clock, monthly ledger, milestones, and guilloché provenance certificate.',
     'dossier.simHeading': 'Simulate Ear Grade Formula',
     'dossier.simLead': 'Live mirror of DeviceDossier.swift: starts at 10.0 and deducts four transparent acoustic penalties.',
@@ -163,7 +163,7 @@ export const MESSAGES = {
     'finale.cta': 'Get Earprint on the App Store',
     'finale.meta': 'Bundle ID: com.popcornnn.earprint · Developer: Weizhi Wang · wmax43906@gmail.com',
 
-    'footer.disclaimer1': 'Earprint is an independent app developed by Weizhi Wang and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, AirPods Max, and Beats are trademarks of Apple Inc.',
+    'footer.disclaimer1': 'Earprint is an independent app developed by Weizhi Wang and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, AirPods, AirPods Pro, and AirPods Max are trademarks of Apple Inc. Beats is a trademark of Beats Electronics, LLC.',
     'footer.disclaimer2': 'Earprint visualizations, WHO / ITU H.870 weekly budget estimates, and Ear Grade scores are for personal informational and collectible purposes only and are not a medical device.',
     'footer.showcase': 'Showcase',
 
@@ -254,7 +254,7 @@ export const MESSAGES = {
 
     'showcase.eyebrow': '02 / REALITYKIT 实时 3D 与六阶金属工艺',
     'showcase.title': 'RealityKit 立体塑形，随时间淬炼晋级。',
-    'showcase.lead': '每副耳机在实时 3D 阳极金属底板上悬浮呈现——惯性拨转、双指缩放、长按触感飞旋，并随时长跨越 6 个工艺阶级。',
+    'showcase.lead': '支持的 AirPods 与 Beats 耳机在实时 3D 收藏底板上悬浮呈现——惯性拨转、双指缩放、长按触感飞旋，并随时长跨越 6 阶 Series 4 箔面。',
     'showcase.video1Title': '曜石深色 · AIRPODS PRO 2',
     'showcase.video2Title': '陶瓷浅色 · AIRPODS MAX',
     'showcase.pauseVideos': '暂停 3D 演示循环',
@@ -286,7 +286,7 @@ export const MESSAGES = {
     'rings.posterHeading': '3:4 与 9:16 分享海报实时预览',
 
     'dossier.eyebrow': '04 / PSA 级设备档案 · 聆听评分 EAR GRADE',
-    'dossier.title': '为每一副耳机，出具声学评级报告。',
+    'dossier.title': '为每张耳机收藏卡，出具声学评级报告。',
     'dossier.lead': '每张卡面背后都封存着透明可验证的 1.0–10.0 聆听评分、30 天分贝柱状趋势、24 小时放射钟盘、月度账本、里程碑与扭索纹硬件溯源证书。',
     'dossier.simHeading': '实时推演聆听评分公式',
     'dossier.simLead': '1:1 同步 DeviceDossier.swift 算法：满分 10.0 起扣，涵盖四项透明声学扣分项。',
@@ -363,7 +363,7 @@ export const MESSAGES = {
     'finale.cta': '前往 App Store 免费下载',
     'finale.meta': 'Bundle ID: com.popcornnn.earprint · 开发者: Weizhi Wang · wmax43906@gmail.com',
 
-    'footer.disclaimer1': 'Earprint 为独立开发者 Weizhi Wang 的作品，与 Apple Inc. 无任何关联、赞助或官方背书。Apple、Apple Health、AirPods、AirPods Pro、AirPods Max 与 Beats 为 Apple Inc. 注册商标。',
+    'footer.disclaimer1': 'Earprint 为独立开发者 Weizhi Wang 的作品，与 Apple Inc. 无任何关联、赞助或官方背书。Apple、Apple Health、AirPods、AirPods Pro 与 AirPods Max 为 Apple Inc. 注册商标；Beats 为 Beats Electronics, LLC 的商标。',
     'footer.disclaimer2': '本应用中的声纹环、WHO / ITU H.870 每周听力预算与聆听评分仅供个人兴趣参考与展示，不构成医疗器械或临床建议。',
     'footer.showcase': '主展馆',
 

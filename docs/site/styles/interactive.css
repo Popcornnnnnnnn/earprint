@@ -238,6 +238,21 @@
     pointer-events: none;
   }
 
+  /* Protective readability scrim above sheen/light layers (keeps #ffffff ink >= 4.5:1 across tilt) */
+  [data-tier]:not([data-pro-foil="goldBullion"]):not([data-pro-foil="sakuraPearl"]) .foil-layers::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(6, 9, 16, 0.36) 0%,
+      rgba(6, 9, 16, 0.24) 48%,
+      rgba(6, 9, 16, 0.42) 100%
+    );
+  }
+
   .foil-bevel {
     position: absolute;
     inset: 0;
@@ -278,7 +293,7 @@
   [data-tier="bronze"] .foil-base {
     background: linear-gradient(
       calc(132deg + var(--tx) * 10deg),
-      #505968 0%,
+      #485160 0%,
       #353c4a 42%,
       #2b313d 74%,
       #212630 100%
@@ -306,27 +321,27 @@
   [data-tier="silver"] .foil-base {
     background: linear-gradient(
       calc(138deg + var(--tx) * 14deg),
-      #2b6ea0 0%,
-      #4b8fc2 34%,
-      #1b4973 70%,
+      #1d5078 0%,
+      #245c8a 34%,
+      #18446b 70%,
       #0f2a47 100%
     );
   }
   [data-tier="silver"] .foil-texture {
     background-image:
       repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(180deg, rgba(15, 42, 71, 0.12) 0 1px, transparent 1px 5px);
+      repeating-linear-gradient(180deg, rgba(15, 42, 71, 0.14) 0 1px, transparent 1px 5px);
     opacity: 0.56;
   }
   [data-tier="silver"] .foil-light {
     background:
-      radial-gradient(circle at var(--px) var(--py), rgba(148, 212, 247, 0.46) 0%, rgba(120, 196, 240, 0.18) 44%, transparent 72%),
-      linear-gradient(calc(115deg + var(--ty) * 18deg), transparent 18%, rgba(212, 240, 255, 0.28) 50%, transparent 82%);
+      radial-gradient(circle at var(--px) var(--py), rgba(148, 212, 247, 0.34) 0%, rgba(120, 196, 240, 0.14) 44%, transparent 72%),
+      linear-gradient(calc(115deg + var(--ty) * 18deg), transparent 18%, rgba(212, 240, 255, 0.22) 50%, transparent 82%);
     mix-blend-mode: soft-light;
   }
   [data-tier="silver"] .foil-sheen {
     opacity: 0.26;
-    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(196, 234, 255, 0.55) 50%, transparent 78%);
+    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(196, 234, 255, 0.45) 50%, transparent 78%);
     transform: translate3d(calc(var(--tx) * 30%), calc(var(--ty) * 22%), 0);
     mix-blend-mode: screen;
   }
@@ -335,27 +350,27 @@
   [data-tier="sapphire"] .foil-base {
     background: linear-gradient(
       calc(148deg + var(--ty) * 12deg),
-      #107885 0%,
-      #1996a0 34%,
-      #0d4663 72%,
+      #0b5b69 0%,
+      #0f6875 34%,
+      #0b415c 72%,
       #08273d 100%
     );
   }
   [data-tier="sapphire"] .foil-texture {
     background-image:
       repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 7px);
+      repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 7px);
     opacity: 0.62;
   }
   [data-tier="sapphire"] .foil-light {
     background:
-      radial-gradient(circle at calc(78% + var(--tx) * 18%) calc(18% + var(--ty) * 16%), rgba(82, 219, 206, 0.46) 0%, transparent 62%),
-      linear-gradient(calc(104deg + var(--tx) * 20deg), transparent 24%, rgba(164, 246, 238, 0.26) 50%, transparent 76%);
+      radial-gradient(circle at calc(78% + var(--tx) * 18%) calc(18% + var(--ty) * 16%), rgba(82, 219, 206, 0.34) 0%, transparent 62%),
+      linear-gradient(calc(104deg + var(--tx) * 20deg), transparent 24%, rgba(164, 246, 238, 0.22) 50%, transparent 76%);
     mix-blend-mode: overlay;
   }
   [data-tier="sapphire"] .foil-sheen {
     opacity: 0.34;
-    background: linear-gradient(var(--sheen-angle), transparent 24%, rgba(82, 219, 206, 0.5) 50%, transparent 76%);
+    background: linear-gradient(var(--sheen-angle), transparent 24%, rgba(82, 219, 206, 0.42) 50%, transparent 76%);
     transform: translate3d(calc(var(--tx) * 32%), calc(var(--ty) * 16%), 0);
     mix-blend-mode: screen;
   }
@@ -367,7 +382,7 @@
       #0b1242 0%,
       #14216b 36%,
       #1e3599 68%,
-      #3b57d6 100%
+      #2f49bf 100%
     );
   }
   [data-tier="platinum"] .foil-texture {
@@ -376,13 +391,13 @@
   }
   [data-tier="platinum"] .foil-light {
     background:
-      radial-gradient(circle at calc(76% + var(--tx) * 20%) calc(22% + var(--ty) * 18%), rgba(99, 130, 255, 0.52) 0%, rgba(102, 133, 255, 0.16) 45%, transparent 74%),
-      linear-gradient(128deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%);
+      radial-gradient(circle at calc(76% + var(--tx) * 20%) calc(22% + var(--ty) * 18%), rgba(99, 130, 255, 0.42) 0%, rgba(102, 133, 255, 0.14) 45%, transparent 74%),
+      linear-gradient(128deg, transparent 20%, rgba(255, 255, 255, 0.14) 50%, transparent 80%);
     mix-blend-mode: soft-light;
   }
   [data-tier="platinum"] .foil-sheen {
     opacity: 0.46;
-    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(148, 174, 255, 0.5) 50%, transparent 78%);
+    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(148, 174, 255, 0.42) 50%, transparent 78%);
     transform: translate3d(calc(var(--tx) * 34%), calc(var(--ty) * 18%), 0);
     mix-blend-mode: screen;
   }
@@ -405,7 +420,7 @@
   }
   [data-tier="obsidian"] .foil-light {
     background:
-      radial-gradient(circle at calc(82% + var(--tx) * 24%) calc(14% + var(--ty) * 18%), rgba(93, 78, 166, 0.58) 0%, rgba(70, 86, 128, 0.22) 42%, transparent 72%),
+      radial-gradient(circle at calc(82% + var(--tx) * 24%) calc(14% + var(--ty) * 18%), rgba(93, 78, 166, 0.54) 0%, rgba(70, 86, 128, 0.2) 42%, transparent 72%),
       linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, 0.42) 100%);
   }
   [data-tier="obsidian"] .foil-sheen {
@@ -413,9 +428,9 @@
     background: linear-gradient(
       var(--sheen-angle),
       transparent 20%,
-      rgba(122, 114, 217, 0.38) 44%,
-      rgba(255, 255, 255, 0.3) 50%,
-      rgba(70, 86, 128, 0.28) 56%,
+      rgba(122, 114, 217, 0.34) 44%,
+      rgba(255, 255, 255, 0.26) 50%,
+      rgba(70, 86, 128, 0.24) 56%,
       transparent 80%
     );
     transform: translate3d(calc(var(--tx) * 42%), calc(var(--ty) * 20%), 0);
@@ -426,36 +441,36 @@
   [data-tier="holo"] .foil-base {
     background: linear-gradient(
       calc(132deg + var(--tx) * 16deg),
-      #0c7c96 0%,
-      #2563eb 28%,
-      #7c3aed 56%,
-      #e62e8a 82%,
+      #085b70 0%,
+      #1a48c7 28%,
+      #5c24bf 56%,
+      #a61860 82%,
       #13175e 100%
     );
   }
   [data-tier="holo"] .foil-texture {
     background-image:
-      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 5.5px),
-      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 9px);
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 5.5px),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 9px);
     opacity: 0.72;
   }
   [data-tier="holo"] .foil-light {
     background:
-      radial-gradient(circle at calc(20% + var(--tx) * 26%) calc(20% + var(--ty) * 22%), rgba(32, 232, 220, 0.45) 0%, transparent 56%),
-      radial-gradient(circle at calc(82% - var(--tx) * 22%) calc(38% + var(--ty) * 20%), rgba(255, 71, 158, 0.42) 0%, transparent 56%),
-      radial-gradient(circle at calc(32% + var(--tx) * 20%) calc(84% - var(--ty) * 18%), rgba(255, 209, 77, 0.36) 0%, transparent 54%);
+      radial-gradient(circle at calc(20% + var(--tx) * 26%) calc(20% + var(--ty) * 22%), rgba(32, 232, 220, 0.36) 0%, transparent 56%),
+      radial-gradient(circle at calc(82% - var(--tx) * 22%) calc(38% + var(--ty) * 20%), rgba(255, 71, 158, 0.34) 0%, transparent 56%),
+      radial-gradient(circle at calc(32% + var(--tx) * 20%) calc(84% - var(--ty) * 18%), rgba(255, 209, 77, 0.3) 0%, transparent 54%);
     mix-blend-mode: soft-light;
   }
   [data-tier="holo"] .foil-sheen {
-    opacity: 0.92;
+    opacity: 0.72;
     background: linear-gradient(
       var(--sheen-angle),
       transparent 12%,
-      rgba(255, 71, 158, 0.44) 28%,
-      rgba(255, 209, 77, 0.38) 40%,
-      rgba(255, 255, 255, 0.56) 50%,
-      rgba(32, 232, 220, 0.46) 60%,
-      rgba(154, 77, 255, 0.44) 72%,
+      rgba(255, 71, 158, 0.34) 28%,
+      rgba(255, 209, 77, 0.3) 40%,
+      rgba(255, 255, 255, 0.36) 50%,
+      rgba(32, 232, 220, 0.36) 60%,
+      rgba(154, 77, 255, 0.34) 72%,
       transparent 88%
     );
     transform: translate3d(calc(var(--tx) * 46%), calc(var(--ty) * 24%), 0);
@@ -587,7 +602,7 @@
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-    opacity: 0.78;
+    opacity: 0.94;
     overflow-wrap: anywhere;
     transform: translateZ(10px);
   }
@@ -644,7 +659,7 @@
     margin-block-start: 4px;
     font-size: 0.75rem;
     font-weight: 600;
-    opacity: 0.76;
+    opacity: 0.94;
     font-variant-numeric: tabular-nums;
   }
 
