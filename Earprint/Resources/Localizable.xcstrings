@@ -1,6 +1,94 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld active days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个活跃聆听日"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld active day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld active days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "First and last recorded listening for each pair.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看每副耳机首次与最近一次的聆听记录。"
+          }
+        }
+      }
+    },
+    "Headphone Lineage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机使用历程"
+          }
+        }
+      }
+    },
+    "No successor": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无接替耳机"
+          }
+        }
+      }
+    },
+    "Passed to %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接替耳机：%@"
+          }
+        }
+      }
+    },
+    "Previously linked pair": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先前关联的耳机"
+          }
+        }
+      }
+    },
+    "Successor pair": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接替耳机"
+          }
+        }
+      }
+    },
     "%@ WRAPPED": {
       "localizations": {
         "zh-Hans": {

@@ -59,6 +59,7 @@ struct DeviceDossierView: View {
     private let dossierProvider: ((DeviceRetirement?) -> DeviceDossier?)?
     private let activeCardCount: Int
     private let librarySyncToken: Date?
+    private let collectionCards: [HeadphoneCard]
     private let includesHealthDetails: Bool
     private let isSampleData: Bool
     private let isDemo: Bool
@@ -110,6 +111,7 @@ struct DeviceDossierView: View {
         dossierProvider: ((DeviceRetirement?) -> DeviceDossier?)? = nil,
         activeCardCount: Int = 1,
         librarySyncToken: Date? = nil,
+        collectionCards: [HeadphoneCard] = [],
         isSampleData: Bool = false,
         initialTab: DossierTab = .overview,
         onClose: (() -> Void)? = nil
@@ -118,6 +120,7 @@ struct DeviceDossierView: View {
         self.dossierProvider = dossierProvider
         self.activeCardCount = activeCardCount
         self.librarySyncToken = librarySyncToken
+        self.collectionCards = collectionCards
         // Keep fixed referenceNow for deterministic demo launches; use current date for live cards.
         let args = ProcessInfo.processInfo.arguments
         let isDemo = args.contains("-dossier") || args.contains("-dossierDemo") || args.contains("-demo")
@@ -235,6 +238,7 @@ struct DeviceDossierView: View {
                 lastWear: liveLastWear,
                 existingRetirement: existing,
                 colorOption: colorStore?.selectedColor(for: card),
+                otherCards: collectionCards,
                 onSave: { newRetirement in
                     let wasNew = existing == nil
                     lifecycleStore?.saveRetirement(newRetirement, for: card)

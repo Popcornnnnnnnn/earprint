@@ -55,6 +55,7 @@ struct CollectionView: View {
     var isLoading: Bool = false
     var isActiveTab: Bool = true
     var librarySyncToken: Date? = nil
+    var lineageDevices: [DeviceSummary] = []
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
     var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
@@ -66,6 +67,7 @@ struct CollectionView: View {
     @State private var selected: HeadphoneCard?
     @State private var dossierCardID: PresentedCardID?
     @State private var retireSheetCardID: PresentedCardID?
+    @State private var showLineage = false
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
     @State private var debugPreviewSelection: HeadphoneCard?
@@ -132,7 +134,7 @@ struct CollectionView: View {
         let previewActive = false
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
-            && !showSettings && !showCardTiers && !showModelGallery && !previewActive
+            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !previewActive
     }
 
     var body: some View {
@@ -148,6 +150,23 @@ struct CollectionView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                         .padding(.horizontal, 18)
+                    if lineageDevices.contains(where: { !$0.isUnattributed && $0.first != nil && $0.last != nil }) {
+                        Button {
+                            showLineage = true
+                        } label: {
+                            HStack {
+                                Label("Headphone Lineage", systemImage: "timeline.selection")
+                                Spacer(minLength: 10)
+                                Image(systemName: "chevron.right").accessibilityHidden(true)
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(Theme.card, in: .rect(cornerRadius: 14))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, 18)
+                    }
                     if isSampleData && !cards.isEmpty {
                         SampleDataBanner(badgeText: sampleBadgeText, detail: statusMessage,
                                          isLoading: isLoading, onConnect: onConnectHealth)
@@ -266,6 +285,7 @@ struct CollectionView: View {
                     dossierProvider: { ret in dossierForCard?(liveCard, ret) },
                     activeCardCount: activeCards.count,
                     librarySyncToken: librarySyncToken,
+                    collectionCards: cards,
                     isSampleData: isSampleData
                 ) {
                     dossierCardID = nil
@@ -284,6 +304,7 @@ struct CollectionView: View {
                     lastWear: liveCard.lastWearDate ?? d?.liveLastWearDate,
                     existingRetirement: existing,
                     colorOption: colorStore?.selectedColor(for: liveCard),
+                    otherCards: cards,
                     onSave: { newRetirement in
                         lifecycleStore?.saveRetirement(newRetirement, for: liveCard)
                     },
@@ -301,6 +322,9 @@ struct CollectionView: View {
                 CardTiersView(ownedCards: cards, showsDoneButton: true)
             }
             .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showLineage) {
+            HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices))
         }
         .sheet(isPresented: $showModelGallery) {
             NavigationStack {

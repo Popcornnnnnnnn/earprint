@@ -59,6 +59,7 @@ struct EarprintApp: App {
                     isLoading: library.isLoading,
                     isActiveTab: router.tab == .collection,
                     librarySyncToken: library.snapshot?.generatedAt,
+                    lineageDevices: library.snapshot?.devices ?? [],
                     onConnectHealth: { Task { await library.connectAndSync() } },
                     onPreviewFirstLaunch: previewFirstLaunch,
                     dossierForCard: { card, retirement in library.dossier(for: card, retirement: retirement) }
