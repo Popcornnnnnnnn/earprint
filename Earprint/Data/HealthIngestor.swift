@@ -25,7 +25,16 @@ actor HealthIngestor {
     private var anchor: HKQueryAnchor?
     private var observer: HKObserverQuery?
     private var syncing = false
-    private var lastSnapshotScopes: [RetirementCutoffScope] = []
+    private struct SnapshotSettings: Equatable {
+        var scopes: [RetirementCutoffScope]
+        var grouping: PairGroupingOverrides
+
+        static func current(scopes: [RetirementCutoffScope]? = nil) -> Self {
+            Self(scopes: scopes ?? DeviceLifecycleStore.persistedCutoffScopes(), grouping: .load())
+        }
+    }
+
+    private var lastSnapshotSettings: SnapshotSettings?
 
     init(
         store: HKHealthStore = HKHealthStore(),
@@ -57,29 +66,26 @@ actor HealthIngestor {
     /// Snapshot from the disk cache, available instantly at launch.
     func cachedSnapshot(now: Date = Date(), cutoffScopes: [RetirementCutoffScope]? = nil) -> LibrarySnapshot? {
         guard !aggregate.isEmpty else { return nil }
-        let scopes = cutoffScopes ?? DeviceLifecycleStore.persistedCutoffScopes()
-        lastSnapshotScopes = scopes
-        return LibrarySnapshot(
-            aggregate: aggregate,
-            now: now,
-            calendar: .current,
-            cutoffScopes: scopes
-        )
+        return snapshot(now: now, settings: .current(scopes: cutoffScopes))
     }
 
     func snapshot(now: Date = Date(), cutoffScopes: [RetirementCutoffScope]? = nil) -> LibrarySnapshot {
-        let scopes = cutoffScopes ?? DeviceLifecycleStore.persistedCutoffScopes()
-        lastSnapshotScopes = scopes
+        snapshot(now: now, settings: .current(scopes: cutoffScopes))
+    }
+
+    private func snapshot(now: Date = Date(), settings: SnapshotSettings) -> LibrarySnapshot {
+        lastSnapshotSettings = settings
         return LibrarySnapshot(
             aggregate: aggregate,
             now: now,
             calendar: .current,
-            cutoffScopes: scopes
+            cutoffScopes: settings.scopes,
+            grouping: settings.grouping
         )
     }
 
     func needsRebuild(for scopes: [RetirementCutoffScope]) -> Bool {
-        aggregate.needsRebuild(for: scopes)
+        aggregate.needsRebuild(for: scopes, grouping: .load())
     }
 
     /// Whether iOS still needs to present the HealthKit permission sheet for read access.
@@ -106,13 +112,13 @@ actor HealthIngestor {
         syncing = true
         defer { syncing = false }
 
-        var scopes = DeviceLifecycleStore.persistedCutoffScopes()
-        var scopesChanged = lastSnapshotScopes != scopes
+        var settings = SnapshotSettings.current()
+        var settingsChanged = lastSnapshotSettings != settings
         var rebuilt = anchor == nil
         var fetched = 0
         var working = aggregate
         var workingAnchor = anchor
-        if !rebuilt && working.needsRebuild(for: scopes) {
+        if !rebuilt && working.needsRebuild(for: settings.scopes, grouping: settings.grouping) {
             working = ListeningAggregate()
             workingAnchor = nil
             rebuilt = true
@@ -126,11 +132,11 @@ actor HealthIngestor {
             )
             let result = try await descriptor.result(for: store)
 
-            let latestScopes = DeviceLifecycleStore.persistedCutoffScopes()
-            if latestScopes != scopes {
-                scopes = latestScopes
-                scopesChanged = true
-                if (!rebuilt && working.needsRebuild(for: scopes)) || (fetched > 0 && working.needsRebuild(for: scopes)) {
+            let latestSettings = SnapshotSettings.current()
+            if latestSettings != settings {
+                settings = latestSettings
+                settingsChanged = true
+                if (!rebuilt || fetched > 0) && working.needsRebuild(for: settings.scopes, grouping: settings.grouping) {
                     working = ListeningAggregate()
                     workingAnchor = nil
                     rebuilt = true
@@ -149,17 +155,17 @@ actor HealthIngestor {
             }
 
             let samples = result.addedSamples.map(Self.plain)
-            working.ingest(samples, now: Date(), calendar: .current, cutoffScopes: scopes)
+            working.ingest(samples, now: Date(), calendar: .current, cutoffScopes: settings.scopes, grouping: settings.grouping)
             fetched += samples.count
             workingAnchor = result.newAnchor
             progress?(fetched)
 
             if result.addedSamples.count + result.deletedObjects.count < Self.pageSize {
-                let finalScopes = DeviceLifecycleStore.persistedCutoffScopes()
-                if finalScopes != scopes {
-                    scopes = finalScopes
-                    scopesChanged = true
-                    if working.needsRebuild(for: scopes) {
+                let finalSettings = SnapshotSettings.current()
+                if finalSettings != settings {
+                    settings = finalSettings
+                    settingsChanged = true
+                    if working.needsRebuild(for: settings.scopes, grouping: settings.grouping) {
                         working = ListeningAggregate()
                         workingAnchor = nil
                         rebuilt = true
@@ -176,9 +182,9 @@ actor HealthIngestor {
         if fetched > 0 || rebuilt {
             cache.save(aggregate: aggregate, anchor: anchor)
         }
-        let unchanged = skipSnapshotIfUnchanged && fetched == 0 && !rebuilt && !aggregate.isEmpty && !scopesChanged
+        let unchanged = skipSnapshotIfUnchanged && fetched == 0 && !rebuilt && !aggregate.isEmpty && !settingsChanged
         return SyncResult(
-            snapshot: unchanged ? nil : snapshot(cutoffScopes: scopes),
+            snapshot: unchanged ? nil : snapshot(settings: settings),
             isEmpty: aggregate.isEmpty,
             newSamples: fetched,
             rebuilt: rebuilt

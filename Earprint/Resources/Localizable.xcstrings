@@ -1,6 +1,156 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Keep this card": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留此卡片"
+          }
+        }
+      }
+    },
+    "Separate a listening record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分出聆听记录"
+          }
+        }
+      }
+    },
+    "The selected record gets its own card. The other records stay together.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为所选记录创建独立卡片，其余记录仍归于此卡片。"
+          }
+        }
+      }
+    },
+    "Merge another card into this one": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并其他卡片至此"
+          }
+        }
+      }
+    },
+    "Choose an active pair of the same model. This card keeps its settings and Vault status.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一副同型号的在用耳机。此卡片的设置与封存状态将保留。"
+          }
+        }
+      }
+    },
+    "Pair Records": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机记录"
+          }
+        }
+      }
+    },
+    "Change pair records?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改耳机记录？"
+          }
+        }
+      }
+    },
+    "Merge Cards": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并卡片"
+          }
+        }
+      }
+    },
+    "Separate Record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分出记录"
+          }
+        }
+      }
+    },
+    "This updates the cards and keeps your original listening records.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片将更新，原始聆听记录会保留。"
+          }
+        }
+      }
+    },
+    "Couldn’t update pair records": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新耳机记录"
+          }
+        }
+      }
+    },
+    "Open Pair Records again and choose the records to change.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新打开耳机记录并选择要更改的记录。"
+          }
+        }
+      }
+    },
+    "Card %@ · %@ · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片 %1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "Record %@ · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录 %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Edit Pair Records…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑耳机记录…"
+          }
+        }
+      }
+    },
     "%lld active days": {
       "localizations": {
         "zh-Hans": {

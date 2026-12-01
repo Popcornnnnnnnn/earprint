@@ -113,7 +113,7 @@ struct HomeView: View {
             colorStore?.selectedColor(for: card) ?? DeviceColorOption.defaultOption(for: card.modelKey)
         }
         let isRetired = currentCard.map { lifecycleStore?.isRetired($0) ?? false } ?? false
-        let isWorn = !isRetired && (currentCard.map { routeMonitor?.isCurrentlyWorn($0) ?? false } ?? false)
+        let isWorn = !isRetired && (currentCard.map { routeMonitor?.isCurrentlyWorn($0, among: cards) ?? false } ?? false)
         let showingAllPairs = currentCard == nil && cards.count > 1
         let wrappedInput = wrappedInput
         let headerHorizontalPadding: CGFloat = (space.isWide || (space.isLandscape && space.size.width >= 520)) ? 24 : 18
@@ -1746,7 +1746,7 @@ private struct RingsPairPickerSheet: View {
                             ? "\(item.model) · \(item.lifetimeMinutes.minutesText)"
                             : "\(item.sessions) wears · \(item.lifetimeMinutes.minutesText)"
                         let color = colorStore?.selectedColor(for: item) ?? DeviceColorOption.defaultOption(for: item.modelKey)
-                        let worn = routeMonitor?.isCurrentlyWorn(item) ?? false
+                        let worn = routeMonitor?.isCurrentlyWorn(item, among: cards) ?? false
 
                         pickerRow(
                             title: LocalizedStringKey(title),

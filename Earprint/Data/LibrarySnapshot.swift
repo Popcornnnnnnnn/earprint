@@ -44,6 +44,7 @@ struct LibrarySnapshot: Sendable {
     var hostSamples: Int
     var invalidSamples: Int
     private(set) var sourceSerials: [String: Int]
+    let pairRecords: [String: PairListeningRecord]
     private let indexedArchivalBucketKeys: Set<String>
 
     var isEmpty: Bool { devices.isEmpty }
@@ -62,7 +63,8 @@ struct LibrarySnapshot: Sendable {
         aggregate: ListeningAggregate,
         now: Date = Date(),
         calendar: Calendar = .current,
-        cutoffScopes: [RetirementCutoffScope] = []
+        cutoffScopes: [RetirementCutoffScope] = [],
+        grouping: PairGroupingOverrides = .init()
     ) {
         generatedAt = now
         totalSamples = aggregate.totalSamples
@@ -73,17 +75,36 @@ struct LibrarySnapshot: Sendable {
             .filter { $0.sampleCount > 0 }
             .sorted { ($0.first ?? .distantFuture, $0.key) < ($1.first ?? .distantFuture, $1.key) }
         sourceSerials = Dictionary(uniqueKeysWithValues: sources.enumerated().map { ($1.key, $0 + 1) })
-        devices = Dictionary(grouping: sources, by: DeviceGroup.init)
-            .values
-            .map { group in
+        pairRecords = Dictionary(uniqueKeysWithValues: sources.enumerated().map { index, source in
+            (source.key, PairListeningRecord(
+                id: source.key, nickname: source.descriptor?.displayName ?? "Headphones", serial: index + 1,
+                first: source.first, last: source.last, minutes: source.seconds / 60
+            ))
+        })
+        devices = Dictionary(grouping: sources) { source in
+            DeviceGroup(source, grouping: grouping)
+        }
+            .map { key, group in
                 let groupCutoffs = Array(Set(
                     cutoffScopes
-                        .filter { scope in group.contains { scope.matches(deviceKey: $0.key, descriptor: $0.descriptor) } }
+                        .filter { scope in group.contains {
+                            scope.matches(deviceKey: $0.key, descriptor: $0.descriptor, grouping: grouping)
+                        } }
                         .map { $0.cutoff.timeIntervalSince1970 }
                 )).sorted()
+                var combined = DeviceAccumulator.combining(group, splitCutoffs: groupCutoffs)
+                if case let .manual(cardID) = key {
+                    combined.key = cardID
+                    // Preserve the selected card's name and hardware when that record is available.
+                    if let descriptor = group.first(where: { $0.key == cardID })?.descriptor {
+                        combined.descriptor = descriptor
+                    }
+                }
                 return Self.summary(
-                    for: DeviceAccumulator.combining(group, splitCutoffs: groupCutoffs),
-                    aliasIDs: group.dropFirst().map(\.key),
+                    for: combined,
+                    aliasIDs: (group.map(\.key) + grouping.records(assignedTo: combined.key).filter { recordID in
+                        !group.contains { $0.key == recordID }
+                    }).filter { $0 != combined.key },
                     now: now,
                     calendar: calendar
                 )
@@ -94,8 +115,13 @@ struct LibrarySnapshot: Sendable {
     private enum DeviceGroup: Hashable {
         case accessory(String)
         case airPods(product: String, nickname: String)
+        case manual(String)
 
-        init(_ device: DeviceAccumulator) {
+        init(_ device: DeviceAccumulator, grouping: PairGroupingOverrides) {
+            if let cardID = grouping.cardID(for: device.key) {
+                self = .manual(cardID)
+                return
+            }
             let model = HeadphoneModelCatalog.resolve(device.descriptor)
             guard let productID = model.productID,
                   let product = HeadphoneModelCatalog.byProductID[productID],
@@ -351,7 +377,7 @@ extension LibrarySnapshot {
                 averageDecibels: (d.averageDecibels ?? 0).rounded(),
                 firstMet: d.first.map { DateText.dotted($0, calendar: calendar) } ?? "—",
                 lastUsed: d.last.map { DateText.relativeDay($0, now: now, calendar: calendar) } ?? "—",
-                serial: sourceSerials[d.id] ?? 0,
+                serial: serial(for: d),
                 grid: d.grid,
                 modelKey: d.model.key,
                 kind: d.model.key.kind,
@@ -361,6 +387,10 @@ extension LibrarySnapshot {
                 lastWearStartDate: d.lastSampleStart
             )
         }
+    }
+
+    func serial(for device: DeviceSummary) -> Int {
+        sourceSerials[device.id] ?? device.aliasIDs.compactMap { sourceSerials[$0] }.min() ?? 0
     }
 
     func homeSummary(now: Date = Date(), calendar: Calendar = .current) -> ListeningSummary? {
@@ -511,7 +541,7 @@ extension LibrarySnapshot {
             id: d.id,
             nickname: d.nickname,
             symbol: d.model.resolvedSymbol,
-            serial: sourceSerials[d.id] ?? 0,
+            serial: serial(for: d),
             hardware: hardware,
             sessions: d.wearSessions,
             otherDevicesDailyMinutes: others,

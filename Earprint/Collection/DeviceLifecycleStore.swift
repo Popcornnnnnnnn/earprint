@@ -261,7 +261,14 @@ struct RetirementCutoffScope: Codable, Equatable, Hashable, Sendable {
         "\(Int(cutoff.timeIntervalSince1970))|\(timeZoneIdentifier)"
     }
 
-    func matches(deviceKey: String, descriptor: DeviceDescriptor?) -> Bool {
+    func matches(
+        deviceKey: String, descriptor: DeviceDescriptor?, grouping: PairGroupingOverrides = .init()
+    ) -> Bool {
+        let manualDevice = grouping.cardID(for: deviceKey)
+        let manualRetirement = grouping.cardID(for: cardID)
+        if manualDevice != nil || manualRetirement != nil {
+            return (manualDevice ?? deviceKey) == (manualRetirement ?? cardID)
+        }
         if deviceKey == cardID || aliasIDs.contains(deviceKey) {
             return true
         }

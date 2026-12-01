@@ -14,6 +14,44 @@ final class DeviceLifecycleTests: XCTestCase {
         utcCalendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
     }
 
+    func testManualSplitLimitsVaultCutoffToTheRetiredRecord() throws {
+        let kept = DeviceDescriptor(name: "Same AirPods", model: "0x2024", localIdentifier: "kept")
+        let other = DeviceDescriptor(name: "Same AirPods", model: "0x2024", localIdentifier: "other")
+        let new = DeviceDescriptor(name: "Same AirPods", model: "0x2024", localIdentifier: "later")
+        let cutoff = date(2026, 1, 2, hour: 0)
+        let retirement = DeviceRetirement(retiredAt: date(2026, 1, 1), reason: .upgraded, calendar: utcCalendar)
+        let samples = [kept, other].map { device in
+            RawListeningSample(start: cutoff - 300, end: cutoff + 300, decibels: 64, device: device)
+        }
+        var aggregate = ListeningAggregate()
+        aggregate.ingest(samples, now: cutoff, calendar: utcCalendar)
+        let grouped = LibrarySnapshot(aggregate: aggregate, now: cutoff, calendar: utcCalendar)
+        let card = try XCTUnwrap(grouped.cards().first)
+        let detached = try XCTUnwrap(card.aliasIDs.first)
+        let scope = RetirementCutoffScope(cardID: card.id, aliasIDs: card.aliasIDs, modelName: card.model,
+                                          nickname: card.nickname, cutoff: cutoff,
+                                          timeZoneIdentifier: utcCalendar.timeZone.identifier)
+        var grouping = PairGroupingOverrides()
+        grouping.split(detached, from: card)
+        XCTAssertTrue(scope.matches(deviceKey: detached, descriptor: other))
+        XCTAssertFalse(scope.matches(deviceKey: detached, descriptor: other, grouping: grouping))
+        XCTAssertFalse(scope.matches(deviceKey: new.identityKey, descriptor: new, grouping: grouping))
+
+        var rebuilt = ListeningAggregate()
+        rebuilt.ingest(samples + [RawListeningSample(start: cutoff - 300, end: cutoff + 300, decibels: 64, device: new)],
+                       now: cutoff, calendar: utcCalendar, cutoffScopes: [scope], grouping: grouping)
+        XCTAssertEqual(rebuilt.devices[card.id]?.sessions.count, 2)
+        XCTAssertEqual(rebuilt.devices[detached]?.sessions.count, 1)
+        XCTAssertEqual(rebuilt.devices[new.identityKey]?.sessions.count, 1)
+        XCTAssertFalse(rebuilt.needsRebuild(for: [scope], grouping: grouping))
+        let snapshot = LibrarySnapshot(aggregate: rebuilt, now: cutoff, calendar: utcCalendar,
+                                       cutoffScopes: [scope], grouping: grouping)
+        let dossier = try XCTUnwrap(snapshot.dossier(forCardID: card.id, retirement: retirement,
+                                                     now: cutoff, calendar: utcCalendar))
+        XCTAssertEqual(dossier.lifetimeMinutes, 5, accuracy: 0.001)
+        XCTAssertEqual(snapshot.cards().first { $0.id == detached }?.lifetimeMinutes, 10)
+    }
+
     func testLineageUsesOneDayForAListenEndingAtMidnight() throws {
         let pair = DeviceDescriptor(name: "AirPods", model: "0x2024", localIdentifier: "first")
         let start = date(2025, 12, 31, hour: 23)

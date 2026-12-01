@@ -57,7 +57,8 @@ final class HeadphoneLibrary: ObservableObject {
     private let ingestor: HealthIngestor
     private var started = false
     private var observing = false
-    private var retirementScopeVersion: UInt64 = 0
+    private var snapshotSettingsVersion: UInt64 = 0
+    private var applyingPairGrouping = false
 
     init(store: HKHealthStore = HKHealthStore(), cache: AggregateCache = AggregateCache()) {
         // Instant launch: decode the on-disk aggregate cache ONCE and share it with HealthIngestor.
@@ -72,7 +73,8 @@ final class HeadphoneLibrary: ObservableObject {
         if let saved, !saved.aggregate.isEmpty {
             let cached = LibrarySnapshot(
                 aggregate: saved.aggregate,
-                cutoffScopes: DeviceLifecycleStore.persistedCutoffScopes()
+                cutoffScopes: DeviceLifecycleStore.persistedCutoffScopes(),
+                grouping: .load()
             )
             self.snapshot = cached
             self.state = .ready
@@ -432,7 +434,7 @@ final class HeadphoneLibrary: ObservableObject {
         let canReuseSnapshot = snapshot.map {
             Calendar.current.isDate($0.generatedAt, inSameDayAs: Date())
         } ?? false
-        let scopeVersionBefore = retirementScopeVersion
+        let settingsVersionBefore = snapshotSettingsVersion
 
         do {
             let result = try await ingestor.sync(skipSnapshotIfUnchanged: canReuseSnapshot) { [weak self] fetched in
@@ -450,17 +452,17 @@ final class HeadphoneLibrary: ObservableObject {
             if result.isEmpty {
                 if snapshot != nil { snapshot = nil }
                 if state != .empty { state = .empty }
-            } else if retirementScopeVersion != scopeVersionBefore {
-                let recoveryVersion = retirementScopeVersion
+            } else if snapshotSettingsVersion != settingsVersionBefore {
+                let recoveryVersion = snapshotSettingsVersion
                 let latestScopes = DeviceLifecycleStore.persistedCutoffScopes()
                 if await ingestor.needsRebuild(for: latestScopes) {
-                    if recoveryVersion == retirementScopeVersion {
+                    if recoveryVersion == snapshotSettingsVersion {
                         await sync(silent: true)
                     }
                     return
                 }
                 if let refreshed = await ingestor.cachedSnapshot(cutoffScopes: latestScopes),
-                   recoveryVersion == retirementScopeVersion {
+                   recoveryVersion == snapshotSettingsVersion {
                     snapshot = refreshed
                     if state != .ready { state = .ready }
                 }
@@ -485,18 +487,58 @@ final class HeadphoneLibrary: ObservableObject {
     }
 
     func handleRetirementScopesChanged(_ scopes: [RetirementCutoffScope]) async {
-        retirementScopeVersion &+= 1
-        let version = retirementScopeVersion
+        snapshotSettingsVersion &+= 1
+        let version = snapshotSettingsVersion
         guard snapshot != nil else { return }
         if let refreshed = await ingestor.cachedSnapshot(cutoffScopes: scopes),
-           version == retirementScopeVersion {
+           version == snapshotSettingsVersion {
             snapshot = refreshed
         }
         if HealthIngestor.isAvailable,
            await ingestor.needsRebuild(for: scopes),
-           version == retirementScopeVersion {
+           version == snapshotSettingsVersion {
             await sync(silent: true)
         }
+    }
+
+    func applyPairGrouping(_ change: PairGroupingChange, lifecycle: DeviceLifecycleStore,
+                           colors: DeviceColorStore) async -> Bool {
+        guard !applyingPairGrouping, let snapshot, !snapshot.isEmpty else { return false }
+        applyingPairGrouping = true
+        defer { applyingPairGrouping = false }
+
+        var grouping = PairGroupingOverrides.load()
+        let keptCard: HeadphoneCard
+        switch change {
+        case let .merge(keepID, otherID):
+            guard keepID != otherID,
+                  let keep = cards.first(where: { $0.id == keepID }),
+                  let other = cards.first(where: { $0.id == otherID }),
+                  other.model == keep.model, !lifecycle.isRetired(other) else { return false }
+            grouping.merge(keeping: keep, absorbing: other)
+            keptCard = keep
+        case let .split(cardID, recordID):
+            guard let card = cards.first(where: { $0.id == cardID }),
+                  card.aliasIDs.contains(recordID), snapshot.pairRecords[recordID] != nil,
+                  snapshot.pairRecords[cardID] != nil || card.aliasIDs.contains(where: {
+                      $0 != recordID && snapshot.pairRecords[$0] != nil
+                  }) else { return false }
+            grouping.split(recordID, from: card)
+            keptCard = card
+        }
+        do {
+            try grouping.save()
+        } catch {
+            return false
+        }
+        // A saved color can come from an alias. Preserve the finish if that fallback changes.
+        var regroupedCard = keptCard
+        regroupedCard.aliasIDs = grouping.records(assignedTo: keptCard.id).filter { $0 != keptCard.id }
+        if let color = colors.selectedColor(for: keptCard), colors.selectedColor(for: regroupedCard) != color {
+            colors.select(color, for: keptCard)
+        }
+        await handleRetirementScopesChanged(lifecycle.cutoffScopes)
+        return true
     }
 
     private func ensureObserving() async {

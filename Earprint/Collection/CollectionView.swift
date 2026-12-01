@@ -56,6 +56,8 @@ struct CollectionView: View {
     var isActiveTab: Bool = true
     var librarySyncToken: Date? = nil
     var lineageDevices: [DeviceSummary] = []
+    var pairRecords: [String: PairListeningRecord] = [:]
+    var onApplyPairGrouping: ((PairGroupingChange) async -> Bool)? = nil
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
     var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
@@ -67,6 +69,7 @@ struct CollectionView: View {
     @State private var selected: HeadphoneCard?
     @State private var dossierCardID: PresentedCardID?
     @State private var retireSheetCardID: PresentedCardID?
+    @State private var pairGroupingCardID: PresentedCardID?
     @State private var showLineage = false
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
@@ -134,7 +137,8 @@ struct CollectionView: View {
         let previewActive = false
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
-            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !previewActive
+            && !showSettings && !showCardTiers && !showModelGallery && !showLineage
+            && pairGroupingCardID == nil && !previewActive
     }
 
     var body: some View {
@@ -247,6 +251,7 @@ struct CollectionView: View {
                     cards: scopedCards,
                     colorStore: colorStore,
                     routeMonitor: routeMonitor,
+                    routeCards: cards,
                     lifecycleStore: lifecycleStore,
                     onSelectCard: { next in
                         selected = next
@@ -330,6 +335,12 @@ struct CollectionView: View {
         .sheet(isPresented: $showLineage) {
             HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices))
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $pairGroupingCardID) { presented in
+            if let card = cards.first(where: { $0.id == presented.id }), let onApplyPairGrouping {
+                PairGroupingSheet(card: card, records: splitRecords(for: card),
+                                  mergeCandidates: mergeCandidates(for: card), onApply: onApplyPairGrouping)
+            }
         }
         .sheet(isPresented: $showModelGallery) {
             NavigationStack {
@@ -519,7 +530,7 @@ struct CollectionView: View {
         let color = colorStore?.selectedColor(for: card)
         let ret = retirement(for: card)
         let shownCard = displayCard(for: card)
-        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card) ?? false)
+        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card, among: cards) ?? false)
         let disableTilt = reduceMotion
         let isLight = colorScheme == .light
         return Button {
@@ -565,7 +576,7 @@ struct CollectionView: View {
         let color = colorStore?.selectedColor(for: card)
         let ret = retirement(for: card)
         let shownCard = displayCard(for: card)
-        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card) ?? false)
+        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card, among: cards) ?? false)
         let isLight = colorScheme == .light
         return Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -605,6 +616,12 @@ struct CollectionView: View {
         Button("Open Dossier", systemImage: "doc.text") {
             dossierCardID = PresentedCardID(id: card.id)
         }
+        if onApplyPairGrouping != nil, !isSampleData,
+           !splitRecords(for: card).isEmpty || !mergeCandidates(for: card).isEmpty {
+            Button("Edit Pair Records…", systemImage: "rectangle.split.2x1") {
+                pairGroupingCardID = PresentedCardID(id: card.id)
+            }
+        }
         if retirement != nil {
             Button("Edit Vault Details…", systemImage: "archivebox") {
                 retireSheetCardID = PresentedCardID(id: card.id)
@@ -617,6 +634,15 @@ struct CollectionView: View {
                 retireSheetCardID = PresentedCardID(id: card.id)
             }
         }
+    }
+
+    private func splitRecords(for card: HeadphoneCard) -> [PairListeningRecord] {
+        let records = card.aliasIDs.compactMap { pairRecords[$0] }
+        return pairRecords[card.id] != nil || records.count > 1 ? records : []
+    }
+
+    private func mergeCandidates(for card: HeadphoneCard) -> [HeadphoneCard] {
+        activeCards.filter { $0.id != card.id && $0.model == card.model }
     }
 
     /// Launch arguments: `-dossier` / `-dossierDemo` open a card's dossier directly; `-demo` opens card detail.
@@ -1257,6 +1283,7 @@ struct CardDetail: View {
     var catalogSurfaces: [String: Rarity] = [:]
     var colorStore: DeviceColorStore? = nil
     var routeMonitor: ActiveAudioRouteMonitor? = nil
+    var routeCards: [HeadphoneCard] = []
     var lifecycleStore: DeviceLifecycleStore? = nil
     var onSelectCard: (HeadphoneCard) -> Void = { _ in }
     var openDossier: () -> Void = {}
@@ -2084,7 +2111,7 @@ struct CardDetail: View {
     ) -> some View {
         let itemColor = colorStore?.selectedColor(for: item) ?? DeviceColorOption.defaultOption(for: item.modelKey)
         let itemRetirement = isModelPreview ? nil : lifecycleStore?.retirement(for: item)
-        let itemWorn = itemRetirement == nil && (routeMonitor?.isCurrentlyWorn(item) ?? false)
+        let itemWorn = itemRetirement == nil && (routeMonitor?.isCurrentlyWorn(item, among: routeCards) ?? false)
         let assetName = resolvedAssetName(for: item)
         let itemShowsBack = canFlip && flipState.isShowingBack(for: item.id)
         let isItemShowing3D = assetName != nil

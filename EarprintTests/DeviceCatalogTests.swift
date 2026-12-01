@@ -8,6 +8,80 @@ final class DeviceCatalogTests: XCTestCase {
         return cal
     }()
 
+    func testManualSplitSeparatesSameNameAndKeepsRawTotalsAndArchiveIDs() throws {
+        let first = DeviceDescriptor(name: "AirPods Pro", model: "0x2024", localIdentifier: "first")
+        let other = DeviceDescriptor(name: "AirPods Pro", model: "0x2024", localIdentifier: "other")
+        let now = Date(timeIntervalSince1970: 1_795_000_000)
+        var aggregate = ListeningAggregate()
+        aggregate.ingest([
+            RawListeningSample(start: now - 1_800, end: now - 1_200, decibels: 62, device: first),
+            RawListeningSample(start: now - 900, end: now, decibels: 70, device: other)
+        ], now: now, calendar: utcCalendar)
+        let grouped = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar)
+        let card = try XCTUnwrap(grouped.cards().first)
+        XCTAssertEqual(card.id, first.identityKey)
+        XCTAssertEqual(card.aliasIDs, [other.identityKey])
+
+        var overrides = PairGroupingOverrides()
+        overrides.split(other.identityKey, from: card)
+        let split = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar, grouping: overrides)
+        let cards = split.cards()
+        XCTAssertEqual(split.lifetimeSeconds, grouped.lifetimeSeconds)
+        XCTAssertEqual(cards.first { $0.id == first.identityKey }?.lifetimeMinutes, 10)
+        XCTAssertEqual(cards.first { $0.id == other.identityKey }?.lifetimeMinutes, 15)
+        XCTAssertEqual(cards.flatMap(\.aliasIDs), [])
+        XCTAssertEqual(HeadphoneLineage(devices: split.devices).pairs.count, 2)
+        XCTAssertEqual(WrappedAggregator.history(aggregate: aggregate, cards: cards, calendar: utcCalendar).first?.topDeviceMinutes, 15)
+        let archive = ArchiveExporter.archive(aggregate: aggregate, cards: cards, now: now)
+        XCTAssertEqual(archive.devices.map(\.cardID), [first.identityKey, other.identityKey])
+        XCTAssertEqual(archive.devices.map(\.seconds), [600, 900])
+    }
+
+    func testManualMergePersistsTheSelectedIdentityAndAliasesAcrossMissingRecords() throws {
+        let original = DeviceDescriptor(name: "Original", model: "0x2024", localIdentifier: "original")
+        let replacement = DeviceDescriptor(name: "Replacement", model: "0x2024", localIdentifier: "replacement")
+        let spare = DeviceDescriptor(name: "Spare", model: "0x2024", localIdentifier: "spare")
+        let now = Date(timeIntervalSince1970: 1_795_000_000)
+        var aggregate = ListeningAggregate()
+        aggregate.ingest([
+            RawListeningSample(start: now - 1_800, end: now - 1_200, decibels: 66, device: original),
+            RawListeningSample(start: now - 900, end: now, decibels: 62, device: replacement),
+            RawListeningSample(start: now - 600, end: now, decibels: 58, device: spare)
+        ], now: now, calendar: utcCalendar)
+        let originalSnapshot = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar)
+        let originalCard = try XCTUnwrap(originalSnapshot.cards().first { $0.id == original.identityKey })
+        let kept = try XCTUnwrap(originalSnapshot.cards().first { $0.id == replacement.identityKey })
+
+        let suite = "DeviceCatalogTests.Grouping.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var grouping = PairGroupingOverrides()
+        grouping.merge(keeping: kept, absorbing: originalCard)
+        try grouping.save(defaults: defaults)
+        let persisted = PairGroupingOverrides.load(defaults: defaults)
+        XCTAssertEqual(persisted, grouping)
+
+        let merged = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar, grouping: persisted)
+        let mergedCard = try XCTUnwrap(merged.cards().first { $0.id == kept.id })
+        XCTAssertEqual(mergedCard.nickname, kept.nickname)
+        XCTAssertEqual(mergedCard.firstMet, originalCard.firstMet)
+        XCTAssertEqual(mergedCard.serial, kept.serial)
+        XCTAssertEqual(mergedCard.lifetimeMinutes, 25)
+        XCTAssertEqual(mergedCard.aliasIDs, [original.identityKey])
+        XCTAssertEqual(merged.devices.count, 2)
+
+        var withoutKeptRecord = aggregate
+        withoutKeptRecord.devices.removeValue(forKey: kept.id)
+        let rebuilt = LibrarySnapshot(aggregate: withoutKeptRecord, now: now, calendar: utcCalendar, grouping: persisted)
+        XCTAssertEqual(rebuilt.cards().first { $0.id == kept.id }?.aliasIDs, [original.identityKey])
+        XCTAssertEqual(rebuilt.summary(for: original.identityKey)?.lifetimeMinutes, 10)
+
+        var withoutAlias = aggregate
+        withoutAlias.devices.removeValue(forKey: original.identityKey)
+        let removedAlias = LibrarySnapshot(aggregate: withoutAlias, now: now, calendar: utcCalendar, grouping: persisted)
+        XCTAssertEqual(removedAlias.cards().first { $0.id == kept.id }?.aliasIDs, [original.identityKey])
+    }
+
     // MARK: - Product ID mapping
 
     func testAirPodsPro2USBCProductIDMapping() {

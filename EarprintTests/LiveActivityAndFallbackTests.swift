@@ -108,6 +108,19 @@ final class LiveActivityAndFallbackTests: XCTestCase {
     }
 
     @MainActor
+    func testLiveRouteDoesNotGuessBetweenSplitCardsWithIdenticalNames() {
+        let first = SampleCards.all[0]
+        var second = SampleCards.all[1]
+        second.nickname = first.nickname
+        second.model = first.model
+        let cards = [first, second]
+        let monitor = ActiveAudioRouteMonitor(readOutputNames: { [first.nickname] })
+        XCTAssertNil(monitor.activeMatchedCard(in: cards))
+        XCTAssertFalse(monitor.isCurrentlyWorn(first, among: cards))
+        XCTAssertFalse(monitor.isCurrentlyWorn(second, among: cards))
+    }
+
+    @MainActor
     func testRestIntervalClampsAndPersists() throws {
         let suite = "earprint.tests.liveActivity.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
