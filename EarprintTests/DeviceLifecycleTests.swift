@@ -14,6 +14,83 @@ final class DeviceLifecycleTests: XCTestCase {
         utcCalendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
     }
 
+    func testLineageUsesOneDayForAListenEndingAtMidnight() throws {
+        let pair = DeviceDescriptor(name: "AirPods", model: "0x2024", localIdentifier: "first")
+        let start = date(2025, 12, 31, hour: 23)
+        let end = date(2026, 1, 1, hour: 0)
+        var aggregate = ListeningAggregate()
+        aggregate.ingest([RawListeningSample(start: start, end: end, decibels: 68, device: pair)],
+                         now: end, calendar: utcCalendar)
+        let snapshot = LibrarySnapshot(aggregate: aggregate, now: end, calendar: utcCalendar)
+        let lineage = HeadphoneLineage(devices: snapshot.devices, calendar: utcCalendar)
+        let row = try XCTUnwrap(lineage.pairs.first)
+        XCTAssertEqual(lineage.pairs.count, 1)
+        XCTAssertEqual(row.recordedDays, 1)
+        XCTAssertTrue(utcCalendar.isDate(row.first, inSameDayAs: row.last))
+        XCTAssertEqual(lineage.bounds?.end, end)
+        XCTAssertEqual(lineage.span(for: row), 0...1)
+        let english = Locale(identifier: "en_US")
+        let chinese = Locale(identifier: "zh-Hans")
+        XCTAssertEqual(lineage.formattedDay(row.last, locale: english), "Dec 31, 2025")
+        XCTAssertEqual(lineage.formattedMonth(row.last, locale: english), "Dec 2025")
+        XCTAssertEqual(lineage.formattedDay(row.last, locale: chinese), "2025年12月31日")
+        XCTAssertEqual(lineage.formattedMonth(row.last, locale: chinese), "2025年12月")
+    }
+
+    func testLineageAlignsOverlappingAndSequentialPairsAcrossYears() throws {
+        let oldest = DeviceDescriptor(name: "Original", model: "0x2024", localIdentifier: "original-a")
+        let alias = DeviceDescriptor(name: oldest.name, model: oldest.model, localIdentifier: "original-b")
+        let overlapping = DeviceDescriptor(name: "Overlap", model: "0x200E", localIdentifier: "overlap")
+        let newest = DeviceDescriptor(name: "Current", localIdentifier: "current")
+        let now = date(2026, 6, 1)
+        func listen(_ device: DeviceDescriptor?, at start: Date) -> RawListeningSample {
+            RawListeningSample(start: start, end: start.addingTimeInterval(1_800), decibels: 68, device: device)
+        }
+        var aggregate = ListeningAggregate()
+        aggregate.ingest([
+            listen(nil, at: date(2020, 3, 1)),
+            listen(oldest, at: date(2022, 6, 1)),
+            listen(overlapping, at: date(2024, 9, 1)),
+            listen(alias, at: date(2025, 5, 9)),
+            listen(overlapping, at: date(2025, 7, 1)),
+            listen(newest, at: date(2026, 1, 1))
+        ], now: now, calendar: utcCalendar)
+        let snapshot = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar)
+        let lineage = HeadphoneLineage(devices: snapshot.devices, calendar: utcCalendar)
+        XCTAssertEqual(lineage.pairs.map(\.name), ["Original", "Overlap", "Current"])
+        XCTAssertEqual(lineage.pairs.map(\.recordedDays), [2, 2, 1])
+        let first = try XCTUnwrap(lineage.pair(matching: alias.identityKey))
+        let middle = try XCTUnwrap(lineage.pair(matching: overlapping.identityKey))
+        let last = try XCTUnwrap(lineage.pair(matching: newest.identityKey))
+        XCTAssertEqual(first.id, oldest.identityKey)
+        XCTAssertLessThan(lineage.span(for: middle).lowerBound, lineage.span(for: first).upperBound)
+        XCTAssertLessThan(lineage.span(for: middle).upperBound, lineage.span(for: last).lowerBound)
+        XCTAssertEqual(lineage.span(for: last).upperBound, 1)
+    }
+
+    @MainActor
+    func testRetirementSuccessorPersistsAndClearsOnRestore() throws {
+        let suite = "DeviceLifecycleTests.Lineage.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = DeviceLifecycleStore(defaults: defaults)
+        var old = SampleCards.all[0]
+        old.aliasIDs = ["replacement-alias"]
+        let next = SampleCards.all[1]
+        var value = DeviceRetirement(retiredAt: date(2025, 12, 31), reason: .upgraded, calendar: utcCalendar)
+        value.successorCardID = next.id
+        store.saveRetirement(value, for: old)
+        let reloaded = DeviceLifecycleStore(defaults: defaults)
+        XCTAssertEqual(reloaded.retirement(for: old)?.successorCardID, next.id)
+        reloaded.acknowledgePostRetirementActivity(for: old, activityDate: date(2026, 1, 2))
+        XCTAssertEqual(reloaded.retirement(for: old)?.successorCardID, next.id)
+        value.successorCardID = old.aliasIDs.first
+        reloaded.saveRetirement(value, for: old)
+        XCTAssertNil(reloaded.retirement(for: old)?.successorCardID)
+        reloaded.unretire(old)
+        XCTAssertNil(DeviceLifecycleStore(defaults: defaults).retirement(for: old))
+    }
+
     @MainActor
     func testDeviceLifecycleStoreRetireEditUnretireAndAliasMatching() {
         let suiteName = "DeviceLifecycleTests.\(UUID().uuidString)"
@@ -48,6 +125,7 @@ final class DeviceLifecycleTests: XCTestCase {
         let decodedLegacy = try! JSONDecoder().decode(DeviceRetirement.self, from: legacyJSON)
         XCTAssertEqual(decodedLegacy.reason, .lost)
         XCTAssertEqual(decodedLegacy.farewellNote, "Left on train")
+        XCTAssertNil(decodedLegacy.successorCardID)
         XCTAssertFalse(decodedLegacy.formattedRetiredDate.isEmpty)
 
         // Reload from UserDefaults and match across alias IDs.

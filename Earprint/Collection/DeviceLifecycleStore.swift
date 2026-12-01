@@ -84,6 +84,7 @@ struct DeviceRetirement: Codable, Equatable, Hashable, Sendable {
         case reason
         case farewellNote
         case acknowledgedActivityAt
+        case successorCardID
     }
 
     var retiredDay: CalendarDay
@@ -94,13 +95,16 @@ struct DeviceRetirement: Codable, Equatable, Hashable, Sendable {
     var farewellNote: String = ""
     /// Last post-retirement HealthKit wear timestamp the user explicitly chose to keep vaulted.
     var acknowledgedActivityAt: Date? = nil
+    /// Optional link to the pair that took over, using the Collection's card identity.
+    var successorCardID: String? = nil
 
     init(
         retiredDay: CalendarDay,
         timeZoneIdentifier: String = TimeZone.current.identifier,
         reason: RetirementReason,
         farewellNote: String = "",
-        acknowledgedActivityAt: Date? = nil
+        acknowledgedActivityAt: Date? = nil,
+        successorCardID: String? = nil
     ) {
         self.retiredDay = retiredDay
         self.timeZoneIdentifier = timeZoneIdentifier
@@ -108,6 +112,7 @@ struct DeviceRetirement: Codable, Equatable, Hashable, Sendable {
         self.reason = reason
         self.farewellNote = farewellNote
         self.acknowledgedActivityAt = acknowledgedActivityAt
+        self.successorCardID = successorCardID
     }
 
     init(
@@ -140,6 +145,7 @@ struct DeviceRetirement: Codable, Equatable, Hashable, Sendable {
         self.reason = try container.decode(RetirementReason.self, forKey: .reason)
         self.farewellNote = try container.decodeIfPresent(String.self, forKey: .farewellNote) ?? ""
         self.acknowledgedActivityAt = try container.decodeIfPresent(Date.self, forKey: .acknowledgedActivityAt)
+        self.successorCardID = try container.decodeIfPresent(String.self, forKey: .successorCardID)
     }
 
     var retiredCalendar: Calendar {
@@ -174,7 +180,8 @@ struct DeviceRetirement: Codable, Equatable, Hashable, Sendable {
             timeZoneIdentifier: timeZoneIdentifier,
             reason: reason,
             farewellNote: Self.clean(farewellNote, limit: Self.maxFarewellLength),
-            acknowledgedActivityAt: acknowledgedActivityAt
+            acknowledgedActivityAt: acknowledgedActivityAt,
+            successorCardID: DeviceDescriptor.clean(successorCardID)
         )
     }
 
@@ -370,6 +377,9 @@ final class DeviceLifecycleStore {
 
     func saveRetirement(_ retirement: DeviceRetirement, for card: HeadphoneCard) {
         var normalized = retirement.sanitized
+        if let successor = normalized.successorCardID, card.matches(id: successor) {
+            normalized.successorCardID = nil
+        }
         if let existing = self.retirement(for: card) {
             if existing.retiredDay == normalized.retiredDay,
                existing.timeZoneIdentifier == normalized.timeZoneIdentifier {

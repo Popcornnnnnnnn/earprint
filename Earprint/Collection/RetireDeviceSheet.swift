@@ -7,17 +7,20 @@ struct RetireDeviceSheet: View {
     var lastWear: Date? = nil
     var existingRetirement: DeviceRetirement? = nil
     var colorOption: DeviceColorOption? = nil
+    let otherCards: [HeadphoneCard]
     let onSave: (DeviceRetirement) -> Void
     var onUnretire: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
     @ScaledMetric(relativeTo: .subheadline) private var reasonIconWidth: CGFloat = 20
 
     @State private var reason: RetirementReason
     @State private var retiredAt: Date
     @State private var farewellNote: String
+    @State private var successorID: String?
     @State private var hasEditedDate = false
     private let initialPickedDay: DeviceRetirement.CalendarDay
 
@@ -35,6 +38,7 @@ struct RetireDeviceSheet: View {
         lastWear: Date? = nil,
         existingRetirement: DeviceRetirement? = nil,
         colorOption: DeviceColorOption? = nil,
+        otherCards: [HeadphoneCard] = [],
         onSave: @escaping (DeviceRetirement) -> Void,
         onUnretire: (() -> Void)? = nil
     ) {
@@ -43,6 +47,7 @@ struct RetireDeviceSheet: View {
         self.lastWear = lastWear
         self.existingRetirement = existingRetirement
         self.colorOption = colorOption
+        self.otherCards = otherCards
         self.onSave = onSave
         self.onUnretire = onUnretire
 
@@ -62,6 +67,11 @@ struct RetireDeviceSheet: View {
         _reason = State(initialValue: existingRetirement?.reason ?? .upgraded)
         _retiredAt = State(initialValue: defaultDate)
         _farewellNote = State(initialValue: existingRetirement?.farewellNote ?? "")
+        let savedSuccessor = existingRetirement?.successorCardID
+        _successorID = State(initialValue: savedSuccessor.flatMap { id in
+            let resolved = otherCards.first { $0.matches(id: id) }?.id ?? id
+            return card.matches(id: resolved) ? nil : resolved
+        })
     }
 
     private static func dateBounds(
@@ -103,6 +113,14 @@ struct RetireDeviceSheet: View {
             DeviceRetirement.CalendarDay(date: retiredAt, calendar: cal).dottedText
         }
         return "\(start) – \(end)"
+    }
+
+    private var successorOptions: [HeadphoneCard] {
+        otherCards.filter { candidate in
+            guard !card.matches(id: candidate.id) else { return false }
+            let isSavedSuccessor = existingRetirement?.successorCardID.map { candidate.matches(id: $0) } ?? false
+            return isSavedSuccessor || lifecycleStore?.isRetired(candidate) != true
+        }
     }
 
     var body: some View {
@@ -186,6 +204,33 @@ struct RetireDeviceSheet: View {
                             )
                     }
 
+                    let options = successorOptions
+                    if !options.isEmpty || successorID != nil {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Successor pair")
+                                .font(.headline)
+                                .accessibilityHidden(true)
+                            Picker("Successor pair", selection: $successorID) {
+                                Text("No successor").tag(nil as String?)
+                                if let successorID, !options.contains(where: { $0.id == successorID }) {
+                                    Text("Previously linked pair").tag(Optional(successorID))
+                                }
+                                ForEach(options) { candidate in
+                                    if otherCards.contains(where: { $0.id != candidate.id && $0.nickname == candidate.nickname }) {
+                                        Text("\(candidate.nickname) · \(candidate.model)").tag(Optional(candidate.id))
+                                    } else {
+                                        Text(candidate.nickname).tag(Optional(candidate.id))
+                                    }
+                                }
+                            }
+                            .pickerStyle(.menu)
+                            .padding(.horizontal, 14)
+                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                            .background(DossierPalette.panel, in: .rect(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(DossierPalette.hairline, lineWidth: 1))
+                        }
+                    }
+
                     VStack(spacing: 10) {
                         Button {
                             UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -198,7 +243,8 @@ struct RetireDeviceSheet: View {
                                     timeZoneIdentifier: existing.timeZoneIdentifier,
                                     reason: reason,
                                     farewellNote: farewellNote,
-                                    acknowledgedActivityAt: existing.acknowledgedActivityAt
+                                    acknowledgedActivityAt: existing.acknowledgedActivityAt,
+                                    successorCardID: successorID
                                 ).sanitized
                             } else {
                                 payload = DeviceRetirement(
@@ -206,7 +252,8 @@ struct RetireDeviceSheet: View {
                                     timeZoneIdentifier: TimeZone.current.identifier,
                                     reason: reason,
                                     farewellNote: farewellNote,
-                                    acknowledgedActivityAt: nil
+                                    acknowledgedActivityAt: nil,
+                                    successorCardID: successorID
                                 ).sanitized
                             }
                             onSave(payload)
