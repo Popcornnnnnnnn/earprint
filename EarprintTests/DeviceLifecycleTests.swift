@@ -29,6 +29,12 @@ final class DeviceLifecycleTests: XCTestCase {
         XCTAssertTrue(utcCalendar.isDate(row.first, inSameDayAs: row.last))
         XCTAssertEqual(lineage.bounds?.end, end)
         XCTAssertEqual(lineage.span(for: row), 0...1)
+        let english = Locale(identifier: "en_US")
+        let chinese = Locale(identifier: "zh-Hans")
+        XCTAssertEqual(lineage.formattedDay(row.last, locale: english), "Dec 31, 2025")
+        XCTAssertEqual(lineage.formattedMonth(row.last, locale: english), "Dec 2025")
+        XCTAssertEqual(lineage.formattedDay(row.last, locale: chinese), "2025年12月31日")
+        XCTAssertEqual(lineage.formattedMonth(row.last, locale: chinese), "2025年12月")
     }
 
     func testLineageAlignsOverlappingAndSequentialPairsAcrossYears() throws {

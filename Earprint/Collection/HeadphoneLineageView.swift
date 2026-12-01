@@ -21,11 +21,14 @@ struct HeadphoneLineage {
             guard !device.isUnattributed, let first = device.first, let last = device.last, first <= last else {
                 return nil
             }
-            // Sample ends are exclusive. An end at midnight belongs to the preceding day.
-            let lastMoment = Date(timeIntervalSinceReferenceDate: last.timeIntervalSinceReferenceDate.nextDown)
+            let firstDay = calendar.startOfDay(for: first)
+            let lastDay = calendar.startOfDay(for: last)
+            // Sample ends are exclusive. Resolve a day boundary before formatting either date.
+            let finalDay = last == lastDay && last > first
+                ? calendar.startOfDay(for: last.addingTimeInterval(-1)) : lastDay
             return Pair(
                 id: device.id, aliasIDs: device.aliasIDs, name: device.nickname, symbol: device.model.resolvedSymbol,
-                first: first, last: max(first, lastMoment),
+                first: firstDay, last: finalDay,
                 recordedDays: device.dailySeconds.values.count { $0.isFinite && $0 > 0 }
             )
         }
@@ -33,7 +36,7 @@ struct HeadphoneLineage {
 
         if let first = pairs.first?.first, let last = pairs.map(\.last).max(),
            let lastDay = calendar.dateInterval(of: .day, for: last) {
-            bounds = DateInterval(start: calendar.startOfDay(for: first), end: lastDay.end)
+            bounds = DateInterval(start: first, end: lastDay.end)
         } else {
             bounds = nil
         }
@@ -41,13 +44,21 @@ struct HeadphoneLineage {
 
     func span(for pair: Pair) -> ClosedRange<Double> {
         guard let bounds, let lastDay = calendar.dateInterval(of: .day, for: pair.last) else { return 0...1 }
-        let start = calendar.startOfDay(for: pair.first).timeIntervalSince(bounds.start) / bounds.duration
+        let start = pair.first.timeIntervalSince(bounds.start) / bounds.duration
         let end = lastDay.end.timeIntervalSince(bounds.start) / bounds.duration
         return start...end
     }
 
     func pair(matching id: String) -> Pair? {
         pairs.first { $0.id == id || $0.aliasIDs.contains(id) }
+    }
+
+    func formattedMonth(_ date: Date, locale: Locale) -> String {
+        DateText.formatTemplate(date, template: "yMMM", calendar: calendar, locale: locale)
+    }
+
+    func formattedDay(_ date: Date, locale: Locale) -> String {
+        DateText.formatTemplate(date, template: "yMMMd", calendar: calendar, locale: locale)
     }
 }
 
@@ -66,11 +77,13 @@ struct HeadphoneLineageView: View {
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryText)
                     if let first = lineage.pairs.first?.first, let last = lineage.pairs.map(\.last).max() {
+                        let startMonth = lineage.formattedMonth(first, locale: locale)
+                        let endMonth = lineage.formattedMonth(last, locale: locale)
                         HStack {
-                            Text(month(first))
+                            Text(startMonth)
                             Spacer()
-                            if month(first) != month(last) {
-                                Text(month(last))
+                            if startMonth != endMonth {
+                                Text(endMonth)
                             }
                         }
                         .font(.caption.weight(.semibold))
@@ -105,11 +118,13 @@ struct HeadphoneLineageView: View {
             Label(pair.name, systemImage: pair.symbol)
                 .font(.headline)
             timelineBar(span, isRetired: retirement != nil)
-            if Calendar.current.isDate(pair.first, inSameDayAs: pair.last) {
-                Text(day(pair.first))
+            if pair.first == pair.last {
+                Text(lineage.formattedDay(pair.first, locale: locale))
                     .font(.subheadline)
             } else {
-                Text("\(day(pair.first)) – \(day(pair.last))")
+                let start = lineage.formattedDay(pair.first, locale: locale)
+                let end = lineage.formattedDay(pair.last, locale: locale)
+                Text("\(start) – \(end)")
                     .font(.subheadline)
             }
             if pair.recordedDays > 0 {
@@ -147,11 +162,4 @@ struct HeadphoneLineageView: View {
         .accessibilityHidden(true)
     }
 
-    private func month(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.abbreviated).year().locale(locale))
-    }
-
-    private func day(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.abbreviated).day().year().locale(locale))
-    }
 }

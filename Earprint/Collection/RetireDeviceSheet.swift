@@ -69,7 +69,8 @@ struct RetireDeviceSheet: View {
         _farewellNote = State(initialValue: existingRetirement?.farewellNote ?? "")
         let savedSuccessor = existingRetirement?.successorCardID
         _successorID = State(initialValue: savedSuccessor.flatMap { id in
-            otherCards.first { $0.matches(id: id) }?.id ?? id
+            let resolved = otherCards.first { $0.matches(id: id) }?.id ?? id
+            return card.matches(id: resolved) ? nil : resolved
         })
     }
 
@@ -205,19 +206,29 @@ struct RetireDeviceSheet: View {
 
                     let options = successorOptions
                     if !options.isEmpty || successorID != nil {
-                        Picker("Successor pair", selection: $successorID) {
-                            Text("No successor").tag(nil as String?)
-                            if let successorID, !options.contains(where: { $0.id == successorID }) {
-                                Text("Previously linked pair").tag(Optional(successorID))
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Successor pair")
+                                .font(.headline)
+                                .accessibilityHidden(true)
+                            Picker("Successor pair", selection: $successorID) {
+                                Text("No successor").tag(nil as String?)
+                                if let successorID, !options.contains(where: { $0.id == successorID }) {
+                                    Text("Previously linked pair").tag(Optional(successorID))
+                                }
+                                ForEach(options) { candidate in
+                                    if otherCards.contains(where: { $0.id != candidate.id && $0.nickname == candidate.nickname }) {
+                                        Text("\(candidate.nickname) · \(candidate.model)").tag(Optional(candidate.id))
+                                    } else {
+                                        Text(candidate.nickname).tag(Optional(candidate.id))
+                                    }
+                                }
                             }
-                            ForEach(options) { candidate in
-                                Text(candidate.nickname).tag(Optional(candidate.id))
-                            }
+                            .pickerStyle(.menu)
+                            .padding(.horizontal, 14)
+                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                            .background(DossierPalette.panel, in: .rect(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(DossierPalette.hairline, lineWidth: 1))
                         }
-                        .pickerStyle(.menu)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 48)
-                        .background(DossierPalette.panel, in: .rect(cornerRadius: 14))
                     }
 
                     VStack(spacing: 10) {

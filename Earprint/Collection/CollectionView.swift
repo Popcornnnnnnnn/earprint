@@ -150,7 +150,10 @@ struct CollectionView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                         .padding(.horizontal, 18)
-                    if lineageDevices.contains(where: { !$0.isUnattributed && $0.first != nil && $0.last != nil }) {
+                    if lineageDevices.contains(where: { device in
+                        guard !device.isUnattributed, let first = device.first, let last = device.last else { return false }
+                        return first <= last
+                    }) {
                         Button {
                             showLineage = true
                         } label: {
@@ -163,6 +166,7 @@ struct CollectionView: View {
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .background(Theme.card, in: .rect(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.cardStroke, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                         .padding(.horizontal, 18)
@@ -325,6 +329,7 @@ struct CollectionView: View {
         }
         .sheet(isPresented: $showLineage) {
             HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices))
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showModelGallery) {
             NavigationStack {
