@@ -26,10 +26,7 @@ struct PairGroupingSheet: View {
                             Button {
                                 confirm(.split(cardID: card.id, recordID: record.id))
                             } label: {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(record.nickname).font(.headline)
-                                    Text(recordDetail(record)).font(.subheadline).foregroundStyle(.secondary)
-                                }
+                                recordLabel(record.nickname, detail: Text(recordDetail(record)), isAction: true)
                             }
                         }
                     } header: {
@@ -44,7 +41,7 @@ struct PairGroupingSheet: View {
                             Button {
                                 confirm(.merge(keepID: card.id, otherID: other.id))
                             } label: {
-                                pairLabel(other)
+                                pairLabel(other, isAction: true)
                             }
                         }
                     } header: {
@@ -80,21 +77,43 @@ struct PairGroupingSheet: View {
         .interactiveDismissDisabled(saving)
     }
 
-    private func pairLabel(_ pair: HeadphoneCard) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(pair.nickname).font(.headline)
-            let serial = pair.serial.formatted(.number.grouping(.never).locale(locale))
-            Text("Card \(serial) · \(pair.firstMet) · \(pair.lifetimeMinutes.minutesText)")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+    private func pairLabel(_ pair: HeadphoneCard, isAction: Bool = false) -> some View {
+        let serial = pair.serial.formatted(.number.grouping(.never).locale(locale))
+        return recordLabel(
+            pair.nickname,
+            detail: Text("Card \(serial) · \(pair.firstMet) · \(pair.lifetimeMinutes.minutesText)"),
+            isAction: isAction
+        )
+    }
+
+    private func recordLabel(_ name: String, detail: Text, isAction: Bool) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(name).font(.headline).foregroundStyle(Theme.primaryText)
+                detail.font(.subheadline).foregroundStyle(Theme.secondaryText)
+            }
+            Spacer(minLength: 0)
+            if isAction {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
+            }
         }
+        .contentShape(Rectangle())
     }
 
     private func recordDetail(_ record: PairListeningRecord) -> String {
         let serial = record.serial.formatted(.number.grouping(.never).locale(locale))
         let language = AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
         let duration = record.minutes.minutesText(in: language)
-        let dates = [record.first, record.last].compactMap { $0 }.map {
+        let lastMoment = record.last.map { end in
+            if let first = record.first, first < end, calendar.startOfDay(for: end) == end {
+                return end.addingTimeInterval(-1)
+            }
+            return end
+        }
+        let dates = [record.first, lastMoment].compactMap { $0 }.map {
             DateText.formatTemplate($0, template: "yMMMd", calendar: calendar, locale: locale)
         }
         let period = dates.first == dates.last ? dates.first : dates.joined(separator: " – ")

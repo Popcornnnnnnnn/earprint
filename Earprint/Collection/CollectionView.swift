@@ -189,7 +189,7 @@ struct CollectionView: View {
                         let grid = AdaptiveGrid(space: space, padding: 18, spacing: 14, minItemWidth: 210)
                         if !activeCards.isEmpty {
                             LazyVGrid(columns: grid.columns, spacing: 14) {
-                                ForEach(activeCards) { card in
+                                ForEach(activeCards, id: \.membershipID) { card in
                                     verticalThumbnail(card)
                                 }
                             }
@@ -203,7 +203,7 @@ struct CollectionView: View {
                                 .padding(.trailing, grid.trailingPadding)
                             if vaultExpanded {
                                 LazyVGrid(columns: grid.columns, spacing: 14) {
-                                    ForEach(retiredCards) { card in
+                                    ForEach(retiredCards, id: \.membershipID) { card in
                                         verticalThumbnail(card)
                                     }
                                 }
@@ -215,14 +215,14 @@ struct CollectionView: View {
                     } else {
                         // Standard iPhones show full-width horizontal collector cards.
                         LazyVStack(spacing: 14) {
-                            ForEach(activeCards) { card in
+                            ForEach(activeCards, id: \.membershipID) { card in
                                 horizontalThumbnail(card)
                             }
 
                             if !retiredCards.isEmpty {
                                 vaultHeader
                                 if vaultExpanded {
-                                    ForEach(retiredCards) { card in
+                                    ForEach(retiredCards, id: \.membershipID) { card in
                                         horizontalThumbnail(card)
                                     }
                                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -685,6 +685,11 @@ struct CollectionView: View {
         try? await Task.sleep(for: .seconds(1.2))
         selected = cards[index]
     }
+}
+
+private extension HeadphoneCard {
+    /// A regrouped shelf tile needs fresh listening data even when the card keeps its identity.
+    var membershipID: [String] { [id] + aliasIDs }
 }
 
 /// Deduplicated, family-grouped catalog of supported headphone models used by `ModelGalleryView`.
