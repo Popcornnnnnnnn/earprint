@@ -220,7 +220,11 @@ struct WrappedStoryView: View {
             if summaries.count > 1 {
                 yearMenu(
                     "Wrapped year", options: summaries,
-                    selection: Binding(get: { summary.year }, set: { selectedYear = $0 }),
+                    selection: Binding(get: { summary.year }, set: { year in
+                        guard year != summary.year else { return }
+                        page = 0
+                        selectedYear = year
+                    }),
                     onCompare: { move(to: slideCount - 2) }
                 )
             }
@@ -244,6 +248,7 @@ struct WrappedStoryView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                .id(summary.year)
             }
 
             HStack(spacing: 6) {
@@ -624,6 +629,7 @@ struct WrappedStoryView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            .padding(.horizontal, 12)
             comparisonRow("Time listened", years: years) {
                 $0.totalMinutes.minutesText(in: .systemResolved(preferredLanguages: [locale.identifier]))
             }
