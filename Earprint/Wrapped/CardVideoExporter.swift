@@ -52,7 +52,7 @@ struct CardVideoExporter {
     func export(
         _ format: Format,
         renderer: any CardVideoFrameRenderer,
-        year: Int = 2026,
+        year: Int,
         directory: URL = FileManager.default.temporaryDirectory,
         progress: (Double) -> Void = { _ in }
     ) async throws -> URL {

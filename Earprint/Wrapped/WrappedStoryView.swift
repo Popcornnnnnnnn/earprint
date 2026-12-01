@@ -7,7 +7,7 @@ private let wrappedPlum = Color(red: 0.19, green: 0.11, blue: 0.28)
 private let wrappedDeepTeal = Color(red: 0.06, green: 0.16, blue: 0.20)
 
 struct WrappedStoryView: View {
-    let summary: WrappedSummary
+    let summaries: [WrappedSummary]
     var aggregate: ListeningAggregate? = nil
     var cards: [HeadphoneCard] = []
     var isLoading: Bool = false
@@ -22,6 +22,8 @@ struct WrappedStoryView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var page = Self.initialSlide
+    @State private var selectedYear: Int?
+    @State private var comparisonYear: Int?
     @State private var exportProgress = 0.0
     @State private var exportTask: Task<Void, Never>?
     @State private var archiveTask: Task<Void, Never>?
@@ -42,7 +44,20 @@ struct WrappedStoryView: View {
         return 0
     }
 
-    private var slideCount: Int { summary.isThinData ? 2 : 5 }
+    private var summary: WrappedSummary {
+        summaries.first { $0.year == selectedYear } ?? summaries[0]
+    }
+
+    private var comparisonOptions: [WrappedSummary] { summaries.filter { $0.year != summary.year } }
+
+    private var comparison: WrappedSummary? {
+        let options = comparisonOptions
+        return options.first { $0.year == comparisonYear }
+            ?? options.first { $0.year < summary.year }
+            ?? options.last
+    }
+
+    private var slideCount: Int { (summary.isThinData ? 2 : 5) + (comparison == nil ? 0 : 1) }
 
     private var resolvedTopCard: HeadphoneCard {
         summary.topCard ?? .wrappedFallback(from: summary)
@@ -95,22 +110,24 @@ struct WrappedStoryView: View {
                 if let aggregate {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
-                            Button {
-                                exportArchive(.csv, aggregate: aggregate)
-                            } label: {
-                                Label("Export CSV", systemImage: "tablecells")
-                            }
-                            Button {
-                                exportArchive(.json, aggregate: aggregate)
-                            } label: {
-                                Label("Export JSON", systemImage: "curlybraces")
+                            Section("All-years listening archive") {
+                                Button {
+                                    exportArchive(.csv, aggregate: aggregate)
+                                } label: {
+                                    Label("Export CSV", systemImage: "tablecells")
+                                }
+                                Button {
+                                    exportArchive(.json, aggregate: aggregate)
+                                } label: {
+                                    Label("Export JSON", systemImage: "curlybraces")
+                                }
                             }
                         } label: {
                             if archiveTask != nil {
                                 ProgressView()
                                     .tint(wrappedMint)
                             } else {
-                                Label("Listening archive", systemImage: "arrow.down.doc")
+                                Label("All-years listening archive", systemImage: "arrow.down.doc")
                                     .foregroundStyle(.white)
                             }
                         }
@@ -178,6 +195,10 @@ struct WrappedStoryView: View {
         .onChange(of: slideCount) { _, count in
             page = min(page, count - 1)
         }
+        .onChange(of: summary.year) { _, _ in
+            comparisonYear = nil
+            page = 0
+        }
     }
 
     private var loadingState: some View {
@@ -196,6 +217,13 @@ struct WrappedStoryView: View {
 
     private var storyContent: some View {
         VStack(spacing: 10) {
+            if summaries.count > 1 {
+                yearMenu(
+                    "Wrapped year", options: summaries,
+                    selection: Binding(get: { summary.year }, set: { selectedYear = $0 }),
+                    onCompare: { move(to: slideCount - 2) }
+                )
+            }
             GeometryReader { stage in
                 TabView(selection: $page) {
                     ForEach(0..<slideCount, id: \.self) { index in
@@ -284,20 +312,24 @@ struct WrappedStoryView: View {
         let topCard = resolvedTopCard
         let rarity = summary.topCard?.rarity ?? Rarity(minutes: summary.topDeviceMinutes)
 
-        if summary.isThinData {
+        if let comparison, index == slideCount - 2 {
+            yearComparison(with: comparison)
+        } else if summary.isThinData {
             if index == 0 {
                 VStack(spacing: 18) {
                     heroPedestal(card: topCard, size: 162, glow: rarity.glow)
 
                     VStack(spacing: 8) {
-                        Text("\(summary.year.formatted(.number.grouping(.never)))")
+                        Text(yearText(summary.year))
                             .font(.system(size: 13, weight: .heavy, design: .monospaced))
                             .tracking(4)
                             .foregroundStyle(wrappedMint)
                         Text("First Card")
                             .font(.system(.largeTitle, design: .rounded, weight: .black))
                             .multilineTextAlignment(.center)
-                        Text("Your listening year is taking shape.")
+                        Text(summary.totalMinutes > 0
+                             ? "Your \(yearText(summary.year)) listening snapshot"
+                             : "Your listening year is taking shape.")
                             .font(.body)
                             .foregroundStyle(.white.opacity(0.78))
                             .multilineTextAlignment(.center)
@@ -356,7 +388,7 @@ struct WrappedStoryView: View {
             case 0:
                 VStack(spacing: 20) {
                     VStack(spacing: 8) {
-                        Text("\(summary.year.formatted(.number.grouping(.never))) WRAPPED")
+                        Text("\(yearText(summary.year)) WRAPPED")
                             .font(.system(size: 12, weight: .heavy, design: .monospaced))
                             .tracking(3.6)
                             .foregroundStyle(wrappedMint)
@@ -507,7 +539,7 @@ struct WrappedStoryView: View {
                             summary.whoSafeWeeksCount.formatted(),
                             label: "Weeks within the WHO listening budget"
                         )
-                        if summary.averageDecibels > 0 {
+                        if summary.hasMeasuredListening {
                             metric(
                                 summary.averageDecibels.formatted(.number.precision(.fractionLength(0))) + " dB",
                                 label: "Average listening level"
@@ -540,6 +572,93 @@ struct WrappedStoryView: View {
                 }
             }
         }
+    }
+
+    private func yearText(_ year: Int) -> String {
+        year.formatted(.number.grouping(.never).locale(locale))
+    }
+
+    private func yearMenu(
+        _ title: LocalizedStringKey, options: [WrappedSummary], selection: Binding<Int>,
+        onCompare: (() -> Void)? = nil
+    ) -> some View {
+        Menu {
+            Picker(title, selection: selection) {
+                ForEach(options, id: \.year) { option in
+                    Text(yearText(option.year)).tag(option.year)
+                }
+            }
+            if let onCompare {
+                Button("Compare years", systemImage: "rectangle.split.2x1", action: onCompare)
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(title)
+                Text(yearText(selection.wrappedValue)).monospacedDigit()
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.bold))
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(wrappedMint)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(.white.opacity(0.08), in: Capsule())
+        }
+    }
+
+    private func yearComparison(with other: WrappedSummary) -> some View {
+        let years = [other, summary].sorted { $0.year < $1.year }
+        return VStack(spacing: 12) {
+            heading("Compare years")
+            if comparisonOptions.count > 1 {
+                yearMenu(
+                    "Compare with", options: comparisonOptions,
+                    selection: Binding(get: { other.year }, set: { comparisonYear = $0 })
+                )
+            }
+            HStack {
+                ForEach(years, id: \.year) { year in
+                    Text(yearText(year.year))
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(wrappedMint)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            comparisonRow("Time listened", years: years) {
+                $0.totalMinutes.minutesText(in: .systemResolved(preferredLanguages: [locale.identifier]))
+            }
+            comparisonRow("Top headphones", years: years) { localizedDeviceName($0.topDeviceName) }
+            comparisonRow("Average listening level", years: years) {
+                guard $0.hasMeasuredListening else { return nil }
+                return $0.averageDecibels.formatted(.number.precision(.fractionLength(0)).locale(locale)) + " dB"
+            }
+            comparisonRow("Weeks within the WHO listening budget", years: years) {
+                $0.hasMeasuredListening ? $0.whoSafeWeeksCount.formatted(.number.locale(locale)) : nil
+            }
+        }
+    }
+
+    private func comparisonRow(
+        _ label: LocalizedStringKey, years: [WrappedSummary], value: @escaping (WrappedSummary) -> String?
+    ) -> some View {
+        VStack(spacing: 7) {
+            Text(label)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.78))
+            HStack(alignment: .top) {
+                ForEach(years, id: \.year) { year in
+                    let text = value(year) ?? String(localized: "Unavailable", locale: locale)
+                    Text(text)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel("\(yearText(year.year)), \(text)")
+                }
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(12)
+        .background(.white.opacity(0.08), in: .rect(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
     }
 
     private func posterScale(for availableHeight: CGFloat) -> CGFloat {
@@ -643,7 +762,7 @@ struct WrappedStoryView: View {
 
     private func localizedDeviceName(_ name: String) -> String {
         switch name {
-        case "Studio Headphones", "Over-ear headphones":
+        case "Studio Headphones", "Over-ear headphones", "Headphones", "Earbuds":
             AppLanguage.systemResolved(preferredLanguages: [locale.identifier]).text(name)
         default:
             name
@@ -672,6 +791,7 @@ struct WrappedStoryView: View {
             return
         }
         guard exportTask == nil, archiveTask == nil else { return }
+        let summary = summary
         let color = resolvedColor
         let foil = resolvedProFoil
         exportProgress = 0

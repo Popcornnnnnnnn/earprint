@@ -67,8 +67,8 @@ Supported AirPods and Beats pairs become real-time **RealityKit** trading cards 
   - Archive past, sold, or retired AirPods and Beats pairs out of your active Collection into the Vault while preserving full lifetime history, optional farewell notes, Hall of Fame Farewell Posters, and one-tap restore.
 - **PSA-Style Device Dossier (`Earprint/Dossier/`):**
   - Flip any card and open its acoustic grading slab (`EAR GRADE` `1.0–10.0`) backed by real per-device Apple Health session history (`ListeningAggregate` v2), with `Week / Month / Year / All` ranges, 30-day scrub trend chart, 24-hour radial Day Clock, Habits & Hearing cards, milestone ETAs, and guilloché certificate.
-- **2026 Earprint Wrapped, Custom Foils & Exports (`Earprint/Wrapped/`, `Earprint/Studio/`):**
-  - Explore an interactive 2026 Wrapped recap and export a 6-second spinning 3D card reel offline as a `1080×1920` MP4 or `540×960` GIF.
+- **Earprint Wrapped, Custom Foils & Exports (`Earprint/Wrapped/`, `Earprint/Studio/`):**
+  - Replay any recorded year, compare two years side by side, and export the selected year as a 6-second spinning 3D card reel (`1080×1920` MP4 or `540×960` GIF) offline.
   - Customize cards and slabs with four foil finishes (`Gold Bullion`, `Obsidian Prism`, `Sakura Pearl`, `Raw Titanium`) and per-card title/serial engraving, export watermark-free `2100×2800` Dossier posters, and back up multi-year summaries as CSV or JSON — **100% free with zero In-App Purchases**.
 - **28-Day Earprint Rings & WHO Hearing Budget (`Earprint/Home/`, `Earprint/Design/`):**
   - Plots the last `28 days × 24 hours` in a concentric local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), paired with listening personas and weekly **WHO / ITU H.870** budget tracking (`80 dB(A)` for 40h/week, halving every `+3 dB`).

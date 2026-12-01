@@ -21,7 +21,7 @@ enum ProFeature: String, CaseIterable, Identifiable, Sendable {
 
     var titleKey: LocalizedStringKey {
         switch self {
-        case .wrappedVideo: "2026 Wrapped 3D Video"
+        case .wrappedVideo: "Wrapped 3D Video"
         case .foilShaders: "4 Procedural Foil Finishes"
         case .slabEngraving: "Custom Slab Engraving"
         case .export4K: "Watermark-Free High-Res Posters"
