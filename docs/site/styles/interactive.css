@@ -53,17 +53,13 @@
   }
 
   [data-tier="bronze"],
+  [data-tier="silver"],
   [data-tier="sapphire"],
   [data-tier="platinum"],
-  [data-tier="obsidian"] {
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(8, 12, 18, 0.28);
-  }
-
-  [data-tier="silver"],
+  [data-tier="obsidian"],
   [data-tier="holo"] {
-    color: #14141a;
-    text-shadow: none;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(8, 12, 18, 0.34);
   }
 
   /* --------------------------------------------------------------------------
@@ -101,8 +97,8 @@
     --sheen-angle: 118deg;
     --sheen-alpha: 0.34;
     --bevel-angle: 135deg;
-    --tier-accent-local: var(--tier-accent, #7eb0bd);
-    --tier-glow-local: var(--tier-glow, #6d9ca8);
+    --tier-accent-local: var(--tier-accent, #52dbce);
+    --tier-glow-local: var(--tier-glow, #46d2c8);
     --tier-ink-local: var(--tier-ink, #ffffff);
     --slab-glow: var(--pro-foil-glow, var(--tier-glow-local));
 
@@ -276,103 +272,102 @@
     );
   }
 
-  /* --- 6 Tier Material Shaders (matching Shared/Rarity.swift & CardViews.swift) --- */
+  /* --- Series 4 6-Tier Material Shaders (matching Shared/Rarity.swift & CardViews.swift) --- */
 
-  /* 1. Bronze Slate (0h+ · Anodized Matte · matteGrain) */
+  /* 1. Brushed Mist (0h+ · Liquid Satin · matteGrain) */
   [data-tier="bronze"] .foil-base {
     background: linear-gradient(
       calc(132deg + var(--tx) * 10deg),
-      #96664a 0%,
-      #6a4733 36%,
-      #523424 72%,
-      #3a2317 100%
+      #505968 0%,
+      #353c4a 42%,
+      #2b313d 74%,
+      #212630 100%
     );
   }
   [data-tier="bronze"] .foil-texture {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 0.75px, transparent 0.75px);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 0.75px, transparent 0.75px);
     background-size: 6px 6px;
     opacity: 0.42;
   }
   [data-tier="bronze"] .foil-light {
     background:
-      radial-gradient(circle at var(--px) var(--py), rgba(226, 173, 138, 0.34) 0%, rgba(181, 130, 99, 0.1) 45%, transparent 72%),
-      linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, transparent 48%, rgba(0, 0, 0, 0.24) 100%);
+      radial-gradient(circle at var(--px) var(--py), rgba(168, 179, 196, 0.34) 0%, rgba(152, 163, 181, 0.12) 45%, transparent 72%),
+      linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, transparent 48%, rgba(8, 10, 16, 0.28) 100%);
     mix-blend-mode: soft-light;
   }
   [data-tier="bronze"] .foil-sheen {
     opacity: 0.18;
-    background: linear-gradient(var(--sheen-angle), transparent 28%, rgba(255, 232, 214, 0.36) 50%, transparent 72%);
+    background: linear-gradient(var(--sheen-angle), transparent 28%, rgba(226, 232, 240, 0.4) 50%, transparent 72%);
     transform: translate3d(calc(var(--tx) * 26%), calc(var(--ty) * 14%), 0);
     mix-blend-mode: soft-light;
   }
 
-  /* 2. Silver Aluminum (25h+ · Beaded Alloy · brushed) */
+  /* 2. Arctic Ice (25h+ · Frosted Glass · brushed) */
   [data-tier="silver"] .foil-base {
     background: linear-gradient(
       calc(138deg + var(--tx) * 14deg),
-      #c5cbd6 0%,
-      #eef1f6 38%,
-      #c0c6d2 70%,
-      #98a0ae 100%
+      #2b6ea0 0%,
+      #4b8fc2 34%,
+      #1b4973 70%,
+      #0f2a47 100%
     );
   }
   [data-tier="silver"] .foil-texture {
     background-image:
       repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(180deg, rgba(20, 20, 26, 0.05) 0 1px, transparent 1px 5px);
-    opacity: 0.55;
+      repeating-linear-gradient(180deg, rgba(15, 42, 71, 0.12) 0 1px, transparent 1px 5px);
+    opacity: 0.56;
   }
   [data-tier="silver"] .foil-light {
     background:
-      radial-gradient(circle at var(--px) var(--py), rgba(255, 255, 255, 0.55) 0%, rgba(238, 241, 246, 0.2) 42%, transparent 72%),
-      linear-gradient(calc(115deg + var(--ty) * 18deg), transparent 15%, rgba(255, 255, 255, 0.42) 48%, transparent 82%);
-    mix-blend-mode: screen;
-  }
-  [data-tier="silver"] .foil-sheen {
-    opacity: 0.44;
-    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(255, 255, 255, 0.62) 50%, transparent 78%);
-    transform: translate3d(calc(var(--tx) * 30%), calc(var(--ty) * 22%), 0);
+      radial-gradient(circle at var(--px) var(--py), rgba(148, 212, 247, 0.46) 0%, rgba(120, 196, 240, 0.18) 44%, transparent 72%),
+      linear-gradient(calc(115deg + var(--ty) * 18deg), transparent 18%, rgba(212, 240, 255, 0.28) 50%, transparent 82%);
     mix-blend-mode: soft-light;
   }
+  [data-tier="silver"] .foil-sheen {
+    opacity: 0.26;
+    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(196, 234, 255, 0.55) 50%, transparent 78%);
+    transform: translate3d(calc(var(--tx) * 30%), calc(var(--ty) * 22%), 0);
+    mix-blend-mode: screen;
+  }
 
-  /* 3. Fjord Teal (120h+ · Brushed Slate · brushed) */
+  /* 3. Glacier Teal (120h+ · Aqua Enamel · brushed) */
   [data-tier="sapphire"] .foil-base {
     background: linear-gradient(
       calc(148deg + var(--ty) * 12deg),
-      #2d525d 0%,
-      #426b77 32%,
-      #598591 56%,
-      #2f545f 82%,
-      #1e3b43 100%
+      #107885 0%,
+      #1996a0 34%,
+      #0d4663 72%,
+      #08273d 100%
     );
   }
   [data-tier="sapphire"] .foil-texture {
     background-image:
       repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 7px);
+      repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 7px);
     opacity: 0.62;
   }
   [data-tier="sapphire"] .foil-light {
     background:
-      radial-gradient(circle at calc(78% + var(--tx) * 18%) calc(18% + var(--ty) * 16%), rgba(164, 214, 224, 0.46) 0%, transparent 62%),
-      linear-gradient(calc(104deg + var(--tx) * 20deg), transparent 24%, rgba(212, 245, 252, 0.28) 50%, transparent 76%);
+      radial-gradient(circle at calc(78% + var(--tx) * 18%) calc(18% + var(--ty) * 16%), rgba(82, 219, 206, 0.46) 0%, transparent 62%),
+      linear-gradient(calc(104deg + var(--tx) * 20deg), transparent 24%, rgba(164, 246, 238, 0.26) 50%, transparent 76%);
     mix-blend-mode: overlay;
   }
   [data-tier="sapphire"] .foil-sheen {
     opacity: 0.34;
-    background: linear-gradient(var(--sheen-angle), transparent 24%, rgba(176, 232, 244, 0.48) 50%, transparent 76%);
+    background: linear-gradient(var(--sheen-angle), transparent 24%, rgba(82, 219, 206, 0.5) 50%, transparent 76%);
     transform: translate3d(calc(var(--tx) * 32%), calc(var(--ty) * 16%), 0);
     mix-blend-mode: screen;
   }
 
-  /* 4. Deep Purple (400h+ · Frosted Plum · satin) */
+  /* 4. Deep Cobalt (400h+ · Sapphire Silk · satin) */
   [data-tier="platinum"] .foil-base {
     background: linear-gradient(
       calc(42deg + var(--tx) * 12deg),
-      #24163a 0%,
-      #362352 34%,
-      #4b346d 64%,
-      #8563b5 100%
+      #0b1242 0%,
+      #14216b 36%,
+      #1e3599 68%,
+      #3b57d6 100%
     );
   }
   [data-tier="platinum"] .foil-texture {
@@ -381,25 +376,25 @@
   }
   [data-tier="platinum"] .foil-light {
     background:
-      radial-gradient(circle at calc(76% + var(--tx) * 20%) calc(22% + var(--ty) * 18%), rgba(188, 152, 242, 0.5) 0%, rgba(133, 99, 181, 0.16) 45%, transparent 74%),
+      radial-gradient(circle at calc(76% + var(--tx) * 20%) calc(22% + var(--ty) * 18%), rgba(99, 130, 255, 0.52) 0%, rgba(102, 133, 255, 0.16) 45%, transparent 74%),
       linear-gradient(128deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%);
     mix-blend-mode: soft-light;
   }
   [data-tier="platinum"] .foil-sheen {
     opacity: 0.46;
-    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(218, 192, 255, 0.48) 50%, transparent 78%);
+    background: linear-gradient(var(--sheen-angle), transparent 22%, rgba(148, 174, 255, 0.5) 50%, transparent 78%);
     transform: translate3d(calc(var(--tx) * 34%), calc(var(--ty) * 18%), 0);
     mix-blend-mode: screen;
   }
 
-  /* 5. Midnight Carbon (1,000h+ · DLC Coating · carbon 2x2 twill) */
+  /* 5. Smoked Titanium (1,000h+ · Forged Carbon · carbon 2x2 twill) */
   [data-tier="obsidian"] .foil-base {
     background: linear-gradient(
       calc(146deg + var(--tx) * 10deg),
-      #161e2e 0%,
-      #080b12 40%,
-      #252e42 74%,
-      #06080e 100%
+      #141826 0%,
+      #080a12 42%,
+      #272d49 74%,
+      #080a12 100%
     );
   }
   [data-tier="obsidian"] .foil-texture {
@@ -410,7 +405,7 @@
   }
   [data-tier="obsidian"] .foil-light {
     background:
-      radial-gradient(circle at calc(82% + var(--tx) * 24%) calc(14% + var(--ty) * 18%), rgba(77, 144, 196, 0.54) 0%, rgba(77, 144, 196, 0.16) 40%, transparent 70%),
+      radial-gradient(circle at calc(82% + var(--tx) * 24%) calc(14% + var(--ty) * 18%), rgba(93, 78, 166, 0.58) 0%, rgba(70, 86, 128, 0.22) 42%, transparent 72%),
       linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, 0.42) 100%);
   }
   [data-tier="obsidian"] .foil-sheen {
@@ -418,52 +413,53 @@
     background: linear-gradient(
       var(--sheen-angle),
       transparent 20%,
-      rgba(77, 144, 196, 0.34) 44%,
-      rgba(255, 255, 255, 0.28) 50%,
-      rgba(77, 144, 196, 0.26) 56%,
+      rgba(122, 114, 217, 0.38) 44%,
+      rgba(255, 255, 255, 0.3) 50%,
+      rgba(70, 86, 128, 0.28) 56%,
       transparent 80%
     );
     transform: translate3d(calc(var(--tx) * 42%), calc(var(--ty) * 20%), 0);
     mix-blend-mode: screen;
   }
 
-  /* 6. Liquid Holo · Legendary (2,000h+ · Prism Oxide · holo diffraction) */
+  /* 6. Prism Aurora · Legendary (2,000h+ · Chromatic Prism · holo diffraction) */
   [data-tier="holo"] .foil-base {
     background: linear-gradient(
-      calc(130deg + var(--tx) * 16deg),
-      #6cf5e8 0%,
-      #9a84ff 34%,
-      #ff84ce 68%,
-      #fff08c 100%
+      calc(132deg + var(--tx) * 16deg),
+      #0c7c96 0%,
+      #2563eb 28%,
+      #7c3aed 56%,
+      #e62e8a 82%,
+      #13175e 100%
     );
   }
   [data-tier="holo"] .foil-texture {
     background-image:
-      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 5.5px),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 5.5px),
       repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 9px);
     opacity: 0.72;
   }
   [data-tier="holo"] .foil-light {
     background:
-      radial-gradient(circle at calc(20% + var(--tx) * 26%) calc(20% + var(--ty) * 22%), rgba(108, 245, 232, 0.64) 0%, transparent 56%),
-      radial-gradient(circle at calc(82% - var(--tx) * 22%) calc(38% + var(--ty) * 20%), rgba(255, 132, 206, 0.56) 0%, transparent 56%),
-      radial-gradient(circle at calc(32% + var(--tx) * 20%) calc(84% - var(--ty) * 18%), rgba(255, 240, 140, 0.54) 0%, transparent 54%);
-    mix-blend-mode: screen;
+      radial-gradient(circle at calc(20% + var(--tx) * 26%) calc(20% + var(--ty) * 22%), rgba(32, 232, 220, 0.45) 0%, transparent 56%),
+      radial-gradient(circle at calc(82% - var(--tx) * 22%) calc(38% + var(--ty) * 20%), rgba(255, 71, 158, 0.42) 0%, transparent 56%),
+      radial-gradient(circle at calc(32% + var(--tx) * 20%) calc(84% - var(--ty) * 18%), rgba(255, 209, 77, 0.36) 0%, transparent 54%);
+    mix-blend-mode: soft-light;
   }
   [data-tier="holo"] .foil-sheen {
-    opacity: 0.88;
+    opacity: 0.92;
     background: linear-gradient(
       var(--sheen-angle),
-      transparent 10%,
-      rgba(255, 132, 206, 0.45) 28%,
-      rgba(255, 240, 140, 0.42) 40%,
-      rgba(255, 255, 255, 0.72) 50%,
-      rgba(108, 245, 232, 0.48) 60%,
-      rgba(154, 132, 255, 0.44) 72%,
-      transparent 90%
+      transparent 12%,
+      rgba(255, 71, 158, 0.44) 28%,
+      rgba(255, 209, 77, 0.38) 40%,
+      rgba(255, 255, 255, 0.56) 50%,
+      rgba(32, 232, 220, 0.46) 60%,
+      rgba(154, 77, 255, 0.44) 72%,
+      transparent 88%
     );
     transform: translate3d(calc(var(--tx) * 46%), calc(var(--ty) * 24%), 0);
-    mix-blend-mode: color-dodge;
+    mix-blend-mode: screen;
   }
 
   /* Pro finishes use their own surface and ink. The earned tier still drives the rear grade. */

@@ -1,10 +1,10 @@
-# App Store Release Checklist for Earprint v1.1.0 (build 10)
+# App Store Release Checklist for Earprint v1.1.0 (build 15)
 
 App `com.popcornnn.earprint` · widget extension `com.popcornnn.earprint.widgets` · App Group `group.com.popcornnn.earprint`.
 
 Earprint v1.1.0 ships **100% free with zero In-App Purchases** so early collectors can unlock every feature immediately without friction.
 
-## v1.1.0 (build 10) release gates
+## v1.1.0 (build 15) release gates
 
 ### App Store Connect
 
@@ -15,7 +15,7 @@ Earprint v1.1.0 ships **100% free with zero In-App Purchases** so early collecto
 
 ### Clean-device & feature smoke tests
 
-- [ ] On a clean install with no readable HealthKit data, confirm Collection, Rings, and widgets show zero-data states. Confirm the **Sync Apple Health** path works and Settings remains accessible. With a real logged headphone pair that has no dedicated model, verify that the generic 3D card renders and flips to the pair's own stats.
+- [ ] On a clean install with no readable HealthKit data, confirm Collection, Rings, and widgets show zero-data states. Confirm the **Sync Apple Health** path works and Settings remains accessible. With real listening history, verify that supported AirPods and Beats pairs mint 3D cards (and flip to per-pair stats), third-party headphones still populate Rings and weekly/archive totals, and **Retire to Vault / Hall of Fame** archival and restore work cleanly.
 - [ ] Confirm **Wrapped 3D Video / GIF export**, **4 Custom Foils**, **Slab Engraving**, **Watermark-Free 2100×2800 Posters**, **Multi-Year Archive Export**, and **Live Listening Session** are all immediately unlocked with no paywall or StoreKit prompt.
 
 ### Physical iPhone feature smoke tests
@@ -29,9 +29,9 @@ Earprint v1.1.0 ships **100% free with zero In-App Purchases** so early collecto
 
 ### Final Release archive
 
-- [ ] Confirm `project.yml` and the generated Release settings use `MARKETING_VERSION = 1.1.0` and `CURRENT_PROJECT_VERSION = 10`. Run `EarprintTests` and archive the exact release commit with the Release configuration.
-- [ ] Check the archived `Earprint.app` and embedded widget extension for bundle version `1.1.0` and build `10`. Confirm the read-only HealthKit purpose strings and `ITSAppUsesNonExemptEncryption = NO`.
-- [ ] Confirm the Release code requests only Headphone Audio Levels with `toShare: []` and excludes the DEBUG-only HealthKit seeder. Inspect the binary with `nm -u` and verify zero HealthKit write, save, or delete symbols. Check the Objective-C selector table for direct HealthKit save/delete calls.
+- [ ] Confirm `project.yml` and the generated Release settings use `MARKETING_VERSION = 1.1.0` and `CURRENT_PROJECT_VERSION = 15`. Run `EarprintTests` and archive the exact release commit with the Release configuration.
+- [ ] Check the archived `Earprint.app` and embedded widget extension for bundle version `1.1.0` and build `15`. Confirm the read-only HealthKit purpose strings and `ITSAppUsesNonExemptEncryption = NO`.
+- [ ] Confirm the Release code requests only Headphone Audio Levels with `toShare: []` and excludes the DEBUG-only HealthKit seeder. Inspect the binary with `nm -u` and verify zero HealthKit write, save, or delete symbols (filtering out the read-only `HKAnchoredObjectQueryDescriptor.Result.deletedObjects.getter` delta property). Check the Objective-C selector table for direct HealthKit save/delete calls.
 - [ ] Confirm the Release `Earprint.app`, including the embedded extension, contains zero `.storekit` or `l10n-*.json` files.
 - [ ] Upload the verified archive, confirm TestFlight export compliance, and complete the smoke tests above on the uploaded build before submitting to App Review.
 
@@ -45,8 +45,10 @@ plutil -extract CFBundleVersion raw -o - "$earprint_plist"
 plutil -p "$earprint_plist" | grep -E 'NSHealth|ITSAppUsesNonExemptEncryption'
 
 # Run both tools successfully and confirm the searches show zero HealthKit write matches.
+# HKAnchoredObjectQueryDescriptor.Result.deletedObjects.getter is a read-only anchored-sync delta property.
 xcrun nm -u "$earprint_app/Earprint" | xcrun swift-demangle \
-  | grep -iE '(HKHealthStore|HealthKit).*(save|delete|write)'
+  | grep -iE '(HKHealthStore|HealthKit).*(save|delete|write)' \
+  | grep -v 'HKAnchoredObjectQueryDescriptor\.Result\.deletedObjects\.getter'
 xcrun otool -v -s __TEXT __objc_methname "$earprint_app/Earprint" \
   | grep -E '(^|[[:space:]])(saveObjects?|deleteObjects?(OfType)?):'
 
@@ -59,7 +61,7 @@ find "$earprint_app" \( -iname '*.storekit' -o -iname 'l10n-*.json' \) -print
 ### Trademark and asset review
 
 - Use the original Earprint Rings Emblem on the storefront. Keep brand references to supported hardware and the data source in the Full Description, with the non-affiliation and non-medical notice at the bottom. Verify the same notices in **Settings → Credits & Attributions** and on the support and privacy pages.
-- The CC-BY 4.0 license covers the creators' models and textures. Review third-party hardware marks and silhouettes separately for App Review. If a model must be removed, verify its procedural 3D fallback and review the corresponding 2D artwork and credits. [Asset inventory and provenance](../ASSETS.md)
+- The CC-BY 4.0 license covers the creators' models and textures. Review third-party hardware marks and silhouettes separately for App Review. If a model must be removed, verify its bundled generic `.usdz` replacement in Model Gallery (`HeadphoneGeneric.usdz` / `EarbudsGeneric.usdz`) and review the corresponding 2D artwork and credits. [Asset inventory and provenance](../ASSETS.md)
 
 ### In-app CC-BY 4.0 credits
 

@@ -22,7 +22,7 @@
   <p>
     <a href="https://apps.apple.com/app/id6837883616">App Store</a> ·
     <a href="#interactive-3d-cards-in-motion">3D Cards</a> ·
-    <a href="#key-features-v100">Features</a> ·
+    <a href="#key-features-v110">Features</a> ·
     <a href="#light--dark-mode-gallery">Screenshots</a> ·
     <a href="#build--test">Build &amp; Test</a> ·
     <a href="https://popcornnnnnnnn.github.io/earprint/">Website</a> ·
@@ -37,12 +37,12 @@
 
 ## Interactive 3D Cards in Motion
 
-Every pair of headphones becomes a real-time **RealityKit** trading card floating above an anodized foil plate: drag to spin with momentum, pinch to zoom, long-press to twirl with haptics, tilt your phone for metallic specular shimmer and parallax, and tap or swipe to flip between the 3D showcase and lifetime stats.
+Supported AirPods and Beats pairs become real-time **RealityKit** trading cards floating above an anodized foil plate: drag to spin with momentum, pinch to zoom, long-press to twirl with haptics, tilt your phone for metallic specular shimmer and parallax, and tap or swipe to flip between the 3D showcase and lifetime stats.
 
 <table>
   <tr>
-    <th align="center">Dark Mode · AirPods Pro 2 (Fjord Teal)</th>
-    <th align="center">Light Mode · AirPods Max (Silver Aluminum)</th>
+    <th align="center">Dark Mode · AirPods Pro 2</th>
+    <th align="center">Light Mode · AirPods Max</th>
   </tr>
   <tr>
     <td align="center">
@@ -56,25 +56,24 @@ Every pair of headphones becomes a real-time **RealityKit** trading card floatin
 
 ---
 
-## Key Features (v1.0.0)
+## Key Features (v1.1.0)
 
-- **6-Tier Rarity System & Collector Binder (`Earprint/Collection/`, `Earprint/ThreeD/`):**
-  - Headphones automatically evolve across 6 curated foil tiers by lifetime listening hours:
-    `Bronze Slate` (`0h+`) → `Silver Aluminum` (`25h+`) → `Fjord Teal` (`120h+`) → `Deep Purple` (`400h+`) → `Midnight Carbon` (`1,000h+`) → `Liquid Holo` (`2,000h+`).
+- **Series 4 6-Tier Rarity System & Collector Binder (`Earprint/Collection/`, `Earprint/ThreeD/`):**
+  - Supported AirPods and Beats pairs mint interactive 3D collectible cards with sculpted `.usdz` models (including multi-zone Beats USDZs) and retail finishes, evolving across six Series 4 liquid-silk foil tiers by lifetime listening hours:
+    `Brushed Mist` (`0h+`) → `Arctic Ice` (`25h+`) → `Glacier Teal` (`120h+`) → `Deep Cobalt` (`400h+`) → `Smoked Titanium` (`1,000h+`) → `Prism Aurora` (`2,000h+`).
   - Compact 2×3 multi-device Collector Binder highlights your highest achieved tier and records real unlock months computed directly from daily HealthKit listening history.
-  - Persistent single-container RealityKit 3D rendering for smooth card-swipe transitions, plus finish selectors for AirPods Max and Beats models.
+  - Other Bluetooth headphones logged in Apple Health stay tracked in 28-day Earprint Rings, weekly WHO/ITU exposure totals, and archive exports (generic USDZ models are previewable in Model Gallery).
+- **Retire to Vault & Hall of Fame (`Earprint/Collection/`, `Earprint/Dossier/`):**
+  - Archive past, sold, or retired AirPods and Beats pairs out of your active Collection into the Vault while preserving full lifetime history, optional farewell notes, Hall of Fame Farewell Posters, and one-tap restore.
 - **PSA-Style Device Dossier (`Earprint/Dossier/`):**
-  - Flip any card and open its acoustic grading slab (`EAR GRADE` `1.0–10.0`) backed by real per-device Apple Health session history (`ListeningAggregate` v2).
-  - Switch across `Week`, `Month`, `Year`, and `All`, scrub the 30-day trend bar chart, inspect the 24-hour radial Day Clock, review Habits & Hearing cards, browse milestone ETAs, and inspect the guilloché hardware provenance certificate.
+  - Flip any card and open its acoustic grading slab (`EAR GRADE` `1.0–10.0`) backed by real per-device Apple Health session history (`ListeningAggregate` v2), with `Week / Month / Year / All` ranges, 30-day scrub trend chart, 24-hour radial Day Clock, Habits & Hearing cards, milestone ETAs, and guilloché certificate.
+- **2026 Earprint Wrapped, Custom Foils & Exports (`Earprint/Wrapped/`, `Earprint/Studio/`):**
+  - Explore an interactive 2026 Wrapped recap and export a 6-second spinning 3D card reel offline as a `1080×1920` MP4 or `540×960` GIF.
+  - Customize cards and slabs with four foil finishes (`Gold Bullion`, `Obsidian Prism`, `Sakura Pearl`, `Raw Titanium`) and per-card title/serial engraving, export watermark-free `2100×2800` Dossier posters, and back up multi-year summaries as CSV or JSON — **100% free with zero In-App Purchases**.
 - **28-Day Earprint Rings & WHO Hearing Budget (`Earprint/Home/`, `Earprint/Design/`):**
-  - Plots the last `28 days × 24 hours` in a concentric local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), paired with listening personas (`Night Owl`, `Commute Soundtracker`, `Early Bird`, `All-Day Listener`) and per-device filtering.
-  - Tracks your weekly safe-listening budget against **WHO / ITU H.870** guidance (`80 dB(A)` for 40h/week, halving every `+3 dB`).
-- **Global Light / Dark / System Theme & Bilingual UI (`Earprint/Design/`):**
-  - Full Light, Dark, and System appearance switch in Settings across every view, Dossier slab, share poster, and widget.
-  - Follows the iOS system language automatically by default (`English` & `简体中文`) across all screens—including the pre-permission Apple Health onboarding sheet and `InfoPlist.xcstrings`—and includes **41** selectable app icons in Settings.
-- **Shareable Posters & Home/Lock Screen Widgets (`Earprint/Home/ShareCardView.swift`, `EarprintWidgets/`):**
-  - Export crisp Light or Dark **`3:4`** and **`9:16`** Earprint Rings share posters, plus 1-page or 4-page Dossier carousel PNGs.
-  - Native Home Screen widgets (`Today`, multi-card `Card Shelf` with `earprint://card/<id>` deep links, and `Large Earprint Ring`) plus Lock Screen `WHO Budget`, `Today`, and inline accessories.
+  - Plots the last `28 days × 24 hours` in a concentric local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), paired with listening personas and weekly **WHO / ITU H.870** budget tracking (`80 dB(A)` for 40h/week, halving every `+3 dB`).
+- **Live Listening Session, Widgets, Themes & Accessibility (`Earprint/Design/`, `EarprintWidgets/`):**
+  - Follow a Live Listening Session on the Lock Screen and Dynamic Island (with Shortcuts actions to start, stop, or reset the rest timer), place Home & Lock Screen widgets, switch among `41` custom app icons, and enjoy Light/Dark/System craft, higher-contrast labels, VoiceOver clarity, and full `English` & `简体中文` localization.
 - **100% On-Device Privacy (`Earprint/Data/`, `PrivacyInfo.xcprivacy`):**
   - Reads **only** `HKQuantityType(.headphoneAudioExposure)` in strict read-only mode (requests read-only access with `toShare: []` and never writes to Apple Health; `NSHealthUpdateUsageDescription` is included solely to satisfy App Store Connect's HealthKit validation).
   - Zero user accounts, zero servers, zero analytics or ad SDKs (`Data Not Collected`). Incremental `HKAnchoredObjectQueryDescriptor` sync runs off the main thread into an encrypted Application Support cache (`NSFileProtectionCompleteUntilFirstUserAuthentication`).

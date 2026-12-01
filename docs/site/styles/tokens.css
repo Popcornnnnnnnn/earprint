@@ -84,9 +84,9 @@
     --scrollbar-track: var(--raw-scrollbar-track-light);
     --scrollbar-thumb: var(--raw-scrollbar-thumb-light);
 
-    /* Interactive tier tokens (mutated dynamically by foil-card.js; default Fjord Teal / Sapphire) */
-    --tier-accent: #7EB0BD;
-    --tier-glow: #6D9CA8;
+    /* Interactive tier tokens (mutated dynamically by foil-card.js; default Glacier Teal / sapphire) */
+    --tier-accent: #52DBCE;
+    --tier-glow: #46D2C8;
     --tier-ink: #FFFFFF;
 
     /* Focus & structural geometry */

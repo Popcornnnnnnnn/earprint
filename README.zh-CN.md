@@ -22,7 +22,7 @@
   <p>
     <a href="https://apps.apple.com/app/id6837883616">App Store</a> ·
     <a href="#动态交互-3d-卡片">3D 卡片</a> ·
-    <a href="#核心功能-v100">核心功能</a> ·
+    <a href="#核心功能-v110">核心功能</a> ·
     <a href="#浅色与深色模式图库">界面截图</a> ·
     <a href="#构建与测试">构建与测试</a> ·
     <a href="https://popcornnnnnnnn.github.io/earprint/">网站</a> ·
@@ -37,12 +37,12 @@
 
 ## 动态交互 3D 卡片
 
-每一副耳机都会化身为漂浮在阳极氧化金属箔底板之上的实时 **RealityKit** 收藏卡：拖动即可带惯性旋转，双指捏合缩放，长按触发带触感反馈的旋转，倾斜手机感受金属高光与视差流动，轻点或滑动即可在 3D 展示面与累计聆听数据之间翻转切换。
+每副支持的 AirPods 与 Beats 耳机都会化身为漂浮在阳极氧化金属箔底板之上的实时 **RealityKit** 收藏卡：拖动即可带惯性旋转，双指捏合缩放，长按触发带触感反馈的旋转，倾斜手机感受金属高光与视差流动，轻点或滑动即可在 3D 展示面与累计聆听数据之间翻转切换。
 
 <table>
   <tr>
-    <th align="center">深色模式 · AirPods Pro 2（峡湾青）</th>
-    <th align="center">浅色模式 · AirPods Max（银色铝金属）</th>
+    <th align="center">深色模式 · AirPods Pro 2</th>
+    <th align="center">浅色模式 · AirPods Max</th>
   </tr>
   <tr>
     <td align="center">
@@ -56,25 +56,24 @@
 
 ---
 
-## 核心功能 v1.0.0
+## 核心功能 v1.1.0
 
-- **6 级稀有度体系与收藏册（`Earprint/Collection/`、`Earprint/ThreeD/`）：**
-  - 耳机随累计聆听时长自动在 6 个精选金属箔等级间进化：
-    `Bronze Slate`（`0h+`）→ `Silver Aluminum`（`25h+`）→ `Fjord Teal`（`120h+`）→ `Deep Purple`（`400h+`）→ `Midnight Carbon`（`1,000h+`）→ `Liquid Holo`（`2,000h+`）。
+- **Series 4 六阶稀有度体系与收藏册（`Earprint/Collection/`、`Earprint/ThreeD/`）：**
+  - 支持的 AirPods 与 Beats 耳机可铸造带有精细 `.usdz` 3D 模型（含多分区上色 Beats 模型）与官方配色的收藏卡，随累计聆听时长在 Series 4 六阶液态丝光卡面间自动晋级：
+    `Brushed Mist`（`雾银拉丝`，`0h+`）→ `Arctic Ice`（`极地冰蓝`，`25h+`）→ `Glacier Teal`（`冰川青`，`120h+`）→ `Deep Cobalt`（`深钴蓝`，`400h+`）→ `Smoked Titanium`（`烟熏钛`，`1,000h+`）→ `Prism Aurora`（`棱镜极光`，`2,000h+`）。
   - 紧凑的 2×3 多设备收藏册突出展示你达到的最高等级，并记录直接从每日 HealthKit 聆听历史中计算出的真实解锁月份。
-  - 持久化单容器 RealityKit 3D 渲染保障卡片滑动切换顺滑流畅，并为 AirPods Max 与 Beats 型号提供外观配色选择器。
+  - 其他有 Apple「健康」记录的蓝牙耳机仍在 28 天声纹圆环、每周安全预算与跨年档案导出中完整统计（通用耳机 USDZ 模型可在「模型展厅」预览）。
+- **封存入柜与名人堂（`Earprint/Collection/`、`Earprint/Dossier/`）：**
+  - 可将已退役、出售或闲置的 AirPods 与 Beats 移入封存柜，完整保留历史数据、可选告别寄语与名人堂告别海报，也可随时一键恢复。
 - **PSA 风格设备档案（`Earprint/Dossier/`）：**
-  - 翻转任意卡片即可打开由真实分设备 Apple 健康会话历史（`ListeningAggregate` v2）驱动的声学评级卡盒（`EAR GRADE` `1.0–10.0`）。
-  - 支持在 `周`、`月`、`年` 与 `全部` 之间切换，拖动查看 30 天趋势柱状图、检查 24 小时径向时间轮、浏览习惯与听力卡片、查看里程碑预计达成时间，以及端详玑镂纹硬件溯源证书。
+  - 翻转任意卡片即可打开由真实分设备 Apple 健康会话历史（`ListeningAggregate` v2）驱动的声学评级卡盒（`EAR GRADE` `1.0–10.0`），支持 `周 / 月 / 年 / 全部` 切换、30 天趋势柱状图、24 小时径向时间轮、习惯看板、里程碑 ETA 与玑镂纹硬件溯源证书。
+- **2026 Earprint Wrapped、定制箔面与导出（`Earprint/Wrapped/`、`Earprint/Studio/`）：**
+  - 浏览可交互的 2026 年度回顾，并在本机离线导出 6 秒旋转 3D 卡片短片（`1080×1920` MP4 或 `540×960` GIF）。
+  - 支持四款金属箔面（`金锭`、`黑曜棱镜`、`樱花珠光`、`原色钛`）与单卡自定义刻字、导出 `2100×2800` 无水印档案海报，以及多年每日与会话记录的 CSV / JSON 本地导出——**全部功能 100% 免费、零内购**。
 - **28 天声纹圆环与 WHO 听力预算（`Earprint/Home/`、`Earprint/Design/`）：**
-  - 在同心本地时间表盘中绘制最近 `28 天 × 24 小时` 的聆听分布，并以能量平均响度（`Leq`，单位 `dB(A)`）着色，搭配聆听画像标签（`夜猫子`、`通勤声景家`、`早起鸟`、`全天候聆听者`）与分设备筛选。
-  - 对照 **WHO / ITU H.870** 指南（`80 dB(A)` 下每周 40 小时，每增加 `+3 dB` 安全时长减半）追踪你的每周安全聆听预算。
-- **全局浅色 / 深色 / 跟随系统主题与双语界面（`Earprint/Design/`）：**
-  - 在设置中一键切换浅色、深色或跟随系统外观，覆盖所有页面、设备档案卡盒、分享海报与小组件。
-  - 默认自动跟随 iOS 系统语言（`English` 与 `简体中文`），覆盖包括 Apple 健康权限前导引导页和 `InfoPlist.xcstrings` 在内的所有界面，并在设置中内置 **41** 款可选应用图标。
-- **可分享海报与主屏/锁屏小组件（`Earprint/Home/ShareCardView.swift`、`EarprintWidgets/`）：**
-  - 导出高清浅色或深色 **`3:4`** 与 **`9:16`** 声纹圆环分享海报，以及单页或四页设备档案轮播 PNG 图片。
-  - 原生主屏幕小组件（`今日概览`、支持 `earprint://card/<id>` 深链的多卡 `Card Shelf` 与 `大号声纹圆环`）以及锁屏 `WHO 预算`、`今日` 与行内小组件。
+  - 在同心本地时间表盘中绘制最近 `28 天 × 24 小时` 的聆听分布与能量平均响度（`Leq`），结合聆听画像与 **WHO / ITU H.870** 每周安全听力预算（`80 dB(A)` 下每周 40 小时，每升高 `+3 dB` 减半）。
+- **实时聆听会话、小组件、主题与无障碍打磨（`Earprint/Design/`、`EarprintWidgets/`）：**
+  - 支持锁屏与灵动岛实时聆听会话（及「快捷指令」开始/重置/停止操作）、主屏/锁屏小组件、`41` 款桌面图标，以及全新打磨的对比度、VoiceOver 旁白与 `English` / `简体中文` 完整本地化。
 - **100% 本地隐私保护（`Earprint/Data/`、`PrivacyInfo.xcprivacy`）：**
   - 严格以只读方式**仅**读取 `HKQuantityType(.headphoneAudioExposure)`（以 `toShare: []` 请求只读权限，绝不向 Apple 健康写入数据；保留 `NSHealthUpdateUsageDescription` 仅用于满足 App Store Connect 的 HealthKit 校验要求）。
   - 零用户账号、零服务器、零统计或广告 SDK（`不收集数据`）。通过 `HKAnchoredObjectQueryDescriptor` 在后台线程进行增量同步，写入受系统保护的 Application Support 加密缓存（`NSFileProtectionCompleteUntilFirstUserAuthentication`）。

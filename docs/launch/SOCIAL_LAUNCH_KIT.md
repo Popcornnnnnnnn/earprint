@@ -8,7 +8,7 @@ Complete, platform-tailored launch playbook for **`Earprint - Headphone Archive`
 - **Support FAQ:** `https://popcornnnnnnnn.github.io/earprint/support.html`
 - **Privacy Policy:** `https://popcornnnnnnnn.github.io/earprint/privacy.html`
 - **Public GitHub Repo (Open Source):** `https://github.com/Popcornnnnnnnn/earprint`
-- **Price / Business Model:** Free core forever · Optional one-time Earprint Pro unlock (no subscription), zero accounts, zero servers, zero analytics/ads (`Data Not Collected`)
+- **Price / Business Model:** 100% Free in `v1.1.0` with zero In-App Purchases, subscriptions, accounts, servers, or analytics/ads (`Data Not Collected`)
 
 ---
 
@@ -16,28 +16,29 @@ Complete, platform-tailored launch playbook for **`Earprint - Headphone Archive`
 
 Use these exact verified numbers and labels from `Shared/Rarity.swift`, `HeadphoneModelCatalog.swift`, `DossierShareView.swift`, and `project.yml` so posts stay accurate and code-consistent:
 
-### 1.1 Six Collector Foil Tiers (`Shared/Rarity.swift`)
+### 1.1 Six Collector Foil Tiers (`Shared/Rarity.swift`, Series 4)
 Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3` **Collector Binder** (`CardTiersView`) records the exact month each tier unlocked across your headphones:
 
-| Tier | Hours | English Title (`Finish`) | 简体中文名称 | Max Holo Sheen |
+| Tier | Hours | English Title (`Finish`) | 简体中文名称（质感） | Max Holo Sheen |
 | --- | --- | --- | --- | --- |
-| 01 | `0h+` | **BRONZE SLATE** (`Anodized Matte`) | 青铜岩 / 青铜岩板 | `0.00` |
-| 02 | `25h+` | **SILVER ALUMINUM** (`Beaded Alloy`) | 银铝 | `0.00` |
-| 03 | `120h+` | **FJORD TEAL** (`Brushed Slate`) | 峡湾青 | `0.26` |
-| 04 | `400h+` | **DEEP PURPLE** (`Frosted Plum`) | 深紫 / 深紫釉 | `0.42` |
-| 05 | `1,000h+` | **MIDNIGHT CARBON** (`DLC Coating`) | 午夜碳纤 | `0.62` |
-| 06 | `2,000h+` | **LIQUID HOLO · LEGENDARY** (`Prism Oxide`) | 液态全息 | `0.90` |
+| 01 | `0h+` | **BRUSHED MIST** (`Liquid Satin`) | 雾银拉丝（液态缎面） | `0.18` |
+| 02 | `25h+` | **ARCTIC ICE** (`Frosted Glass`) | 极地冰蓝（凝霜玻璃） | `0.26` |
+| 03 | `120h+` | **GLACIER TEAL** (`Aqua Enamel`) | 冰川青（流光青釉） | `0.34` |
+| 04 | `400h+` | **DEEP COBALT** (`Sapphire Silk`) | 深钴蓝（蓝宝丝釉） | `0.46` |
+| 05 | `1,000h+` | **SMOKED TITANIUM** (`Forged Carbon`) | 烟熏钛（锻造碳钛） | `0.62` |
+| 06 | `2,000h+` | **PRISM AURORA · LEGENDARY** (`Chromatic Prism`) | 棱镜极光 · 传说（全光谱棱镜） | `0.92` |
 
 ### 1.2 Hardware, Customization & Exports
-- **Bluetooth Product IDs:** `34` Apple/Beats Bluetooth PIDs (`0x2002`–`0x2036`) mapped in `HeadphoneModelCatalog.swift` (AirPods 1–5, AirPods 4 & ANC, AirPods Pro 1–3, AirPods Max Lightning / USB-C / 2, Beats & Powerbeats), plus third-party over-ear/in-ear fallback; host iPhone/Watch (`HKDevice.local()`) samples are excluded so phone speakers never appear as headphones.
-- **3D Models & Retail Colors:** Real-time RealityKit `.usdz` models (`AirPods4.usdz`, `AirPodsPro.usdz`, `AirPodsMax.usdz` + `HeadphoneGeneric.usdz` in Model Gallery & procedural fallback), with **10 official AirPods Max colors** (5 USB-C 2024 + 5 Lightning 2020) and Beats retail finishes.
+- **Bluetooth Product IDs:** `34` Apple/Beats Bluetooth PIDs (`0x2002`–`0x2036`) mapped in `HeadphoneModelCatalog.swift` (AirPods 1–5, AirPods 4 & ANC, AirPods Pro 1–3, AirPods Max Lightning / USB-C / 2, Beats & Powerbeats); supported AirPods and Beats mint 3D collectible cards in Collection, while third-party Bluetooth headphones logged in Apple Health stay tracked in Earprint Rings, weekly WHO budgets, and multi-year archive exports. Host iPhone/Watch (`HKDevice.local()`) samples are excluded so phone speakers never appear as headphones.
+- **3D Models & Retail Colors:** Real-time RealityKit `.usdz` models (`AirPods4.usdz`, `AirPodsPro.usdz`, `AirPodsMax.usdz`, plus sculpted multi-zone `BeatsBuds.usdz`, `BeatsEarhook.usdz`, `BeatsOverEar.usdz`, and generic `HeadphoneGeneric.usdz` / `EarbudsGeneric.usdz` previewable in Model Gallery), with **10 official AirPods Max colors** (5 USB-C 2024 + 5 Lightning 2020) and Beats retail finishes.
+- **Retire to Vault & Hall of Fame (`RetireDeviceSheet`, `DeviceLifecycleStore`):** Archive past, sold, or unused AirPods/Beats pairs out of the active Collection while preserving full lifetime history, optional farewell notes, Hall of Fame Farewell Posters, and one-tap restore.
 - **App Appearance & Icons:** Full **Light / Dark / System** appearance across every view, Dossier slab, exported PNG, and widget; bilingual **English & 简体中文** matching system language automatically; custom concentric **Earprint Rings Emblem** primary icon + `40` alternate icons (**`41` total**).
 - **PSA Device Dossier (`DeviceDossierView`):** Transparent acrylic grading slab with **`EAR GRADE` (`1.0–10.0`)** (`PRISTINE` / `GEM MINT` / etc.), `Week / Month / Year / All` ranges, scrubbable 30-day bar chart, 24-hour radial Day Clock, Habits & Hearing bento, monthly Career Ledger, milestone ETAs, and guilloché provenance certificate.
 - **Customizable Share PNG Exports:**
-  - **Dossier Share Sheet:** `Simple` (1 page) or `Long` (1–4 customizable pages: Cover, Rhythm, Habits & Hearing, Certificate) at `420×560 pt @3x` = **`1260 × 1680 px`** (`3:4` portrait), toggleable sections, Light or Dark theme.
+  - **Dossier Share Sheet:** `Simple` (1 page) or `Long` (1–4 customizable pages: Cover, Rhythm, Habits & Hearing, Certificate) at `420×560 pt @3x` = **`1260 × 1680 px`** (`3:4` portrait) or **`2100 × 2800 px`** High-Res watermark-free mode (`v1.1.0`), toggleable sections, Light or Dark theme.
   - **Rings Share Card:** `3:4` (`1080 × 1440 px`) or `9:16` (`1080 × 1920 px`), Light or Dark theme.
 - **28-Day Earprint Rings & WHO Weekly Budget:** Concentric `28 × 24` local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), listening personas (`Night Owl`, `Commute Soundtracker`, `Early Bird`, `All-Day Listener`), and **WHO / ITU H.870** budget (`80 dB(A)` × `40h/week` = `100%`, equal-energy `+3.01 dB` halving rule).
-- **Widgets (No Live Activity in `v1.0.0`):** Home Screen `Today` (interactive card cycler), `Card Shelf` (up to 3 cards with `earprint://card/<id>` deep links), and `Large Earprint Ring + Heatmap + WHO Budget`, plus Lock Screen Circular, Rectangular, and Inline accessories.
+- **Widgets & Live Listening Session (`v1.1.0`):** Home Screen `Today` (interactive card cycler), `Card Shelf` (up to 3 cards with `earprint://card/<id>` deep links), and `Large Earprint Ring + Heatmap + WHO Budget`; Lock Screen Circular, Rectangular, and Inline accessories; plus Dynamic Island / Lock Screen **Live Listening Session** with Shortcuts intents (`Start Listening Session`, `Reset Listening Rest Timer`, `Stop Listening Session`).
 - **Verifiable Privacy:** Zero networking code, zero servers, zero accounts, zero tracking/ad SDKs. Calls `HKHealthStore.requestAuthorization(toShare: [], read:)` strictly read-only for `headphoneAudioExposure` (`NSHealthUpdateUsageDescription` is declared in `Info.plist` solely to satisfy Apple static check `ITMS-90683`, while zero HealthKit write/save symbols exist in the Release binary).
 
 ---
@@ -88,7 +89,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 ### 抖音 Script 2：悬念揭晓流（22–25s，实拍+录屏）
 - **拍摄节奏：**
   - `0–3s` 手拿微旧 AirPods 充电盒特写：`这副 AirPods 在健康里偷偷攒了多少小时？`
-  - `3–8s` 切 App 首页：`188h 22m` + 6 阶稀有度（`0h 青铜岩 → 25h 银铝 → 120h 峡湾青 → 400h 深紫 → 1000h 午夜碳纤 → 2000h 液态全息`）
+  - `3–8s` 切 App 首页：`188h 22m` + 6 阶稀有度（`0h 雾银拉丝 → 25h 极地冰蓝 → 120h 冰川青 → 400h 深钴蓝 → 1000h 烟熏钛 → 2000h 棱镜极光`）
   - `8–16s` 翻转进入 **PSA 亚克力评级档案**：展示 `EAR GRADE` 评分（如 `9.5 GEM MINT`）、`周/月/年/全部` 切换与 `24 小时钟盘`
   - `16–22s` 滑到桌面上小号/中号 3 卡架/大号 28 天耳纹小组件
 - **口播参考：** “你知道 iPhone 里的健康 App，默默记了好几年你戴 AirPods 的总时间吗？我写了这个免费开源工具，一秒把你的历史数据变成 3D 收藏卡，还能给佩戴习惯做 PSA 评级，全程纯本地不联网。快看你的耳机现在排第几阶？”
@@ -117,7 +118,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 - **Voiceover / Captions:**
   - `Apple Health quietly stores years of your headphone listening history.`
   - `I built a free, 100% offline iOS app that turns it into 3D collectible foil cards.`
-  - `6 tiers from Bronze Slate up to Liquid Holo at 2,000 hours — plus a PSA-style Ear Grade slab & 28-day Earprint Rings.`
+  - `6 tiers from Brushed Mist up to Prism Aurora at 2,000 hours — plus a PSA-style Ear Grade slab & 28-day Earprint Rings.`
   - `No login. Zero servers. Open source on GitHub.`
 - **Caption:**
   ```text
@@ -164,17 +165,17 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   ```text
   之前突然发现，只要 iPhone 开着「耳机音量」记录，Apple 健康其实默默攒了好几年的 AirPods 听歌数据——只是原生的柱状图太枯燥了，很少有人点进去看。
 
-  花了几周用 SwiftUI + RealityKit 写了一个核心功能永久免费、不联网的小工具，叫 **Earprint**（提供可选一次性 Pro 解锁、无订阅）：
+  花了几周用 SwiftUI + RealityKit 写了一个 100% 免费开源、不联网的小工具，叫 **Earprint**（无任何内购或订阅）：
 
-  🔸 **实时 3D 耳机收藏卡**：自动读取本机健康里的历史（不用从零攒起），每副 AirPods / Beats 都会生成带首次佩戴日期与编号的立体卡片。拖动旋转、双指放大、长按飞旋、倾斜手机看镭射反光，轻点翻面查看近 4 周听歌环形图。
-  🔸 **6 阶稀有度收藏图鉴（0h → 2,000h）**：0h 青铜岩 → 25h 银铝 → 120h 峡湾青 → 400h 深紫 → 1,000h 午夜碳纤 → 2,000h 液态全息，记录每副耳机达成高阶的月份。
-  🔸 **PSA 级设备档案 & 自定义导出**：透明亚克力评级卡套 + 1.0–10.0「聆听评分」，含 30 天趋势、24 小时钟盘、习惯看板和硬件溯源证书；内置浅色/深色高清长图导出（简图 1 页或自由勾选 1–4 页 3:4 组图，直接用来发笔记都不用再 P 图）。
-  🔸 **28 天声学聆听环 & WHO 护耳预算**：一眼看清自己是「夜猫子」还是「通勤声景师」，对照 WHO 每周安全额度（80 dB(A) 下每周 40 小时）。
-  🔸 **桌面/锁屏小组件 + 41 款图标 + AirPods Max 10 色切换**，浅色/深色主题随意切。
+  🔸 **实时 3D 耳机收藏卡**：自动读取本机健康里的历史（不用从零攒起），支持的 AirPods / Beats 型号都会生成带首次佩戴日期与编号的立体卡片。拖动旋转、双指放大、长按飞旋、倾斜手机看镭射反光，轻点翻面查看近 4 周听歌环形图；闲置或退役耳机还能「封存入柜」进入名人堂，留下告别寄语与海报。
+  🔸 **6 阶稀有度收藏图鉴（0h → 2,000h）**：0h 雾银拉丝 → 25h 极地冰蓝 → 120h 冰川青 → 400h 深钴蓝 → 1,000h 烟熏钛 → 2,000h 棱镜极光，记录每副耳机达成高阶的月份。
+  🔸 **PSA 级设备档案 & 自定义导出**：透明亚克力评级卡套 + 1.0–10.0「聆听评分」，含 30 天趋势、24 小时钟盘、习惯看板和硬件溯源证书；内置浅色/深色高清长图导出（简图 1 页或自由勾选 1–4 页 3:4 组图，支持 2100×2800 无水印导出，直接发笔记都不用再 P 图）。
+  🔸 **28 天声学聆听环 & WHO 护耳预算**：所有有健康记录的耳机均纳入统计，一眼看清自己是「夜猫子」还是「通勤声景师」，对照 WHO 每周安全额度（80 dB(A) 下每周 40 小时）。
+  🔸 **桌面/锁屏小组件 + 41 款图标 + AirPods Max 10 色切换**，还有 2026 Wrapped 旋转 3D 短片与灵动岛实时聆听会话，浅色/深色主题随意切。
 
   **最重要的是：** 零登录、零服务器、零广告和统计 SDK，所有健康计算加密留在你的 iPhone 上，源码也已在 GitHub 公开（同名搜 `Popcornnnnnnnn/earprint`）欢迎检查。
 
-  App Store 直接搜英文名 **`Earprint`** 就能免费下载体验核心功能（iOS 18+，支持中英文随系统切换；可选一次性买断 Earprint Pro，无订阅）。快去看看你的主力耳机攒了多少小时、拿了几分 Ear Grade，评论区蹲一波最高段位 👀
+  App Store 直接搜英文名 **`Earprint`** 就能免费下载体验全部功能（iOS 18+，支持中英文随系统切换，完全免费无订阅）。快去看看你的主力耳机攒了多少小时、拿了几分 Ear Grade，评论区蹲一波最高段位 👀
 
   （注：独立开发者个人作品，与 Apple Inc. 无任何关联；不构成医疗诊断设备。）
   ```
@@ -186,8 +187,8 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 
 ### 小红书 Post 2：6 阶进化 + AirPods Max 10 色 + 41 款桌面图标专场
 - **配图：** `app-store-screenshots/zh-Hans/` 中的 `02-card-tiers.png`、`07-airpods-max-finishes.png`、`05-collection-themes.png` + `rednote-zh/05-max-colors-themes.png`。
-- **标题：** `从 0h 青铜岩到 2,000h 液态全息：测测你的 AirPods 第几阶？`
-- **互动问题：** `大家目前主力 AirPods 在哪个段位？达到 1,000h 午夜碳纤或 2,000h 液态全息的大佬请现身`
+- **标题：** `从 0h 雾银拉丝到 2,000h 棱镜极光：测测你的 AirPods 第几阶？`
+- **互动问题：** `大家目前主力 AirPods 在哪个段位？达到 1,000h 烟熏钛或 2,000h 棱镜极光的大佬请现身`
 
 ### 小红书 Post 3：直接展示 App 一键导出的 `3:4` 档案长图（“用自己写的 App 出图发小红书”）
 - **操作：** 直接在手机实机用 **设备档案 → 分享档案 → 长图（4 页 `1260×1680` `3:4` PNG）** 导出你真实耳机的数据图 + 1 页浅色卡套特写发组图！真实个人数据天然比 Demo 数据转化率高很多。
@@ -220,12 +221,12 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   ```text
   Cards automatically level up across 6 metallic foil tiers from your real Apple Health lifetime hours:
 
-  0h+ Bronze Slate
-  25h+ Silver Aluminum
-  120h+ Fjord Teal
-  400h+ Deep Purple
-  1,000h+ Midnight Carbon
-  2,000h+ Liquid Holo · Legendary
+  0h+ Brushed Mist
+  25h+ Arctic Ice
+  120h+ Glacier Teal
+  400h+ Deep Cobalt
+  1,000h+ Smoked Titanium
+  2,000h+ Prism Aurora · Legendary
 
   Flip any card for 4-week stats or tap Dossier for its Ear Grade slab.
   ```
@@ -285,13 +286,13 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 
   **What it does:**
   - **Interactive 3D Collectible Cards:** Real-time RealityKit AirPods 4 / Pro / Max cards with gyroscope tilt foil shimmer, drag-to-spin physics, pinch zoom, long-press twirl haptics, 10 official AirPods Max finishes, and flip-to-stats backs.
-  - **6 Collector Foil Tiers (0h → 2,000h):** Bronze Slate → Silver Aluminum → Fjord Teal → Deep Purple → Midnight Carbon → Liquid Holo Legendary, tracked in a multi-device Collector Binder.
+  - **6 Collector Foil Tiers (0h → 2,000h):** Brushed Mist → Arctic Ice → Glacier Teal → Deep Cobalt → Smoked Titanium → Prism Aurora Legendary, tracked in a multi-device Collector Binder (plus Retire to Vault / Hall of Fame archival).
   - **PSA-Style Device Dossier:** Acrylic grading slab with an Ear Grade (1.0–10.0) scored from loudness, loud-session share, late-night habits, and WHO weekly budgets (`80 dB(A)` × `40h/week`), plus 30-day scrub charts, 24h Day Clock, hardware ID (`0x2024`), and customizable 1-to-4-page 3:4 PNG exports.
   - **28-Day Earprint Rings & Widgets:** Concentric 28×24 chronometer dial + listening persona + Home & Lock Screen widgets.
   - **Light / Dark / System** themes, **41** app icons, and **English + 简体中文**.
 
   **Privacy & Cost:**
-  - **Free core forever** · Optional one-time Earprint Pro unlock (no subscriptions), no ads, no accounts.
+  - **100% Free** (zero subscriptions, zero IAP, zero ads, no accounts).
   - **100% offline & open source:** Zero network code, read-only HealthKit access (`toShare: []`), excludes `HKDevice.local()` iPhone speakers.
 
   - App Store: https://apps.apple.com/app/id6837883616
@@ -319,11 +320,11 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 - **Name:** `Earprint - Headphone Archive`
 - **Tagline (`49 / 60 chars`):** `Turn Apple Health headphone history into 3D cards`
 - **Topics:** `iPhone`, `Health & Fitness`, `Open Source`, `Audio`, `Design Tools`
-- **Pricing:** `Freemium` (`Free core forever · Optional one-time Pro unlock`)
+- **Pricing:** `Free` (`100% Free in v1.1.0 · Zero IAP`)
 - **Gallery Order (`5` slides + Video):**
   1. `earprint-reel-en-9x16.mp4` (or YouTube mirror of `earprint-raw-en.mp4`)
   2. `00-hero-banner-16x9.png` — *"6-Tier 3D Foil Cards, PSA Device Dossier & 28-Day Rings"*
-  3. `app-store-screenshots/en-US/02-card-tiers.png` — *"Evolve from Bronze Slate (0h) to Liquid Holo (2,000h)"*
+  3. `app-store-screenshots/en-US/02-card-tiers.png` — *"Evolve from Brushed Mist (0h) to Prism Aurora (2,000h)"*
   4. `app-store-screenshots/en-US/03-device-dossier.png` — *"Collector-Grade Acrylic Dossier, Ear Grade & 3:4 PNG Export"*
   5. `app-store-screenshots/en-US/04-earprint-rings.png` — *"28-Day Acoustic Chronometer & WHO Weekly Budget (Zero Servers)"*
 - **Maker First Comment (Copy & Paste):**
@@ -334,10 +335,10 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 
   So I built **Earprint** to turn that private local history into tactile collector cards you actually enjoy revisiting:
   • **Interactive 3D Foil Cards** powered by RealityKit + gyroscope tilt parallax (AirPods 4, Pro, Max + Beats finishes)
-  • **6 Evolving Tiers (0h → 2,000h)** tracked in a multi-device Collector Binder
-  • **PSA-Style Device Dossier** with an Ear Grade (1.0–10.0), 30-day scrub charts, 24h Day Clock, WHO/ITU H.870 safe-listening score, and customizable 1-to-4-page 3:4 PNG share posters
-  • **28-Day Earprint Rings + Native Home & Lock Screen Widgets**
-  • **Free core forever · Optional one-time Earprint Pro unlock** (zero subscriptions, zero accounts, zero servers, zero tracking SDKs, `toShare: []` read-only HealthKit).
+  • **6 Evolving Tiers (0h → 2,000h)** tracked in a multi-device Collector Binder (plus Retire to Vault / Hall of Fame archival)
+  • **PSA-Style Device Dossier** with an Ear Grade (1.0–10.0), 30-day scrub charts, 24h Day Clock, WHO/ITU H.870 safe-listening score, and customizable watermark-free 2100×2800 3:4 PNG share posters
+  • **28-Day Earprint Rings + Native Home & Lock Screen Widgets** (including third-party headphones logged in Apple Health) + Dynamic Island Live Listening Session
+  • **100% Free in v1.1.0** (zero IAP, zero subscriptions, zero accounts, zero servers, zero tracking SDKs, `toShare: []` read-only HealthKit).
 
   Source code & architecture docs: https://github.com/Popcornnnnnnnn/earprint
   App Store (iOS 18+, EN & 简体中文): https://apps.apple.com/app/id6837883616
@@ -374,7 +375,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 ```text
 做了个免费开源的 iOS 小工具「Earprint」🎧
 
-把 Apple 健康里躺了好几年的 AirPods 耳机音量历史，直接变成可转动的 3D 收藏闪卡（0h 青铜岩 → 2000h 液态全息 6 阶进化）、带 EAR GRADE 的 PSA 评级档案和 28 天声纹指环，顺手把小组件、浅/深色主题和 41 款图标也补齐了。
+把 Apple 健康里躺了好几年的 AirPods 耳机音量历史，直接变成可转动的 3D 收藏闪卡（0h 雾银拉丝 → 2000h 棱镜极光 6 阶进化）、支持封存入柜与名人堂、带 EAR GRADE 的 PSA 评级档案和 28 天声纹指环，顺手把小组件、浅/深色主题和 41 款图标也补齐了。
 
 零账号、零服务器、不联网，GitHub 已全量开源，App Store 直接搜 `Earprint` 就能装～
 （个人独立作品，非 Apple 官方 App）
