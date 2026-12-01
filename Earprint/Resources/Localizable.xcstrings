@@ -1,6 +1,76 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ WRAPPED": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 年度回顾"
+          }
+        }
+      }
+    },
+    "All-years listening archive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部年份的聆听档案"
+          }
+        }
+      }
+    },
+    "Compare with": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对比年份"
+          }
+        }
+      }
+    },
+    "Compare years": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度对比"
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无数据"
+          }
+        }
+      }
+    },
+    "Wrapped year": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回顾年份"
+          }
+        }
+      }
+    },
+    "Your %@ listening snapshot": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 %@ 年聆听速览"
+          }
+        }
+      }
+    },
     "%@ First Card": {
       "localizations": {
         "zh-Hans": {
@@ -731,12 +801,12 @@
         }
       }
     },
-    "2026 Wrapped 3D Video": {
+    "Wrapped 3D Video": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "2026 年度回顾 3D 视频"
+            "value": "年度回顾 3D 视频"
           }
         }
       }

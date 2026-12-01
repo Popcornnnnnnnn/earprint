@@ -33,12 +33,11 @@ struct HomeView: View {
     @State private var showTiers = false
     @State private var wrappedContent: WrappedContent?
     @State private var loadedWrappedRevision: WrappedRevision?
-    @State private var isLoadingWrapped = false
     @State private var isScrolled = false
 
     private struct WrappedContent: Sendable {
-        let summary: WrappedSummary
-        let aggregate: ListeningAggregate?
+        let summaries: [WrappedSummary]
+        let aggregate: ListeningAggregate
         let cards: [HeadphoneCard]
     }
 
@@ -54,7 +53,9 @@ struct HomeView: View {
         let revision: WrappedRevision
     }
 
-    private static let emptyWrapped = WrappedAggregator.summarize(aggregate: ListeningAggregate(), cards: [])
+    private static var emptyWrapped: WrappedSummary {
+        WrappedAggregator.summarize(aggregate: ListeningAggregate(), cards: [], year: WrappedAggregator.currentYear)
+    }
 
     private var wrappedInput: WrappedInput {
         let revision = WrappedRevision(
@@ -66,11 +67,11 @@ struct HomeView: View {
         return WrappedInput(active: isActiveTab, revision: revision)
     }
 
-    private var wrappedSummary: WrappedSummary {
+    private var wrappedSummaries: [WrappedSummary] {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-wrappedThin") {
-            return WrappedSummary(
-                year: 2026, totalMinutes: 145, totalSessions: 6, activeDays: 2,
+            return [WrappedSummary(
+                year: WrappedAggregator.currentYear, totalMinutes: 145, totalSessions: 6, activeDays: 2,
                 topDeviceName: SampleCards.all[0].nickname,
                 topDeviceModel: SampleCards.all[0].model,
                 topDeviceKey: SampleCards.all[0].modelKey,
@@ -78,12 +79,13 @@ struct HomeView: View {
                 topDeviceMinutes: 145, topCard: SampleCards.all[0],
                 peakMonth: 11, peakMonthMinutes: 145, longestStreakDays: 2,
                 averageDecibels: 61, persona: .allDay, whoSafeWeeksCount: 1
-            )
+            )]
         }
         #endif
-        if let wrappedSummaryOverride { return wrappedSummaryOverride }
-        if isSampleData { return .sample() }
-        return isEmptyState ? Self.emptyWrapped : wrappedContent?.summary ?? Self.emptyWrapped
+        if let wrappedSummaryOverride { return [wrappedSummaryOverride] }
+        if isSampleData { return [.sample(year: WrappedAggregator.currentYear)] }
+        if !isEmptyState, let summaries = wrappedContent?.summaries, !summaries.isEmpty { return summaries }
+        return [Self.emptyWrapped]
     }
 
     private var selectedCard: HeadphoneCard? {
@@ -257,10 +259,11 @@ struct HomeView: View {
             .presentationCornerRadius(28)
         }
         .sheet(isPresented: $showWrapped) {
-            WrappedStoryView(summary: wrappedSummary,
+            WrappedStoryView(summaries: wrappedSummaries,
                              aggregate: (isSampleData || isEmptyState) ? nil : wrappedContent?.aggregate,
                              cards: wrappedContent?.cards ?? [],
-                             isLoading: !isSampleData && !isEmptyState && isLoadingWrapped && wrappedContent == nil)
+                             isLoading: !isSampleData && !isEmptyState && wrappedSummaryOverride == nil
+                                && wrappedContent == nil && loadedWrappedRevision != wrappedInput.revision)
         }
         .sheet(isPresented: $showTiers) {
             CardTiersView(ownedCards: cards, showsDoneButton: true)
@@ -288,33 +291,27 @@ struct HomeView: View {
         .task(id: wrappedInput) {
             let revision = wrappedInput.revision
             guard wrappedInput.active, !revision.sample, !revision.empty else {
-                isLoadingWrapped = false
                 if revision.empty {
                     wrappedContent = nil
                     loadedWrappedRevision = nil
                 }
                 return
             }
-            if loadedWrappedRevision == revision && wrappedContent != nil {
-                isLoadingWrapped = false
-                return
-            }
-            isLoadingWrapped = true
+            guard loadedWrappedRevision != revision else { return }
             let cards = cards
-            let content = await Task.detached(priority: .utility) {
-                let aggregate = AggregateCache().load()?.aggregate
-                let summary = aggregate.map { WrappedAggregator.summarize(aggregate: $0, cards: cards) }
-                return summary.map { WrappedContent(summary: $0, aggregate: aggregate, cards: cards) }
+            let content = await Task.detached(priority: .utility) { () -> WrappedContent? in
+                guard let aggregate = AggregateCache().load()?.aggregate else { return nil }
+                let summaries = WrappedAggregator.history(aggregate: aggregate, cards: cards)
+                return WrappedContent(summaries: summaries, aggregate: aggregate, cards: cards)
             }.value
             guard !Task.isCancelled else { return }
-            isLoadingWrapped = false
             wrappedContent = content
             loadedWrappedRevision = revision
         }
     }
 
     private var wrappedEntry: some View {
-        let summary = wrappedSummary
+        let summary = wrappedSummaries[0]
         let cardForArt = summary.topCard ?? selectedCard ?? primaryCard ?? cards.first
         let color = cardForArt.flatMap { c in
             colorStore?.selectedColor(for: c) ?? DeviceColorOption.defaultOption(for: c.modelKey)

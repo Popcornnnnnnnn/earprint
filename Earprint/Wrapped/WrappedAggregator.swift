@@ -23,6 +23,7 @@ struct WrappedSummary: Equatable, Sendable {
     let averageDecibels: Double
     let persona: ListeningPersona
     let whoSafeWeeksCount: Int
+    var hasMeasuredListening: Bool = true
 
     var isThinData: Bool { totalMinutes < 300 || activeDays < 3 }
 
@@ -32,16 +33,42 @@ struct WrappedSummary: Equatable, Sendable {
 }
 
 enum WrappedAggregator {
+    static var currentYear: Int { gregorianCalendar(from: .current).component(.year, from: .now) }
+
+    static func history(
+        aggregate: ListeningAggregate,
+        cards: [HeadphoneCard],
+        calendar inputCalendar: Calendar = .current
+    ) -> [WrappedSummary] {
+        let calendar = gregorianCalendar(from: inputCalendar)
+        var years: Set<Int> = []
+        for device in aggregate.devices.values {
+            if device.sessions.spans.isEmpty {
+                for (day, seconds) in device.daily where seconds > 0 && seconds.isFinite {
+                    years.insert(day / 10_000)
+                }
+            }
+            for span in device.sessions.spans where span.duration > 0 {
+                var cursor = Date(timeIntervalSince1970: span.start)
+                let end = Date(timeIntervalSince1970: span.end)
+                while cursor < end, let year = calendar.dateInterval(of: .year, for: cursor) {
+                    years.insert(calendar.component(.year, from: year.start))
+                    cursor = year.end
+                }
+            }
+        }
+        return years.sorted(by: >).map {
+            summarize(aggregate: aggregate, cards: cards, year: $0, calendar: calendar)
+        }
+    }
+
     static func summarize(
         aggregate: ListeningAggregate,
         cards: [HeadphoneCard],
-        year: Int = 2026,
+        year: Int,
         calendar inputCalendar: Calendar = .current
     ) -> WrappedSummary {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = inputCalendar.timeZone
-        calendar.firstWeekday = inputCalendar.firstWeekday
-        calendar.minimumDaysInFirstWeek = inputCalendar.minimumDaysInFirstWeek
+        let calendar = gregorianCalendar(from: inputCalendar)
         let start = calendar.date(from: DateComponents(year: year, month: 1, day: 1))
         let end = start.flatMap { calendar.date(byAdding: .year, value: 1, to: $0) }
 
@@ -58,52 +85,30 @@ enum WrappedAggregator {
         var measuredSeconds = 0.0
         var hours = Array(repeating: 0.0, count: 24)
         var weekEnergy: [Date: Double] = [:]
-        if let start, let end {
-            for device in aggregate.devices.values {
-                for span in device.sessions.spans where span.duration > 0 && span.energy > 0 {
-                    var cursor = Date(timeIntervalSince1970: span.start)
-                    let stop = Date(timeIntervalSince1970: span.end)
-                    while cursor < stop, let week = calendar.dateInterval(of: .weekOfYear, for: cursor) {
-                        let next = min(stop, week.end)
-                        let fraction = next.timeIntervalSince(cursor) / span.duration
-                        if week.start >= start && week.end <= end {
-                            weekEnergy[week.start, default: 0] += span.energy * fraction
-                        }
-                        cursor = next
-                    }
-                }
-            }
-        }
-
         for key in groupedDevices.keys.sorted() {
             guard let devices = groupedDevices[key], let firstDevice = devices.first else { continue }
+            guard let start, let end else { continue }
+            let startEpoch = start.timeIntervalSince1970
+            let endEpoch = end.timeIntervalSince1970
             var groupSeconds = 0.0
             var spans: [SessionSet.Span] = []
-            var groupHasSpans = false
             for device in devices {
-                if !device.sessions.spans.isEmpty { groupHasSpans = true }
-                spans.append(contentsOf: device.sessions.spans)
-            }
-            if !groupHasSpans {
-                for device in devices {
+                if device.sessions.spans.isEmpty {
                     for (day, seconds) in device.daily.sorted(by: { $0.key < $1.key })
                     where day / 10_000 == year && seconds > 0 && seconds.isFinite {
                         daily[day, default: 0] += seconds
                         groupSeconds += seconds
                     }
+                } else {
+                    spans.append(contentsOf: device.sessions.spans.filter {
+                        $0.duration > 0 && $0.start < endEpoch && $0.end > startEpoch
+                    })
                 }
             }
-            if groupSeconds > topSeconds, !groupHasSpans {
-                topCard = cardsByID.first { $0.id == key }
-                topDevice = devices.max { $0.descriptorDate < $1.descriptorDate } ?? firstDevice
-                topSeconds = groupSeconds
-            }
-            guard let start, let end else { continue }
             var sessions = SessionSet()
-            for span in spans.sorted(by: { $0.start < $1.start }) where span.duration > 0 {
-                let lower = max(start.timeIntervalSince1970, span.start)
-                let upper = min(end.timeIntervalSince1970, span.end)
-                guard lower < upper else { continue }
+            for span in spans.sorted(by: { $0.start < $1.start }) {
+                let lower = max(startEpoch, span.start)
+                let upper = min(endEpoch, span.end)
                 let share = (upper - lower) / span.duration
                 sessions.insert(start: lower, end: upper, gap: ListeningAggregate.sessionGap,
                                 listeningSeconds: span.effectiveSeconds * share, energy: span.energy * share)
@@ -131,9 +136,18 @@ enum WrappedAggregator {
                 if span.energy > 0 {
                     energy += span.energy * share
                     measuredSeconds += span.effectiveSeconds * share
+                    var cursor = Date(timeIntervalSince1970: lower)
+                    while cursor < stop, let week = calendar.dateInterval(of: .weekOfYear, for: cursor) {
+                        let next = min(stop, week.end)
+                        if week.start >= start && week.end <= end {
+                            let fraction = next.timeIntervalSince(cursor) / span.duration
+                            weekEnergy[week.start, default: 0] += span.energy * fraction
+                        }
+                        cursor = next
+                    }
                 }
             }
-            if groupHasSpans, groupSeconds > topSeconds {
+            if groupSeconds > topSeconds {
                 topCard = cardsByID.first { $0.id == key }
                 topDevice = devices.max { $0.descriptorDate < $1.descriptorDate } ?? firstDevice
                 topSeconds = groupSeconds
@@ -170,8 +184,17 @@ enum WrappedAggregator {
             topDeviceSymbol: topCard?.symbol ?? model.resolvedSymbol, topDeviceMinutes: topSeconds / 60, topCard: topCard,
             peakMonth: peak?.key, peakMonthMinutes: (peak?.value ?? 0) / 60, longestStreakDays: longest,
             averageDecibels: HearingBudget.averageDecibels(energy: energy, seconds: measuredSeconds) ?? 0,
-            persona: persona, whoSafeWeeksCount: weekEnergy.values.filter { HearingBudget.dose(energy: $0) <= 1 }.count
+            persona: persona, whoSafeWeeksCount: weekEnergy.values.filter { HearingBudget.dose(energy: $0) <= 1 }.count,
+            hasMeasuredListening: measuredSeconds > 0
         )
+    }
+
+    private static func gregorianCalendar(from input: Calendar) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = input.timeZone
+        calendar.firstWeekday = input.firstWeekday
+        calendar.minimumDaysInFirstWeek = input.minimumDaysInFirstWeek
+        return calendar
     }
 
     static func sample(year: Int = 2026) -> WrappedSummary {

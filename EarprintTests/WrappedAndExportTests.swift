@@ -32,7 +32,7 @@ final class WrappedAndExportTests: XCTestCase {
             sample(date(2027, 1, 1), minutes: 300, decibels: 100, device: otherPair)
         ], now: date(2027, 2, 1), calendar: calendar)
 
-        let wrapped = WrappedAggregator.summarize(aggregate: aggregate, cards: [], calendar: calendar)
+        let wrapped = WrappedAggregator.summarize(aggregate: aggregate, cards: [], year: 2026, calendar: calendar)
         XCTAssertEqual(wrapped.year, 2026)
         XCTAssertEqual(wrapped.totalMinutes, 360, accuracy: 0.01)
         XCTAssertEqual(wrapped.activeDays, 5)
@@ -48,6 +48,49 @@ final class WrappedAndExportTests: XCTestCase {
         XCTAssertFalse(wrapped.isThinData)
     }
 
+    func testHistoryFindsOnlyRecordedYearsAndSplitsNewYearListening() throws {
+        var aggregate = ListeningAggregate()
+        let olderPair = DeviceDescriptor(name: "Older pair", localIdentifier: "older")
+        let newerPair = DeviceDescriptor(name: "Newer pair", localIdentifier: "newer")
+        aggregate.ingest([
+            sample(date(2022, 12, 31, hour: 23), minutes: 60, decibels: 64, device: olderPair),
+            sample(date(2025, 12, 31, hour: 23, minute: 30), minutes: 60, device: olderPair),
+            sample(date(2026, 1, 5), minutes: 90, decibels: 80, device: newerPair)
+        ], now: date(2026, 2, 1), calendar: calendar)
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = calendar.timeZone
+        buddhist.firstWeekday = calendar.firstWeekday
+
+        let history = WrappedAggregator.history(aggregate: aggregate, cards: [], calendar: buddhist)
+        XCTAssertEqual(history.map(\.year), [2026, 2025, 2022])
+        XCTAssertEqual(history.map(\.totalMinutes), [120, 30, 60])
+        XCTAssertEqual(history.map(\.topDeviceName), ["Newer pair", "Older pair", "Older pair"])
+        XCTAssertEqual(history.map(\.whoSafeWeeksCount), [1, 0, 0])
+        XCTAssertTrue(history.allSatisfy(\.isThinData))
+        let latest = try XCTUnwrap(history.first)
+        let energy = HearingBudget.energy(decibels: 70, seconds: 1_800)
+            + HearingBudget.energy(decibels: 80, seconds: 5_400)
+        XCTAssertEqual(latest.averageDecibels, try XCTUnwrap(HearingBudget.averageDecibels(energy: energy, seconds: 7_200)), accuracy: 0.001)
+    }
+
+    func testHistoryKeepsOlderDailyDataForAliasesAndOmitsEmptyYears() throws {
+        var aggregate = ListeningAggregate()
+        XCTAssertTrue(WrappedAggregator.history(aggregate: aggregate, cards: [], calendar: calendar).isEmpty)
+
+        let descriptor = DeviceDescriptor(name: "Renewed pair", localIdentifier: "new")
+        aggregate.ingest([sample(date(2025, 3, 4), minutes: 15, device: descriptor)], now: date(2026, 2, 1), calendar: calendar)
+        aggregate.devices["old"] = DeviceAccumulator(key: "old", daily: [20240229: 3_600, 20250304: 1_200, 20260304: 0])
+        var card = SampleCards.all[0]
+        card.aliasIDs = ["old", descriptor.identityKey]
+
+        let history = WrappedAggregator.history(aggregate: aggregate, cards: [card], calendar: calendar)
+        XCTAssertEqual(history.map(\.year), [2025, 2024])
+        XCTAssertEqual(history.map(\.totalMinutes), [35, 60])
+        XCTAssertEqual(history.map(\.topCard?.id), [card.id, card.id])
+        XCTAssertEqual(history.map(\.hasMeasuredListening), [true, false])
+        XCTAssertEqual(try XCTUnwrap(history.first).averageDecibels, 70, accuracy: 0.001)
+    }
+
     func testThinDataUsesMinutesAndActiveDaysIndependently() {
         func summarize(_ minutes: [Double]) -> WrappedSummary {
             var aggregate = ListeningAggregate()
@@ -55,7 +98,7 @@ final class WrappedAndExportTests: XCTestCase {
                 sample(date(2026, 3, index + 1), minutes: value)
             }
             aggregate.ingest(samples, now: date(2026, 4, 1), calendar: calendar)
-            return WrappedAggregator.summarize(aggregate: aggregate, cards: [], calendar: calendar)
+            return WrappedAggregator.summarize(aggregate: aggregate, cards: [], year: 2026, calendar: calendar)
         }
 
         XCTAssertTrue(summarize([]).isThinData)
@@ -157,10 +200,10 @@ final class WrappedAndExportTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let exporter = CardVideoExporter(duration: 0.35)
         let renderer = SmokeFrameRenderer()
-        let mp4 = try await exporter.export(.mp4, renderer: renderer, directory: directory)
-        let gif = try await exporter.export(.gif, renderer: renderer, directory: directory)
+        let mp4 = try await exporter.export(.mp4, renderer: renderer, year: 2025, directory: directory)
+        let gif = try await exporter.export(.gif, renderer: renderer, year: 2023, directory: directory)
 
-        XCTAssertEqual(mp4.pathExtension, "mp4")
+        XCTAssertEqual(mp4.lastPathComponent, "Earprint-Wrapped-2025.mp4")
         XCTAssertGreaterThan(try XCTUnwrap(mp4.resourceValues(forKeys: [.fileSizeKey]).fileSize), 0)
         let asset = AVURLAsset(url: mp4)
         let tracks = try await asset.loadTracks(withMediaType: .video)
@@ -170,7 +213,7 @@ final class WrappedAndExportTests: XCTestCase {
         XCTAssertEqual(dimensions, CGSize(width: 1080, height: 1920))
         XCTAssertEqual(duration.seconds, 0.35, accuracy: 1.0 / 30)
 
-        XCTAssertEqual(gif.pathExtension, "gif")
+        XCTAssertEqual(gif.lastPathComponent, "Earprint-Wrapped-2023.gif")
         let gifSize = try XCTUnwrap(gif.resourceValues(forKeys: [.fileSizeKey]).fileSize)
         XCTAssertGreaterThan(gifSize, 0)
         XCTAssertLessThan(gifSize, 6_000_000)
