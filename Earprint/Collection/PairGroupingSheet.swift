@@ -14,6 +14,8 @@ struct PairGroupingSheet: View {
     @State private var saving = false
     @State private var showError = false
 
+    private var language: AppLanguage { .systemResolved(preferredLanguages: [locale.identifier]) }
+
     var body: some View {
         NavigationStack {
             List {
@@ -81,7 +83,7 @@ struct PairGroupingSheet: View {
         let serial = pair.serial.formatted(.number.grouping(.never).locale(locale))
         return recordLabel(
             pair.nickname,
-            detail: Text("Card \(serial) · \(pair.firstMet) · \(pair.lifetimeMinutes.minutesText)"),
+            detail: Text("Card \(serial) · \(pair.firstMet) · \(pair.lifetimeMinutes.minutesText(in: language))"),
             isAction: isAction
         )
     }
@@ -105,7 +107,6 @@ struct PairGroupingSheet: View {
 
     private func recordDetail(_ record: PairListeningRecord) -> String {
         let serial = record.serial.formatted(.number.grouping(.never).locale(locale))
-        let language = AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
         let duration = record.minutes.minutesText(in: language)
         let lastMoment = record.last.map { end in
             if let first = record.first, first < end, calendar.startOfDay(for: end) == end {

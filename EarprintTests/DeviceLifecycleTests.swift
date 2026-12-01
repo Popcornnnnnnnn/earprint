@@ -52,6 +52,55 @@ final class DeviceLifecycleTests: XCTestCase {
         XCTAssertEqual(snapshot.cards().first { $0.id == detached }?.lifetimeMinutes, 10)
     }
 
+    @MainActor
+    func testManualSplitPreservesAliasBackedRetirementOnKeptCard() throws {
+        let suite = "DeviceLifecycleTests.ManualSplit.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let lifecycle = DeviceLifecycleStore(defaults: defaults)
+        let oldest = DeviceDescriptor(name: "Same AirPods", model: "0x2024", localIdentifier: "earlier-id")
+        let retired = DeviceDescriptor(name: "Same AirPods", model: "0x2024", localIdentifier: "retired-id")
+        let now = date(2026, 1, 5)
+        let aliasListeningEnd = date(2026, 1, 3)
+        var aggregate = ListeningAggregate()
+        aggregate.ingest([RawListeningSample(start: aliasListeningEnd - 3_600, end: aliasListeningEnd, decibels: 65, device: retired)],
+                         now: now, calendar: utcCalendar)
+        let retiredCard = try XCTUnwrap(LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar).cards().first)
+        var retirement = DeviceRetirement(retiredAt: date(2026, 1, 4), reason: .upgraded,
+                                          farewellNote: "Test farewell", acknowledgedActivityAt: now,
+                                          calendar: utcCalendar)
+        retirement.successorCardID = "lid:next"
+        lifecycle.saveRetirement(retirement, for: retiredCard)
+
+        aggregate.ingest([RawListeningSample(start: now - 400_000, end: now - 399_000, decibels: 62, device: oldest)],
+                         now: now, calendar: utcCalendar)
+        let grouped = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar)
+        let kept = try XCTUnwrap(grouped.cards().first)
+        XCTAssertEqual(kept.id, oldest.identityKey)
+        XCTAssertEqual(lifecycle.retirement(for: kept), retirement)
+
+        var grouping = PairGroupingOverrides()
+        grouping.split(retired.identityKey, from: kept)
+        lifecycle.preserveRetirement(for: kept)
+        let beforeGrouping = try XCTUnwrap(lifecycle.cutoffScopes.first)
+        XCTAssertTrue(beforeGrouping.matches(deviceKey: retired.identityKey, descriptor: retired))
+        try grouping.save(defaults: defaults)
+        lifecycle.updateRetirementAliases(for: kept.id, to: [])
+
+        let restored = DeviceLifecycleStore(defaults: defaults)
+        let scopes = DeviceLifecycleStore.persistedCutoffScopes(defaults: defaults)
+        let split = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar,
+                                    cutoffScopes: scopes, grouping: .load(defaults: defaults))
+        let retainedCard = try XCTUnwrap(split.cards().first { $0.id == kept.id })
+        let detachedCard = try XCTUnwrap(split.cards().first { $0.id == retiredCard.id })
+        XCTAssertEqual(restored.retirement(for: retainedCard), retirement)
+        XCTAssertNil(restored.retirement(for: detachedCard))
+        XCTAssertEqual(scopes.map(\.cardID), [kept.id])
+        let scope = try XCTUnwrap(scopes.first)
+        XCTAssertTrue(scope.matches(deviceKey: kept.id, descriptor: oldest, grouping: grouping))
+        XCTAssertFalse(scope.matches(deviceKey: detachedCard.id, descriptor: retired, grouping: grouping))
+    }
+
     func testLineageUsesOneDayForAListenEndingAtMidnight() throws {
         let pair = DeviceDescriptor(name: "AirPods", model: "0x2024", localIdentifier: "first")
         let start = date(2025, 12, 31, hour: 23)

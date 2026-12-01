@@ -526,17 +526,17 @@ final class HeadphoneLibrary: ObservableObject {
             grouping.split(recordID, from: card)
             keptCard = card
         }
+        let aliases = grouping.records(assignedTo: keptCard.id).filter { $0 != keptCard.id }
+        // Anchor user metadata while the old grouping still resolves all of its records.
+        // The grouping can safely reload with either alias list because cutoff matching uses the override.
+        lifecycle.preserveRetirement(for: keptCard)
+        colors.preserveColor(for: keptCard, withAliases: aliases)
         do {
             try grouping.save()
         } catch {
             return false
         }
-        // A saved color can come from an alias. Preserve the finish if that fallback changes.
-        var regroupedCard = keptCard
-        regroupedCard.aliasIDs = grouping.records(assignedTo: keptCard.id).filter { $0 != keptCard.id }
-        if let color = colors.selectedColor(for: keptCard), colors.selectedColor(for: regroupedCard) != color {
-            colors.select(color, for: keptCard)
-        }
+        lifecycle.updateRetirementAliases(for: keptCard.id, to: aliases)
         await handleRetirementScopesChanged(lifecycle.cutoffScopes)
         return true
     }

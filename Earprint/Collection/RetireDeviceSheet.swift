@@ -217,7 +217,8 @@ struct RetireDeviceSheet: View {
                                 }
                                 ForEach(options) { candidate in
                                     if otherCards.contains(where: { $0.id != candidate.id && $0.nickname == candidate.nickname }) {
-                                        Text("\(candidate.nickname) · \(candidate.model)").tag(Optional(candidate.id))
+                                        Text(verbatim: "\(candidate.nickname) · \(candidate.model) · \(candidate.serial)")
+                                            .tag(Optional(candidate.id))
                                     } else {
                                         Text(candidate.nickname).tag(Optional(candidate.id))
                                     }

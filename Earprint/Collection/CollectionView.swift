@@ -340,6 +340,9 @@ struct CollectionView: View {
             if let card = cards.first(where: { $0.id == presented.id }), let onApplyPairGrouping {
                 PairGroupingSheet(card: card, records: splitRecords(for: card),
                                   mergeCandidates: mergeCandidates(for: card), onApply: onApplyPairGrouping)
+                    .presentationDragIndicator(.visible)
+            } else {
+                Color.clear.onAppear { pairGroupingCardID = nil }
             }
         }
         .sheet(isPresented: $showModelGallery) {
@@ -2116,7 +2119,8 @@ struct CardDetail: View {
     ) -> some View {
         let itemColor = colorStore?.selectedColor(for: item) ?? DeviceColorOption.defaultOption(for: item.modelKey)
         let itemRetirement = isModelPreview ? nil : lifecycleStore?.retirement(for: item)
-        let itemWorn = itemRetirement == nil && (routeMonitor?.isCurrentlyWorn(item, among: routeCards) ?? false)
+        let candidates = routeCards.isEmpty ? deckCards : routeCards
+        let itemWorn = itemRetirement == nil && (routeMonitor?.isCurrentlyWorn(item, among: candidates) ?? false)
         let assetName = resolvedAssetName(for: item)
         let itemShowsBack = canFlip && flipState.isShowingBack(for: item.id)
         let isItemShowing3D = assetName != nil
