@@ -504,4 +504,28 @@ final class IntegrationRegressionTests: XCTestCase {
             }
         }
     }
+
+    @MainActor
+    func testSampleSummariesAlignPeriodEndDateAndFirstUseWithSampleData() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 15, minute: 30))!
+        let expectedRange = DateText.weekRange(endingAt: now, calendar: cal)
+        let primaryDate = DateText.parse(SampleData.summary.firstUse, dateFormat: "yyyy.MM.dd", calendar: cal)!
+        let expectedFirstUse = DateText.dotted(primaryDate, calendar: cal)
+
+        let primary = HeadphoneLibrary.localizedSamplePrimary(now: now, calendar: cal)
+        XCTAssertEqual(primary.periodEndDate, now)
+        XCTAssertEqual(primary.periodLabel, expectedRange)
+        XCTAssertEqual(primary.firstUse, expectedFirstUse)
+
+        let perCard = HeadphoneLibrary.sampleSummary(for: SampleCards.all[0], now: now, calendar: cal)
+        XCTAssertEqual(perCard.periodEndDate, now)
+        XCTAssertEqual(perCard.periodLabel, expectedRange)
+        XCTAssertEqual(perCard.firstUse, expectedFirstUse)
+
+        let combined = HeadphoneLibrary.combinedSampleSummary(from: SampleCards.all, now: now, calendar: cal)
+        XCTAssertEqual(combined.periodEndDate, now)
+        XCTAssertEqual(combined.periodLabel, expectedRange)
+    }
 }

@@ -45,18 +45,53 @@ struct GradingSlab: View {
         ).sanitized
     }
 
+    static func accessibilityLabel(
+        card: HeadphoneCard,
+        dossier: DeviceDossier,
+        flipped: Bool,
+        language: AppLanguage = .current
+    ) -> String {
+        let grade = dossier.grade
+        let rarity = dossier.rarity
+        let displayCard = dossier.cardSnapshot(from: card)
+        let tierName = language.text(rarity.displayName)
+        let lifetimeText = displayCard.lifetimeMinutes.minutesText(in: language)
+        if flipped {
+            let recentText = displayCard.grid.totalMinutes(lastDays: 28).minutesText(in: language)
+            let longestPhrase = displayCard.longestMinutes > 0
+                ? ", \(language.text("longest wear %@", displayCard.longestMinutes.minutesText(in: language)))"
+                : ""
+            let avgDBPhrase = displayCard.averageDecibels > 0
+                ? ", \(language.text("average %lld decibels", Int(displayCard.averageDecibels.rounded())))"
+                : ""
+            if grade.hasRecentData {
+                return language.text(
+                    "%@, %@, back face, %@ in last 28 days, lifetime %@, %lld wears%@%@, graded %@",
+                    card.model, tierName, recentText, lifetimeText, displayCard.sessions, longestPhrase, avgDBPhrase, grade.scoreText
+                )
+            }
+            return language.text(
+                "%@, %@, back face, %@ in last 28 days, lifetime %@, %lld wears%@%@, ungraded",
+                card.model, tierName, recentText, lifetimeText, displayCard.sessions, longestPhrase, avgDBPhrase
+            )
+        }
+        if grade.hasRecentData {
+            return language.text(
+                "%@, %@, 30-day Ear Grade %@ out of 10, %@, %@, %lld wears, since %@",
+                card.model, tierName, grade.scoreText, language.text(grade.label), lifetimeText, displayCard.sessions, displayCard.firstMet
+            )
+        }
+        return language.text(
+            "%@, %@, 30-day Ear Grade ungraded, %@, %lld wears, since %@",
+            card.model, tierName, lifetimeText, displayCard.sessions, displayCard.firstMet
+        )
+    }
+
     var body: some View {
         let grade = dossier.grade
         let rarity = dossier.rarity
         let displayCard = dossier.cardSnapshot(from: card)
         let customization = customization
-        let tierName = AppLanguage.current.text(rarity.displayName)
-        let longestPhrase = displayCard.longestMinutes > 0
-            ? ", \(AppLanguage.current.text("longest wear %@", displayCard.longestMinutes.minutesText))"
-            : ""
-        let avgDBPhrase = displayCard.averageDecibels > 0
-            ? ", \(AppLanguage.current.text("average %lld decibels", Int(displayCard.averageDecibels.rounded())))"
-            : ""
         let slab = VStack(spacing: 8) {
             label(grade: grade, rarity: rarity, customization: customization)
                 .frame(height: SlabMetrics.labelHeight)
@@ -70,11 +105,7 @@ struct GradingSlab: View {
         .frame(width: SlabMetrics.width, height: SlabMetrics.height)
         .background { acrylic(rarity: rarity, proFoil: customization.proFoil) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            flipped
-                ? AppLanguage.current.text("%@, %@, back face, %@ in last 28 days, lifetime %@, %lld wears%@%@, graded %@", card.model, tierName, displayCard.grid.totalMinutes(lastDays: 28).minutesText, displayCard.lifetimeMinutes.minutesText, displayCard.sessions, longestPhrase, avgDBPhrase, grade.scoreText)
-                : AppLanguage.current.text("%@, %@, 30-day Ear Grade %@ out of 10, %@, %@, %lld wears, since %@", card.model, tierName, grade.scoreText, AppLanguage.current.text(grade.label), displayCard.lifetimeMinutes.minutesText, displayCard.sessions, displayCard.firstMet)
-        )
+        .accessibilityLabel(Self.accessibilityLabel(card: card, dossier: dossier, flipped: flipped))
         .accessibilityValue(Text([customization.engravedTitle, customization.customSerial]
             .filter { !$0.isEmpty }.joined(separator: " · ")))
 
@@ -478,6 +509,7 @@ struct CertificateLabel: View {
                             .font(.system(size: compact ? 24 : min(certificateGradeSize, 46), weight: .black, design: .rounded))
                             .foregroundStyle(scoreStyle)
                             .shadow(color: rarity.glow.opacity(isLight ? 0.08 : 0.22), radius: compact ? 2 : 4)
+                            .accessibilityHidden(!grade.hasRecentData)
                         Text(LocalizedStringKey(grade.label))
                             .font(.system(size: compact ? 7.5 : 11, weight: .bold, design: .rounded))
                             .tracking(0.6)
@@ -962,6 +994,7 @@ struct GradeBreakdown: View {
                                     .font(.system(size: isHeaderAX ? scoreFontSize : min(scoreFontSize, 34), weight: .heavy, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(scoreStyle)
+                                    .accessibilityHidden(!grade.hasRecentData)
                                 if grade.hasRecentData {
                                     Text(verbatim: "/10")
                                         .font(.system(.subheadline, design: .rounded, weight: .bold))

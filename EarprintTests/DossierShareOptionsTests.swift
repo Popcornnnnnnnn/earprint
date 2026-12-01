@@ -351,56 +351,149 @@ final class DossierShareOptionsTests: XCTestCase {
         XCTAssertTrue(resetTexts[1].contains("24-hour clock"))
         XCTAssertTrue(resetTexts[3].contains("milestones"))
         XCTAssertTrue(resetTexts[3].contains("source bundle"))
+    }
 
-        if let outDir = ProcessInfo.processInfo.environment["EARPRINT_DOSSIER_SHARE_SNAPSHOT_DIR"] {
-            let dirURL = URL(fileURLWithPath: outDir, isDirectory: true)
-            try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
+    func testGradingSlabAccessibilityLabelHandlesUngradedAndGradedStates() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = cal.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 12))!
+        let hw = DossierHardware(
+            deviceName: "Test AirPods",
+            manufacturer: "Apple Inc.",
+            productID: "0x2024",
+            modelName: "AirPods Pro 2 · USB-C",
+            hardwareVersion: "A3047",
+            firmwareVersion: "7E93",
+            sourceName: "iPhone",
+            sourceBundleID: "com.apple.health"
+        )
+        let card = SampleCards.all[0]
 
-            for (label, scheme) in [("dark", ColorScheme.dark), ("light", ColorScheme.light)] {
-                let sDef = DossierShareRenderer.renderPages(
-                    card: card, dossier: dossier, period: .month, color: color,
-                    isSampleData: false, format: .simple, options: .default,
-                    scheme: scheme, locale: locale, scale: 2
-                )
-                try sDef.first?.pngData.write(to: dirURL.appendingPathComponent("simple-default-\(label).png"))
+        let oldSession = WearSession(
+            start: cal.date(byAdding: .day, value: -60, to: now)!,
+            minutes: 45,
+            averageDecibels: 68,
+            peakDecibels: 74,
+            isEstimated: false
+        )
+        let ungradedDossier = DeviceDossier(
+            id: card.id,
+            nickname: card.nickname,
+            symbol: card.symbol,
+            serial: card.serial,
+            hardware: hw,
+            sessions: [oldSession],
+            otherDevicesDailyMinutes: [:],
+            sampleCount: 1,
+            lastSynced: now,
+            now: now,
+            calendar: cal
+        )
+        XCTAssertFalse(ungradedDossier.grade.hasRecentData)
 
-                var sMin = DossierShareOptions.default
-                sMin.simple.showGrade = false
-                sMin.simple.showHardwareID = false
-                sMin.simple.showRing = false
-                sMin.simple.showSessions = false
-                sMin.simple.showFirstWear = false
-                sMin.simple.showTierSummary = false
-                let sCustom = DossierShareRenderer.renderPages(
-                    card: card, dossier: dossier, period: .month, color: color,
-                    isSampleData: false, format: .simple, options: sMin,
-                    scheme: scheme, locale: locale, scale: 2
-                )
-                try sCustom.first?.pngData.write(to: dirURL.appendingPathComponent("simple-custom-\(label).png"))
+        let recentSession = WearSession(
+            start: cal.date(byAdding: .day, value: -2, to: now)!,
+            minutes: 90,
+            averageDecibels: 66,
+            peakDecibels: 72,
+            isEstimated: false
+        )
+        let gradedDossier = DeviceDossier(
+            id: card.id,
+            nickname: card.nickname,
+            symbol: card.symbol,
+            serial: card.serial,
+            hardware: hw,
+            sessions: [oldSession, recentSession],
+            otherDevicesDailyMinutes: [:],
+            sampleCount: 2,
+            lastSynced: now,
+            now: now,
+            calendar: cal
+        )
+        XCTAssertTrue(gradedDossier.grade.hasRecentData)
 
-                let lDef = DossierShareRenderer.renderPages(
-                    card: card, dossier: dossier, period: .month, color: color,
-                    isSampleData: false, format: .long, options: .default,
-                    scheme: scheme, locale: locale, scale: 2
-                )
-                for p in lDef {
-                    try p.pngData.write(to: dirURL.appendingPathComponent("long-default-\(label)-\(p.id + 1).png"))
-                }
+        for flipped in [false, true] {
+            let enUngraded = GradingSlab.accessibilityLabel(card: card, dossier: ungradedDossier, flipped: flipped, language: .english)
+            XCTAssertTrue(enUngraded.contains("ungraded"), "Expected ungraded in \(enUngraded)")
+            XCTAssertFalse(enUngraded.contains("—"), "Unexpected dash in \(enUngraded)")
+            XCTAssertFalse(enUngraded.contains("out of 10"))
 
-                var lCustomOpts = DossierShareOptions.default
-                lCustomOpts.long.showGrade = false
-                lCustomOpts.long.showHardwareID = false
-                lCustomOpts.long.showSourceMetadata = false
-                lCustomOpts.long.showDayClock = false
-                lCustomOpts.long.showWearHabits = false
-                let lCustom = DossierShareRenderer.renderPages(
-                    card: card, dossier: dossier, period: .month, color: color,
-                    isSampleData: false, format: .long, options: lCustomOpts,
-                    scheme: scheme, locale: locale, scale: 2
-                )
-                for p in lCustom {
-                    try p.pngData.write(to: dirURL.appendingPathComponent("long-custom-\(label)-\(p.id + 1).png"))
-                }
+            let zhUngraded = GradingSlab.accessibilityLabel(card: card, dossier: ungradedDossier, flipped: flipped, language: .simplifiedChinese)
+            XCTAssertTrue(zhUngraded.contains("未评分"), "Expected 未评分 in \(zhUngraded)")
+            XCTAssertFalse(zhUngraded.contains("—"), "Unexpected dash in \(zhUngraded)")
+            XCTAssertFalse(zhUngraded.contains("满分 10"))
+        }
+
+        let enGradedFront = GradingSlab.accessibilityLabel(card: card, dossier: gradedDossier, flipped: false, language: .english)
+        XCTAssertTrue(enGradedFront.contains("out of 10"))
+        XCTAssertTrue(enGradedFront.contains(gradedDossier.grade.scoreText))
+
+        let enGradedBack = GradingSlab.accessibilityLabel(card: card, dossier: gradedDossier, flipped: true, language: .english)
+        XCTAssertTrue(enGradedBack.contains("graded \(gradedDossier.grade.scoreText)"))
+
+        let zhGradedFront = GradingSlab.accessibilityLabel(card: card, dossier: gradedDossier, flipped: false, language: .simplifiedChinese)
+        XCTAssertTrue(zhGradedFront.contains("满分 10"))
+        XCTAssertTrue(zhGradedFront.contains(gradedDossier.grade.scoreText))
+
+        let zhGradedBack = GradingSlab.accessibilityLabel(card: card, dossier: gradedDossier, flipped: true, language: .simplifiedChinese)
+        XCTAssertTrue(zhGradedBack.contains("评分 \(gradedDossier.grade.scoreText)"))
+    }
+
+    @MainActor
+    func testSnapshotRenderingHookWhenRequested() throws {
+        guard let outDir = ProcessInfo.processInfo.environment["EARPRINT_DOSSIER_SHARE_SNAPSHOT_DIR"] else { return }
+        let card = SampleCards.all[0]
+        let dossier = DeviceDossier.sample(for: card)
+        let color = DeviceColorOption.defaultOption(for: card.modelKey)
+        let locale = Locale(identifier: "en_US")
+        let dirURL = URL(fileURLWithPath: outDir, isDirectory: true)
+        try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
+
+        for (label, scheme) in [("dark", ColorScheme.dark), ("light", ColorScheme.light)] {
+            let sDef = DossierShareRenderer.renderPages(
+                card: card, dossier: dossier, period: .month, color: color,
+                isSampleData: false, format: .simple, options: .default,
+                scheme: scheme, locale: locale, scale: 2
+            )
+            try sDef.first?.pngData.write(to: dirURL.appendingPathComponent("simple-default-\(label).png"))
+
+            var sMin = DossierShareOptions.default
+            sMin.simple.showGrade = false
+            sMin.simple.showHardwareID = false
+            sMin.simple.showRing = false
+            sMin.simple.showSessions = false
+            sMin.simple.showFirstWear = false
+            sMin.simple.showTierSummary = false
+            let sCustom = DossierShareRenderer.renderPages(
+                card: card, dossier: dossier, period: .month, color: color,
+                isSampleData: false, format: .simple, options: sMin,
+                scheme: scheme, locale: locale, scale: 2
+            )
+            try sCustom.first?.pngData.write(to: dirURL.appendingPathComponent("simple-custom-\(label).png"))
+
+            let lDef = DossierShareRenderer.renderPages(
+                card: card, dossier: dossier, period: .month, color: color,
+                isSampleData: false, format: .long, options: .default,
+                scheme: scheme, locale: locale, scale: 2
+            )
+            for p in lDef {
+                try p.pngData.write(to: dirURL.appendingPathComponent("long-default-\(label)-\(p.id + 1).png"))
+            }
+
+            var lCustomOpts = DossierShareOptions.default
+            lCustomOpts.long.showGrade = false
+            lCustomOpts.long.showHardwareID = false
+            lCustomOpts.long.showSourceMetadata = false
+            lCustomOpts.long.showDayClock = false
+            lCustomOpts.long.showWearHabits = false
+            let lCustom = DossierShareRenderer.renderPages(
+                card: card, dossier: dossier, period: .month, color: color,
+                isSampleData: false, format: .long, options: lCustomOpts,
+                scheme: scheme, locale: locale, scale: 2
+            )
+            for p in lCustom {
+                try p.pngData.write(to: dirURL.appendingPathComponent("long-custom-\(label)-\(p.id + 1).png"))
             }
         }
     }

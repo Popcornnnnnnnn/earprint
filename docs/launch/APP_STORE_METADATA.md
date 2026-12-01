@@ -1,4 +1,4 @@
-# App Store Connect Metadata for Earprint v1.1.0 (build 15)
+# App Store Connect Metadata for Earprint v1.1.0 (build 16)
 
 Copy the fenced text into the matching App Store Connect locale and field. Character-limited fields use Python `len(s.strip())` (including line breaks inside multiline fields); Keywords use UTF-8 byte counts via `len(s.strip().encode("utf-8"))` against Apple's 100-byte limit, with every comma-separated keyword at least 2 characters long.
 
@@ -342,7 +342,7 @@ Earprint는 독립적으로 개발되었으며 Apple Inc.와 제휴 관계가 �
 Paste into **App Store Connect → App Review Information → Notes**.
 
 ```text
-Earprint v1.1.0 (build 15)
+Earprint v1.1.0 (build 16)
 
 1. Read-only HealthKit access
 Earprint reads one data type, Headphone Audio Levels (HKQuantityType(.headphoneAudioExposure)), using toShare: []. The Release build excludes the DEBUG-only HealthKit seeder. The Release binary check (nm -u) confirms zero HealthKit write, save, or delete symbols (filtering out the read-only HKAnchoredObjectQueryDescriptor.Result.deletedObjects.getter delta property). NSHealthUpdateUsageDescription is included for validation and describes the app’s read-only behavior. Processing stays on the iPhone. No account or sign-in is required.
