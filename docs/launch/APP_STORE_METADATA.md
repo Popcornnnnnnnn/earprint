@@ -42,10 +42,10 @@ Earprint
 #### Promotional Text
 
 ```text
-Turn supported AirPods and Beats into 3D collectible cards and track all headphones in 28-day Rings. Revisit 2026 in Wrapped and export a 3D reel, free.
+Turn supported AirPods & Beats into 3D cards; track and export multi-year history for all headphones in 28-day Rings. Try 2026 Wrapped 3D reels, free.
 ```
 
-`152 / 170` characters.
+`150 / 170` characters.
 
 #### Keywords
 
@@ -121,10 +121,10 @@ Earprint · 耳机听歌图鉴
 #### Promotional Text
 
 ```text
-为支持的 AirPods 与 Beats 铸造可旋转、翻面的 3D 收藏卡，并用 28 天声纹环记录全部耳机。打开 2026 Earprint Wrapped，在 iPhone 上免费离线导出旋转卡片短片。
+为支持的 AirPods 与 Beats 铸造 3D 收藏卡，用 28 天声纹环与跨年导出记录全部耳机。打开 2026 Earprint Wrapped，在 iPhone 上免费离线导出旋转短片。
 ```
 
-`103 / 170` characters.
+`98 / 170` characters.
 
 #### Keywords
 
@@ -200,10 +200,10 @@ Earprint・イヤホンのリスニング記録
 #### Promotional Text
 
 ```text
-対応するAirPodsやBeatsの聴取記録を回せる3Dカードに。他の機器も28日間のリングで集計。2026 Earprint Wrappedの3D動画もiPhoneだけで無料作成できます。
+対応するAirPodsやBeatsを3Dカードに。全機種の聴取履歴は28日間のリングと複数年エクスポートで記録。2026 Wrappedの3D動画も無料で作成できます。
 ```
 
-`95 / 170` characters.
+`84 / 170` characters.
 
 #### Keywords
 
@@ -237,7 +237,7 @@ Earprint・イヤホンのリスニング記録
 #### Full Description
 
 ```text
-Earprintは、「ヘルスケア」に記録されたヘッドフォン音量のデータから、対応するAirPodsとBeatsの回したり裏返したりできる3Dカードを作成し、記録されたすべてのヘッドホンを28日間のリスニングリングと集計レポートにまとめます。データの処理はiPhone上で完結します。
+Earprintは、「ヘルスケア」に記録されたヘッドフォン音量のデータから、対応するAirPodsとBeatsの回したり裏返したりできる3Dカードを作成し、記録されたすべてのヘッドホンを28日間のリスニングリングと複数年の履歴エクスポートにまとめます。データの処理はiPhone上で完結します。
 
 集めて楽しむ3Dカード
 ドラッグで回転、ピンチで拡大。iPhoneを傾けるとカードの箔が光を受けて表情を変えます。裏面では累計時間、セッション数、平均音量を確認できます。機種を識別できるAirPodsやBeatsでは対応する3Dモデルと純正カラーのコレクションカードを作成でき、その他のヘッドホンやイヤホンもリスニングリングや週間集計・履歴書き出しで継続して記録されます（モデルギャラリーでは汎用3Dモデルのプレビューも可能です）。聴いた時間に応じてカードが成長し、Brushed Mist（0時間）からPrism Aurora（2,000時間）まで6段階のSeries 4箔仕上げが順に解放されます。
@@ -256,7 +256,7 @@ Earprintは、「ヘルスケア」に記録されたヘッドフォン音量の
 Earprintは独立して開発されたアプリです。Apple Inc.との提携関係はなく、同社による支援や推奨も受けていません。Apple、Apple Health、AirPodsはApple Inc.の商標です。BeatsはBeats Electronics, LLCの商標です。本アプリは個人の記録や娯楽を目的としたもので、医療機器ではなく、診断には使用できません。
 ```
 
-`1,362 / 4,000` characters.
+`1,368 / 4,000` characters.
 
 ### Korean (`ko`)
 
@@ -279,10 +279,10 @@ Earprint · 헤드폰 청취 기록
 #### Promotional Text
 
 ```text
-지원되는 AirPods와 Beats 기록을 3D 카드로 만들고 모든 기기를 28일 링으로 집계하세요. 2026 Earprint Wrapped 회전 카드 영상도 iPhone에서 무료로 내보낼 수 있어요.
+지원되는 AirPods와 Beats는 3D 카드로, 모든 헤드폰 기록은 28일 링과 다년간 내보내기로 관리하세요. 2026 Wrapped 3D 영상도 무료로 오프라인 내보내기.
 ```
 
-`112 / 170` characters.
+`98 / 170` characters.
 
 #### Keywords
 
@@ -316,7 +316,7 @@ Earprint · 헤드폰 청취 기록
 #### Full Description
 
 ```text
-Earprint는 Apple 건강 앱의 헤드폰 오디오 레벨을 바탕으로 지원되는 AirPods 및 Beats의 3D 컬렉션 카드를 만들고, 기록된 모든 헤드폰과 이어폰을 28일 청취 링과 기기 통계로 집계합니다. 얼마나 오래, 크게 들었는지 확인하세요. 데이터는 iPhone에서 처리됩니다.
+Earprint는 Apple 건강 앱의 헤드폰 오디오 레벨을 바탕으로 지원되는 AirPods 및 Beats의 3D 컬렉션 카드를 만들고, 기록된 모든 헤드폰과 이어폰을 28일 청취 링과 다년간 기록 내보내기로 집계합니다. 얼마나 오래, 크게 들었는지 확인하세요. 데이터는 iPhone에서 처리됩니다.
 
 모으는 재미가 있는 3D 카드
 카드를 드래그하면 모델이 돌고, 두 손가락을 벌리면 확대됩니다. iPhone을 기울이면 포일의 빛이 각도에 따라 달라집니다. 카드를 뒤집어 누적 청취 시간과 세션 수, 평균 음량을 확인하세요. Apple 건강 앱에서 식별되는 AirPods 및 Beats 모델은 실제 3D 모델과 정품 색상의 3D 컬렉션 카드로 발급되며, 다른 기기의 청취 기록도 청취 링과 주간 노출 요약, 연간 내보내기에서 빠짐없이 집계됩니다(모델 갤러리에서는 기본 3D 모델 미리보기도 지원). 누적 청취 시간에 따라 0시간의 Brushed Mist부터 2,000시간의 Prism Aurora까지 여섯 단계의 Series 4 포일 마감이 차례로 열립니다.
@@ -335,7 +335,7 @@ Earprint는 Apple 건강 앱의 헤드폰 오디오 레벨을 바탕으로 지�
 Earprint는 독립적으로 개발되었으며 Apple Inc.와 제휴 관계가 없고, Apple Inc.의 후원이나 보증을 받지 않습니다. Apple, Apple Health 및 AirPods는 Apple Inc.의 상표이며, Beats는 Beats Electronics, LLC의 상표입니다. Earprint는 개인 기록, 정보 제공 및 오락을 위한 앱이며 의료기기나 진단 도구가 아닙니다.
 ```
 
-`1,565 / 4,000` characters.
+`1,571 / 4,000` characters.
 
 ## App Review Notes (v1.1.0)
 
