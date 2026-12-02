@@ -11,6 +11,8 @@ struct HeadphoneLineage {
         let last: Date
         let recordedDays: Int
         let spanDays: Int?
+        let lifetimeMinutes: Double
+        let sessionCount: Int
     }
 
     let pairs: [Pair]
@@ -42,7 +44,9 @@ struct HeadphoneLineage {
                     let start = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: firstDay) ?? firstDay
                     let end = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: finalDay) ?? finalDay
                     return (calendar.dateComponents([.day], from: start, to: end).day ?? 0) + 1
-                }
+                },
+                lifetimeMinutes: device.lifetimeSeconds / 60,
+                sessionCount: device.sessionCount
             )
         }
         .sorted { ($0.first, $0.id) < ($1.first, $1.id) }
@@ -126,6 +130,7 @@ struct HeadphoneLineageView: View {
     @State private var isSearchPresented = false
     @State private var scrollPosition = ScrollPosition(idType: String.self)
     @State private var highlightedPairID: String?
+    @State private var expandedPairID: String?
 
     private var visiblePairs: [HeadphoneLineage.Pair] {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -237,10 +242,25 @@ struct HeadphoneLineageView: View {
 
     private func pairRow(_ pair: HeadphoneLineage.Pair) -> some View {
         let retirement = lifecycleStore?.retirement(forCardID: pair.id, aliasIDs: pair.aliasIDs)
+        let isExpanded = expandedPairID == pair.id
         return VStack(alignment: .leading, spacing: 6) {
-            pairDetails(pair, isVaulted: retirement != nil)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(highlightedPairID == pair.id ? .isSelected : [])
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                    expandedPairID = isExpanded ? nil : pair.id
+                }
+            } label: {
+                pairDetails(pair, isVaulted: retirement != nil, isExpanded: isExpanded)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
+            .accessibilityAddTraits(highlightedPairID == pair.id ? .isSelected : [])
+
+            if isExpanded {
+                expandedStats(for: pair)
+            }
 
             if let successorID = retirement?.successorCardID {
                 if let successor = lineage.pair(matching: successorID) {
@@ -273,6 +293,18 @@ struct HeadphoneLineageView: View {
         .padding(.vertical, 12)
     }
 
+    private func expandedStats(for pair: HeadphoneLineage.Pair) -> some View {
+        let language = AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
+        return VStack(spacing: 8) {
+            LabeledContent("Listening time", value: pair.lifetimeMinutes.minutesText(in: language))
+            LabeledContent("Sessions", value: pair.sessionCount.formatted(.number.locale(locale)))
+        }
+        .font(.subheadline)
+        .monospacedDigit()
+        .padding(10)
+        .background(Theme.surfaceFill, in: .rect(cornerRadius: 10))
+    }
+
     private func jump(to pair: HeadphoneLineage.Pair) {
         query = ""
         isSearchPresented = false
@@ -282,7 +314,7 @@ struct HeadphoneLineageView: View {
         }
     }
 
-    private func pairDetails(_ pair: HeadphoneLineage.Pair, isVaulted: Bool) -> some View {
+    private func pairDetails(_ pair: HeadphoneLineage.Pair, isVaulted: Bool, isExpanded: Bool) -> some View {
         let name = Label {
             Text(displayName(for: pair))
         } icon: {
@@ -297,25 +329,33 @@ struct HeadphoneLineageView: View {
             .foregroundStyle(Theme.secondaryText)
 
         return VStack(alignment: .leading, spacing: 6) {
-            if isVaulted {
-                let badge = Text("Vaulted")
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Theme.surfaceFill, in: Capsule())
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        name.fixedSize(horizontal: true, vertical: false)
-                        Spacer(minLength: 0)
-                        badge.fixedSize(horizontal: true, vertical: false)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if isVaulted {
+                    let badge = Text("Vaulted")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Theme.surfaceFill, in: Capsule())
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            name.fixedSize(horizontal: true, vertical: false)
+                            Spacer(minLength: 0)
+                            badge.fixedSize(horizontal: true, vertical: false)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            name
+                            badge
+                        }
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        name
-                        badge
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    name
+                    Spacer(minLength: 0)
                 }
-            } else {
-                name
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
             }
 
             timelineBar(lineage.span(for: pair), isSingleDay: pair.first == pair.last, isRetired: isVaulted)
