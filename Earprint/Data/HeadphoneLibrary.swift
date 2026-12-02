@@ -30,12 +30,10 @@ final class HeadphoneLibrary: ObservableObject {
     }
     @Published private(set) var lastSyncDate: Date?
     @Published private(set) var lastNewSamples: Int = 0
-    @Published private(set) var mintedGenericCardIDs: Set<String>
     @Published var needsHealthOnboarding = false
 
     static let onboardingSeenKey = "onboarding.healthIntroSeen"
     static let onboardingSkippedKey = "onboarding.healthIntroSkipped"
-    private static let mintedGenericCardsKey = "earprint.mintedGenericCards.v1"
 
     #if DEBUG || EARPRINT_REPEAT_CARD_HINT
     nonisolated static var isFirstLaunchSimulation: Bool {
@@ -45,7 +43,6 @@ final class HeadphoneLibrary: ObservableObject {
 
     /// Precomputed display models so SwiftUI reads stay O(1) with zero per-frame allocations or DateFormatter work.
     private(set) var cards: [HeadphoneCard] = []
-    private(set) var genericCards: [HeadphoneCard] = []
     private(set) var hiddenGenericCards: [HeadphoneCard] = []
     private(set) var homeSummary: ListeningSummary = SampleData.summary
     private var cachedCombinedSummary: ListeningSummary = SampleData.summary
@@ -59,15 +56,12 @@ final class HeadphoneLibrary: ObservableObject {
     #endif
 
     private let ingestor: HealthIngestor
-    private let defaults: UserDefaults
     private var started = false
     private var observing = false
     private var snapshotSettingsVersion: UInt64 = 0
     private var applyingPairGrouping = false
 
-    init(store: HKHealthStore = HKHealthStore(), cache: AggregateCache = AggregateCache(), defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        self.mintedGenericCardIDs = Set(defaults.stringArray(forKey: Self.mintedGenericCardsKey) ?? [])
+    init(store: HKHealthStore = HKHealthStore(), cache: AggregateCache = AggregateCache()) {
         // Instant launch: decode the on-disk aggregate cache ONCE and share it with HealthIngestor.
         #if DEBUG || EARPRINT_REPEAT_CARD_HINT
         let simulateFirstLaunch = Self.isFirstLaunchSimulation
@@ -140,13 +134,12 @@ final class HeadphoneLibrary: ObservableObject {
                     }
                 }
             }
-            self.genericCards = snapshot.genericCards(now: now, calendar: calendar)
-            updateVisibleCards(from: snapshot, now: now, calendar: calendar)
+            self.cards = snapshot.cards(now: now, calendar: calendar)
+            self.hiddenGenericCards = snapshot.genericCards(now: now, calendar: calendar)
             self.homeSummary = primarySummary
             self.cachedCombinedSummary = combined
             self.cachedSummariesByID = byID
         } else {
-            self.genericCards = []
             self.hiddenGenericCards = []
             #if DEBUG
             let sampleCards = SampleCards.all
@@ -174,22 +167,6 @@ final class HeadphoneLibrary: ObservableObject {
             self.cachedSummariesByID = [:]
             #endif
         }
-    }
-
-    func setGenericCardMinted(_ minted: Bool, id: String) {
-        guard let snapshot, let card = genericCards.first(where: { $0.id == id }) else { return }
-        let members = card.membershipID
-        let updated = minted ? mintedGenericCardIDs.union(members) : mintedGenericCardIDs.subtracting(members)
-        guard updated != mintedGenericCardIDs else { return }
-        defaults.set(updated.sorted(), forKey: Self.mintedGenericCardsKey)
-        mintedGenericCardIDs = updated
-        updateVisibleCards(from: snapshot, now: .now, calendar: .current)
-    }
-
-    private func updateVisibleCards(from snapshot: LibrarySnapshot, now: Date, calendar: Calendar) {
-        cards = snapshot.cards(now: now, calendar: calendar, mintedGenericIDs: mintedGenericCardIDs)
-        let visibleIDs = Set(cards.map(\.id))
-        hiddenGenericCards = genericCards.filter { !visibleIDs.contains($0.id) }
     }
 
     // Manual grouping describes listening history even when its Collection card is hidden.

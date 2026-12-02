@@ -90,14 +90,18 @@ struct HomeView: View {
         return [Self.emptyWrapped]
     }
 
+    private var trackedPairCount: Int { cards.count + hiddenGenericCards.count }
+
+    private var canSelectPair: Bool { !cards.isEmpty && trackedPairCount > 1 }
+
     private var selectedCard: HeadphoneCard? {
         if let selectedCardID, let matched = cards.first(where: { $0.matches(id: selectedCardID) }) {
             return matched
         }
-        if cards.count == 1 {
+        if trackedPairCount == 1 {
             return cards.first
         }
-        return primaryCard
+        return hiddenGenericCards.isEmpty ? primaryCard : nil
     }
 
     private func resolveSummary(for card: HeadphoneCard?) -> ListeningSummary {
@@ -116,7 +120,7 @@ struct HomeView: View {
         }
         let isRetired = currentCard.map { lifecycleStore?.isRetired($0) ?? false } ?? false
         let isWorn = !isRetired && (currentCard.map { routeMonitor?.isCurrentlyWorn($0, among: cards + hiddenGenericCards) ?? false } ?? false)
-        let showingAllPairs = currentCard == nil && cards.count > 1
+        let showingAllPairs = currentCard == nil && trackedPairCount > 1
         let wrappedInput = wrappedInput
         let headerHorizontalPadding: CGFloat = (space.isWide || (space.isLandscape && space.size.width >= 520)) ? 24 : 18
 
@@ -148,7 +152,7 @@ struct HomeView: View {
                                         rarity: currentRarity,
                                         isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
                                         showingAllPairs: showingAllPairs,
-                                        pairCount: cards.count,
+                                        pairCount: trackedPairCount,
                                         onOpenTiers: cards.isEmpty ? nil : { showTiers = true }
                                     )
                                 }
@@ -175,7 +179,7 @@ struct HomeView: View {
                                 rarity: currentRarity,
                                 isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
                                 showingAllPairs: showingAllPairs,
-                                pairCount: cards.count,
+                                pairCount: trackedPairCount,
                                 onOpenTiers: cards.isEmpty ? nil : { showTiers = true }
                             )
                             wrappedEntry
@@ -232,12 +236,13 @@ struct HomeView: View {
             ShareSheet(summary: currentSummary, primaryCard: currentCard, colorOption: currentColor)
         }
         .sheet(isPresented: $showPairPicker) {
-            let allMinutes = cards.reduce(0.0) { $0 + $1.lifetimeMinutes }
+            let allMinutes = resolveSummary(for: nil).lifetimeMinutes
             let allRarity = Rarity(minutes: allMinutes)
             let retiredIDs = Set(cards.filter { lifecycleStore?.isRetired($0) ?? false }.map(\.id))
             RingsPairPickerSheet(
                 cards: cards,
                 hiddenGenericCards: hiddenGenericCards,
+                trackedPairCount: trackedPairCount,
                 retiredCardIDs: retiredIDs,
                 selectedCard: currentCard,
                 allMinutes: allMinutes,
@@ -277,7 +282,7 @@ struct HomeView: View {
                 showWrapped = true
             }
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-pairPicker"), cards.count > 1, !showPairPicker {
+            if ProcessInfo.processInfo.arguments.contains("-pairPicker"), canSelectPair, !showPairPicker {
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(350))
                     showPairPicker = true
@@ -484,7 +489,7 @@ struct HomeView: View {
         let pickerMeta: String = if card != nil {
             AppLanguage.current.text(rarity.shortName)
         } else {
-            AppLanguage.current.text("%lld pairs", cards.count)
+            AppLanguage.current.text("%lld pairs", trackedPairCount)
         }
 
         return VStack(alignment: .leading, spacing: 10) {
@@ -510,7 +515,7 @@ struct HomeView: View {
                 .accessibilityLabel("Share my Earprint")
             }
 
-            if cards.count > 1 {
+            if canSelectPair {
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     showPairPicker = true
@@ -1675,6 +1680,7 @@ private struct AllTimeArchiveCard: View {
 private struct RingsPairPickerSheet: View {
     let cards: [HeadphoneCard]
     let hiddenGenericCards: [HeadphoneCard]
+    let trackedPairCount: Int
     var retiredCardIDs: Set<String> = []
     let selectedCard: HeadphoneCard?
     let allMinutes: Double
@@ -1700,7 +1706,7 @@ private struct RingsPairPickerSheet: View {
                     Text("Headphones")
                         .font(.system(.title3, design: .rounded, weight: .bold))
                         .accessibilityAddTraits(.isHeader)
-                    Text("\(cards.count) pairs")
+                    Text("\(trackedPairCount) pairs")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryText)
                 }
@@ -1730,7 +1736,7 @@ private struct RingsPairPickerSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     pickerRow(
                         title: LocalizedStringKey("All Headphones"),
-                        subtitle: LocalizedStringKey("\(cards.count) pairs · \(allMinutes.minutesText)"),
+                        subtitle: LocalizedStringKey("\(trackedPairCount) pairs · \(allMinutes.minutesText)"),
                         rarity: allRarity,
                         card: nil,
                         color: nil,

@@ -35,8 +35,8 @@ struct DeviceSummary: Identifiable, Sendable {
     var dailySeconds: [Int: Double] = [:]
     var archivalDailyByBucketKey: [String: [Int: Double]] = [:]
 
-    var canMintGenericCard: Bool {
-        guard !isUnattributed, lifetimeSeconds > 0, model.key.collectibleArtwork == nil, let descriptor else {
+    var isOtherHeadphone: Bool {
+        guard !isUnattributed, lifetimeSeconds > 0, !model.key.hasDedicatedModel, let descriptor else {
             return false
         }
         return [descriptor.name, descriptor.model, descriptor.localIdentifier, descriptor.udiDeviceIdentifier]
@@ -44,7 +44,7 @@ struct DeviceSummary: Identifiable, Sendable {
     }
 
     var collectionName: String {
-        guard canMintGenericCard else { return model.marketingName }
+        guard isOtherHeadphone else { return model.marketingName }
         return DeviceDescriptor.clean(descriptor?.name) ?? DeviceDescriptor.clean(descriptor?.model) ?? model.marketingName
     }
 }
@@ -375,23 +375,20 @@ private extension DeviceAccumulator {
 // MARK: - Mapping to the existing view models
 
 extension LibrarySnapshot {
-    func cards(now: Date = Date(), calendar: Calendar = .current, mintedGenericIDs: Set<String> = []) -> [HeadphoneCard] {
-        devices.filter { device in
-            if device.model.key.collectibleArtwork != nil { return !device.isUnattributed }
-            return device.canMintGenericCard && (mintedGenericIDs.contains(device.id)
-                || device.aliasIDs.contains(where: mintedGenericIDs.contains))
-        }.map { card(for: $0, now: now, calendar: calendar) }
+    func cards(now: Date = Date(), calendar: Calendar = .current) -> [HeadphoneCard] {
+        devices.filter { !$0.isUnattributed && $0.model.key.hasDedicatedModel }
+            .map { card(for: $0, now: now, calendar: calendar) }
     }
 
     func genericCards(now: Date, calendar: Calendar) -> [HeadphoneCard] {
-        devices.filter(\.canMintGenericCard).map { card(for: $0, now: now, calendar: calendar) }
+        devices.filter(\.isOtherHeadphone).map { card(for: $0, now: now, calendar: calendar) }
     }
 
     private func card(for d: DeviceSummary, now: Date, calendar: Calendar) -> HeadphoneCard {
         let name = d.collectionName
         return HeadphoneCard(
             id: d.id,
-            nickname: d.model.key.collectibleArtwork == nil ? name : d.nickname,
+            nickname: d.isOtherHeadphone ? name : d.nickname,
             model: name,
             symbol: d.model.resolvedSymbol,
             lifetimeMinutes: d.lifetimeSeconds / 60,
@@ -549,7 +546,7 @@ extension LibrarySnapshot {
         let productID = d.model.productID.map { String(format: "0x%04X", $0) }
             ?? DeviceDescriptor.clean(desc?.model)
             ?? "—"
-        let name = d.canMintGenericCard ? d.collectionName : d.nickname
+        let name = d.isOtherHeadphone ? d.collectionName : d.nickname
         let hardware = DossierHardware(
             deviceName: name,
             manufacturer: DeviceDescriptor.clean(desc?.manufacturer) ?? (d.model.isApple ? "Apple Inc." : "—"),

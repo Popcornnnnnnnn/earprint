@@ -14,7 +14,7 @@ Earprint bundles eight optimized `.usdz` models in `Earprint/Resources/Models/` 
 | Powerbeats earhook (Powerbeats Pro, Pro 2, Powerbeats, Powerbeats3) | Sport earbud artwork and finish choices | Original procedural Blender USDZ (`BeatsEarhook.usdz`) with per-zone PBR finish support |
 | Beats over-ear (Studio Pro, Solo 4, Studio3, Solo Pro, Solo3) | Custom closed-back over-ear artwork and finish choices | Original procedural Blender USDZ (`BeatsOverEar.usdz`) with per-zone PBR finish support |
 
-Generation names come from the HealthKit product catalog. Artwork and interactive models are shared within their listed families. Supported AirPods and Beats pairs mint Collection cards automatically. For other identified pairs in Apple Health, use **Collection → Other headphones** to mint a card with the bundled generic over-ear or earbud model. Their listening history is available in Rings at any time.
+Generation names come from the HealthKit product catalog. Artwork and interactive models are shared within their listed families. Pairs with dedicated 3D models mint Collection cards automatically. **Collection → Other headphones** lists identified pairs without dedicated models, and their listening history is available in Rings.
 
 ## Attribution Table (CC-BY 4.0)
 

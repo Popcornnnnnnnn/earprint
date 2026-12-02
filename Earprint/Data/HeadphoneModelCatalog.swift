@@ -51,6 +51,13 @@ enum HeadphoneModelKey: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    var hasDedicatedModel: Bool {
+        switch self {
+        case .earbudsGeneric, .overEarGeneric: false
+        default: collectibleModel != nil
+        }
+    }
+
     /// The 3D model family used by `HeadphoneModelView`.
     var kind: HeadphoneKind {
         switch self {

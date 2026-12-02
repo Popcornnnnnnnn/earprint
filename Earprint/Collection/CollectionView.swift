@@ -57,10 +57,8 @@ struct CollectionView: View {
     var librarySyncToken: Date? = nil
     var lineageDevices: [DeviceSummary] = []
     var pairRecords: [String: PairListeningRecord] = [:]
-    var genericCards: [HeadphoneCard] = []
     var hiddenGenericCards: [HeadphoneCard] = []
     var archiveCards: [HeadphoneCard]? = nil
-    var onSetGenericCardMinted: ((Bool, String) -> Void)? = nil
     var onApplyPairGrouping: ((PairGroupingChange) async -> Bool)? = nil
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
@@ -226,7 +224,7 @@ struct CollectionView: View {
                             showLineage = true
                         }
                     }
-                    if !genericCards.isEmpty, onSetGenericCardMinted != nil {
+                    if !hiddenGenericCards.isEmpty {
                         collectionLink("Other headphones", symbol: "headphones") {
                             showGenericCards = true
                         }
@@ -337,10 +335,8 @@ struct CollectionView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showGenericCards) {
-            if let onSetGenericCardMinted {
-                GenericCardsSheet(cards: genericCards, mintedIDs: Set(cards.map(\.id)), onSetMinted: onSetGenericCardMinted)
-                    .presentationDragIndicator(.visible)
-            }
+            OtherHeadphonesSheet(pairs: hiddenGenericCards)
+                .presentationDragIndicator(.visible)
         }
         .sheet(item: $pairGroupingCardID) { presented in
             if let card = cards.first(where: { $0.id == presented.id }), let onApplyPairGrouping {
@@ -469,10 +465,10 @@ struct CollectionView: View {
     }
 
     private var emptyCollectionState: some View {
-        let title: LocalizedStringKey = genericCards.isEmpty ? "No supported headphones yet" : "No cards yet"
-        let hint: LocalizedStringKey = genericCards.isEmpty
+        let title: LocalizedStringKey = hiddenGenericCards.isEmpty ? "No supported headphones yet" : "No cards yet"
+        let hint: LocalizedStringKey = hiddenGenericCards.isEmpty
             ? "Sync Apple Health to find headphones for your Collection."
-            : "Choose a pair under Other headphones to mint a card."
+            : "These headphones are tracked in Rings. A dedicated 3D model is required for a Collection card."
         return VStack(spacing: 14) {
             if isLoading {
                 ProgressView()
@@ -618,10 +614,7 @@ struct CollectionView: View {
             selected = card
         } label: {
             LiveTiltView(isActive: listMotionActive) { liveTilt in
-                ScaledCard {
-                    CardFront(card: shownCard, tilt: liveTilt, colorOption: color, isCurrentlyWorn: worn,
-                              showsChargingCase: false, showsArtworkPlaceholder: false, retirement: ret)
-                }
+                ScaledCard { CardFront(card: shownCard, tilt: liveTilt, colorOption: color, isCurrentlyWorn: worn, showsChargingCase: false, retirement: ret) }
                     .overlay {
                         ScrollSheenSweep(cornerRadius: 22)
                     }
