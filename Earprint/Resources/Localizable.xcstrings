@@ -1,6 +1,76 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Other headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他耳机"
+          }
+        }
+      }
+    },
+    "Mint card": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成卡片"
+          }
+        }
+      }
+    },
+    "Card %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片 %lld"
+          }
+        }
+      }
+    },
+    "These cards use generic artwork. Listening history stays in Rings when a card is hidden.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些卡片使用通用外观。隐藏卡片后，聆听记录仍保留在圆环中。"
+          }
+        }
+      }
+    },
+    "No cards yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无卡片"
+          }
+        }
+      }
+    },
+    "Sync Apple Health to find headphones for your Collection.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步 Apple 健康，在收藏中查看你的耳机。"
+          }
+        }
+      }
+    },
+    "Choose a pair under Other headphones to mint a card.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“其他耳机”中选择一副耳机来生成卡片。"
+          }
+        }
+      }
+    },
     "Keep this card": {
       "localizations": {
         "zh-Hans": {

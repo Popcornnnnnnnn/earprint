@@ -96,6 +96,7 @@ final class LiveActivityController {
 
     func syncWithActiveRoute(
         cards: [HeadphoneCard],
+        hiddenGenericCards: [HeadphoneCard] = [],
         routeMonitor: ActiveAudioRouteMonitor,
         decibels: Double = 0,
         decibelsForCard: ((HeadphoneCard) -> Double)? = nil,
@@ -109,7 +110,7 @@ final class LiveActivityController {
             return
         }
 
-        guard let card = routeMonitor.activeMatchedCard(in: cards) else {
+        guard let card = routeMonitor.activeMatchedCard(in: cards + hiddenGenericCards), cards.contains(card) else {
             manuallyStoppedCardID = nil
             if !startedManually && (isRunning || pendingRouteStart != nil) {
                 stop(manual: false)

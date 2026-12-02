@@ -57,6 +57,10 @@ struct CollectionView: View {
     var librarySyncToken: Date? = nil
     var lineageDevices: [DeviceSummary] = []
     var pairRecords: [String: PairListeningRecord] = [:]
+    var genericCards: [HeadphoneCard] = []
+    var hiddenGenericCards: [HeadphoneCard] = []
+    var archiveCards: [HeadphoneCard]? = nil
+    var onSetGenericCardMinted: ((Bool, String) -> Void)? = nil
     var onApplyPairGrouping: ((PairGroupingChange) async -> Bool)? = nil
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
@@ -71,6 +75,7 @@ struct CollectionView: View {
     @State private var retireSheetCardID: PresentedCardID?
     @State private var pairGroupingCardID: PresentedCardID?
     @State private var showLineage = false
+    @State private var showGenericCards = false
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
     @State private var debugPreviewSelection: HeadphoneCard?
@@ -119,6 +124,8 @@ struct CollectionView: View {
         cards.filter { retirement(for: $0) == nil }
     }
 
+    private var routeCards: [HeadphoneCard] { cards + hiddenGenericCards }
+
     private var retiredCards: [HeadphoneCard] {
         cards
             .filter { retirement(for: $0) != nil }
@@ -137,7 +144,7 @@ struct CollectionView: View {
         let previewActive = false
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
-            && !showSettings && !showCardTiers && !showModelGallery && !showLineage
+            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showGenericCards
             && pairGroupingCardID == nil && !previewActive
     }
 
@@ -158,22 +165,14 @@ struct CollectionView: View {
                         guard !device.isUnattributed, let first = device.first, let last = device.last else { return false }
                         return first <= last
                     }) {
-                        Button {
+                        collectionLink("Headphone Lineage", symbol: "timeline.selection") {
                             showLineage = true
-                        } label: {
-                            HStack {
-                                Label("Headphone Lineage", systemImage: "timeline.selection")
-                                Spacer(minLength: 10)
-                                Image(systemName: "chevron.right").accessibilityHidden(true)
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(Theme.card, in: .rect(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.cardStroke, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 18)
+                    }
+                    if !genericCards.isEmpty, onSetGenericCardMinted != nil {
+                        collectionLink("Other headphones", symbol: "headphones") {
+                            showGenericCards = true
+                        }
                     }
                     if isSampleData && !cards.isEmpty {
                         SampleDataBanner(badgeText: sampleBadgeText, detail: statusMessage,
@@ -251,7 +250,7 @@ struct CollectionView: View {
                     cards: scopedCards,
                     colorStore: colorStore,
                     routeMonitor: routeMonitor,
-                    routeCards: cards,
+                    routeCards: routeCards,
                     lifecycleStore: lifecycleStore,
                     onSelectCard: { next in
                         selected = next
@@ -336,6 +335,12 @@ struct CollectionView: View {
             HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices))
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showGenericCards) {
+            if let onSetGenericCardMinted {
+                GenericCardsSheet(cards: genericCards, mintedIDs: Set(cards.map(\.id)), onSetMinted: onSetGenericCardMinted)
+                    .presentationDragIndicator(.visible)
+            }
+        }
         .sheet(item: $pairGroupingCardID) { presented in
             if let card = cards.first(where: { $0.id == presented.id }), let onApplyPairGrouping {
                 PairGroupingSheet(card: card, records: splitRecords(for: card),
@@ -359,6 +364,8 @@ struct CollectionView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView(
                 ownedCards: cards,
+                archiveCards: archiveCards,
+                hiddenGenericCards: hiddenGenericCards,
                 openIconPicker: openIconPicker,
                 onConnectHealth: onConnectHealth,
                 onPreviewFirstLaunch: onPreviewFirstLaunch
@@ -440,8 +447,29 @@ struct CollectionView: View {
         #endif
     }
 
+    private func collectionLink(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer(minLength: 10)
+                Image(systemName: "chevron.right").accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(Theme.card, in: .rect(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.cardStroke, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 18)
+    }
+
     private var emptyCollectionState: some View {
-        VStack(spacing: 14) {
+        let title: LocalizedStringKey = genericCards.isEmpty ? "No supported headphones yet" : "No cards yet"
+        let hint: LocalizedStringKey = genericCards.isEmpty
+            ? "Sync Apple Health to find headphones for your Collection."
+            : "Choose a pair under Other headphones to mint a card."
+        return VStack(spacing: 14) {
             if isLoading {
                 ProgressView()
                     .tint(Theme.primaryText)
@@ -451,9 +479,9 @@ struct CollectionView: View {
                     .font(.system(size: 36, weight: .light))
                     .foregroundStyle(Theme.tertiaryText)
             }
-            Text(isLoading ? "Reading Apple Health…" : "No supported headphones yet")
+            Text(isLoading ? "Reading Apple Health…" : title)
                 .font(.headline)
-            Text(statusMessage ?? "Collection makes cards for AirPods and Beats. Your other listening stays in Rings and Apple Health.")
+            Text(statusMessage ?? hint)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
@@ -533,7 +561,7 @@ struct CollectionView: View {
         let color = colorStore?.selectedColor(for: card)
         let ret = retirement(for: card)
         let shownCard = displayCard(for: card)
-        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card, among: cards) ?? false)
+        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card, among: routeCards) ?? false)
         let disableTilt = reduceMotion
         let isLight = colorScheme == .light
         return Button {
@@ -579,7 +607,7 @@ struct CollectionView: View {
         let color = colorStore?.selectedColor(for: card)
         let ret = retirement(for: card)
         let shownCard = displayCard(for: card)
-        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card, among: cards) ?? false)
+        let worn = ret == nil && (routeMonitor?.isCurrentlyWorn(card, among: routeCards) ?? false)
         let isLight = colorScheme == .light
         return Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -645,7 +673,7 @@ struct CollectionView: View {
     }
 
     private func mergeCandidates(for card: HeadphoneCard) -> [HeadphoneCard] {
-        activeCards.filter { $0.id != card.id && $0.model == card.model }
+        activeCards.filter { $0.id != card.id && card.isSameModel(as: $0) }
     }
 
     /// Launch arguments: `-dossier` / `-dossierDemo` open a card's dossier directly; `-demo` opens card detail.
@@ -688,11 +716,6 @@ struct CollectionView: View {
         try? await Task.sleep(for: .seconds(1.2))
         selected = cards[index]
     }
-}
-
-private extension HeadphoneCard {
-    /// A regrouped shelf tile needs fresh listening data even when the card keeps its identity.
-    var membershipID: [String] { [id] + aliasIDs }
 }
 
 /// Deduplicated, family-grouped catalog of supported headphone models used by `ModelGalleryView`.
