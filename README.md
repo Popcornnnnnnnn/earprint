@@ -62,7 +62,7 @@ Supported AirPods and Beats pairs become real-time **RealityKit** trading cards 
   - Supported AirPods and Beats pairs mint interactive 3D collectible cards with sculpted `.usdz` models (including multi-zone Beats USDZs) and retail finishes, evolving across six Series 4 liquid-silk foil tiers by lifetime listening hours:
     `Brushed Mist` (`0h+`) → `Arctic Ice` (`25h+`) → `Glacier Teal` (`120h+`) → `Deep Cobalt` (`400h+`) → `Smoked Titanium` (`1,000h+`) → `Prism Aurora` (`2,000h+`).
   - Compact 2×3 multi-device Collector Binder highlights your highest achieved tier and records real unlock months computed directly from daily HealthKit listening history.
-  - Other Bluetooth headphones logged in Apple Health stay tracked in 28-day Earprint Rings, weekly WHO/ITU exposure totals, and archive exports (generic USDZ models are previewable in Model Gallery).
+  - For other headphone pairs identified in Apple Health, open **Collection → Other headphones** to mint a card with a generic 3D model. Their listening history stays available in Rings and archive exports.
 - **Retire to Vault & Hall of Fame (`Earprint/Collection/`, `Earprint/Dossier/`):**
   - Archive past, sold, or retired AirPods and Beats pairs out of your active Collection into the Vault while preserving full lifetime history, optional farewell notes, Hall of Fame Farewell Posters, and one-tap restore.
 - **PSA-Style Device Dossier (`Earprint/Dossier/`):**

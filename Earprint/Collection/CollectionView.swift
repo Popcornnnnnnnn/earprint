@@ -726,7 +726,6 @@ enum ModelGalleryCatalog {
         case airPodsPro = "AirPods Pro"
         case airPodsMax = "AirPods Max"
         case beats = "Beats"
-        case generic = "Generic"
 
         var id: String { rawValue }
     }
@@ -743,11 +742,6 @@ enum ModelGalleryCatalog {
             return productIDs.map { String(format: "0x%04X", $0) }.joined(separator: " · ")
         }
 
-        var hasDedicated3DModel: Bool {
-            guard let asset = card.modelAssetName, !asset.isEmpty else { return false }
-            return asset != "HeadphoneGeneric" && asset != "EarbudsGeneric"
-        }
-
         static func == (lhs: Entry, rhs: Entry) -> Bool { lhs.id == rhs.id }
     }
 
@@ -757,41 +751,27 @@ enum ModelGalleryCatalog {
         var id: String { family.id }
     }
 
-    static func family(for model: HeadphoneModelInfo) -> Family {
+    private static func family(for model: HeadphoneModelInfo) -> Family? {
         switch model.key {
         case .airpods, .airpods3, .airpods4: return .airPods
         case .airpodsPro: return .airPodsPro
         case .airpodsMax: return .airPodsMax
         case .beatsEarbuds, .beatsEarhook, .beatsOverEar: return .beats
-        case .earbudsGeneric, .overEarGeneric: return .generic
+        case .earbudsGeneric, .overEarGeneric: return nil
         }
     }
 
     static let sections: [SectionGroup] = buildSections(from: Array(HeadphoneModelCatalog.byProductID.values))
     static let allEntries: [Entry] = sections.flatMap(\.entries)
     static let allCards: [HeadphoneCard] = allEntries.map(\.card)
-    static let allAppleAndBeatsCount: Int = allEntries.filter { $0.family != .generic }.count
+    static let allAppleAndBeatsCount: Int = allEntries.count
     static let detailsByCardID: [String: String] = Dictionary(uniqueKeysWithValues: allEntries.compactMap { entry in
         entry.productIDSummary.map { (entry.id, $0) }
     })
 
     static func unlockedIDs(for ownedCards: [HeadphoneCard]) -> Set<String> {
-        let ownedModels = Set(ownedCards.map { $0.model.lowercased() })
-        guard !ownedModels.isEmpty else { return [] }
-        var result: Set<String> = []
-        result.reserveCapacity(ownedModels.count)
-        for entry in allEntries where entry.family != .generic {
-            if ownedModels.contains(entry.model.marketingName.lowercased()) {
-                result.insert(entry.id)
-            }
-        }
-        return result
-    }
-
-    static func isUnlocked(_ entry: Entry, ownedCards: [HeadphoneCard]) -> Bool {
-        guard entry.family != .generic else { return false }
-        let target = entry.model.marketingName.lowercased()
-        return ownedCards.contains { $0.model.lowercased() == target }
+        let ownedModels = Set(ownedCards.filter { $0.modelKey.collectibleArtwork != nil }.map { $0.model.lowercased() })
+        return Set(allEntries.filter { ownedModels.contains($0.model.marketingName.lowercased()) }.map(\.id))
     }
 
     static func unlockedCount(for ownedCards: [HeadphoneCard]) -> Int {
@@ -800,8 +780,9 @@ enum ModelGalleryCatalog {
 
     static func buildSections(from products: [HeadphoneModelInfo]) -> [SectionGroup] {
         // Deduplicate by marketingName while keeping all variant Bluetooth product IDs sorted.
-        var grouped: [String: (info: HeadphoneModelInfo, ids: [Int])] = [:]
+        var grouped: [String: (info: HeadphoneModelInfo, family: Family, ids: [Int])] = [:]
         for info in products {
+            guard let family = family(for: info) else { continue }
             let key = info.marketingName
             if var existing = grouped[key] {
                 if let pid = info.productID, !existing.ids.contains(pid) {
@@ -809,36 +790,24 @@ enum ModelGalleryCatalog {
                 }
                 grouped[key] = existing
             } else {
-                grouped[key] = (info, info.productID.map { [$0] } ?? [])
+                grouped[key] = (info, family, info.productID.map { [$0] } ?? [])
             }
         }
-
-        let genericEarbuds = HeadphoneModelInfo(
-            productID: nil, marketingName: "Generic earbuds", shortName: "Earbuds",
-            key: .earbudsGeneric, symbol: "earbuds", fallbackSymbol: "headphones", isApple: false
-        )
-        let genericOverEar = HeadphoneModelInfo(
-            productID: nil, marketingName: "Generic headphones", shortName: "Headphones",
-            key: .overEarGeneric, symbol: "headphones", fallbackSymbol: "headphones", isApple: false
-        )
 
         var bucketed: [Family: [(info: HeadphoneModelInfo, ids: [Int])]] = [:]
         for value in grouped.values {
             let sortedIDs = value.ids.sorted()
-            bucketed[family(for: value.info), default: []].append((value.info, sortedIDs))
+            bucketed[value.family, default: []].append((value.info, sortedIDs))
         }
-        bucketed[.generic] = [(genericEarbuds, []), (genericOverEar, [])]
 
         var serial = 1
         var result: [SectionGroup] = []
         for fam in Family.allCases {
             guard var items = bucketed[fam], !items.isEmpty else { continue }
-            if fam != .generic {
-                items.sort { lhs, rhs in
-                    let lMin = lhs.ids.first ?? Int.max
-                    let rMin = rhs.ids.first ?? Int.max
-                    return (lMin, lhs.info.marketingName) < (rMin, rhs.info.marketingName)
-                }
+            items.sort { lhs, rhs in
+                let lMin = lhs.ids.first ?? Int.max
+                let rMin = rhs.ids.first ?? Int.max
+                return (lMin, lhs.info.marketingName) < (rMin, rhs.info.marketingName)
             }
             let entries: [Entry] = items.map { item in
                 defer { serial += 1 }
@@ -884,7 +853,6 @@ struct ModelGalleryView: View {
             case .airPodsPro: .platinum
             case .airPodsMax: .obsidian
             case .beats: .sapphire
-            case .generic: .bronze
             }
             return (entry.id, surface)
         })
@@ -946,7 +914,7 @@ struct ModelGalleryView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(entry.model.marketingName)
                                             .font(.body.weight(.medium))
-                                        Text(LocalizedStringKey(entry.hasDedicated3DModel ? "3D Collectible" : "Generic 3D preview"))
+                                        Text("3D Collectible")
                                             .font(.caption)
                                             .foregroundStyle(Theme.secondaryText)
                                             .lineLimit(1)

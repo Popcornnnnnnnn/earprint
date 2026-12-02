@@ -340,6 +340,7 @@ final class DeviceColorAndRouteTests: XCTestCase {
         XCTAssertNotNil(entries.first { $0.model.marketingName == "AirPods 4 (ANC)" })
 
         for entry in entries {
+            XCTAssertNotNil(entry.model.key.collectibleArtwork)
             XCTAssertEqual(entry.card.lifetimeMinutes, 0)
             XCTAssertEqual(entry.card.sessions, 0)
             XCTAssertTrue(entry.card.firstMet.isEmpty)
@@ -355,6 +356,9 @@ final class DeviceColorAndRouteTests: XCTestCase {
             )
         ]
         XCTAssertEqual(ModelGalleryCatalog.unlockedCount(for: owned), 1)
+        var generic = owned[0]
+        generic.modelKey = .earbudsGeneric
+        XCTAssertTrue(ModelGalleryCatalog.unlockedIDs(for: [generic]).isEmpty)
     }
 
     @MainActor
