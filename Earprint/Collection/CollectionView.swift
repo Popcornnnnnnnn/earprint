@@ -618,7 +618,10 @@ struct CollectionView: View {
             selected = card
         } label: {
             LiveTiltView(isActive: listMotionActive) { liveTilt in
-                ScaledCard { CardFront(card: shownCard, tilt: liveTilt, colorOption: color, isCurrentlyWorn: worn, showsChargingCase: false, retirement: ret) }
+                ScaledCard {
+                    CardFront(card: shownCard, tilt: liveTilt, colorOption: color, isCurrentlyWorn: worn,
+                              showsChargingCase: false, showsArtworkPlaceholder: false, retirement: ret)
+                }
                     .overlay {
                         ScrollSheenSweep(cornerRadius: 22)
                     }
