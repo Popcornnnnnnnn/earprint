@@ -16,6 +16,7 @@ struct RetireDeviceSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
     @ScaledMetric(relativeTo: .subheadline) private var reasonIconWidth: CGFloat = 20
+    @ScaledMetric(relativeTo: .subheadline) private var reasonLabelHeight: CGFloat = 40
 
     @State private var reason: RetirementReason
     @State private var retiredAt: Date
@@ -377,6 +378,7 @@ struct RetireDeviceSheet: View {
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 0 : reasonLabelHeight)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
