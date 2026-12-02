@@ -9,7 +9,7 @@ extension WidgetSnapshot {
         let fullCards = allCards ?? cards
         let breakdownCards = Self.buildWeeklyBreakdown(fullCards: fullCards, listening: listening)
         let cardIDs = Set(fullCards.map(\.id))
-        let hiddenPairs = listening?.devices.filter { $0.canMintGenericCard && !cardIDs.contains($0.id) }.map {
+        let hiddenPairs = listening?.devices.filter { $0.isOtherHeadphone && !cardIDs.contains($0.id) }.map {
             RoutePair(id: $0.id, nickname: $0.collectionName, model: $0.collectionName)
         } ?? []
         let totalLifetime = listening.map { $0.lifetimeSeconds / 60 }

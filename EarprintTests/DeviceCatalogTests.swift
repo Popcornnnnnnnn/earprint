@@ -275,74 +275,49 @@ final class DeviceCatalogTests: XCTestCase {
     }
 
     @MainActor
-    func testGenericCardsPersistPerPairAndKeepListeningHistoryWhenHidden() throws {
+    func testCollectionHidesPairsWithoutDedicatedModelsAndKeepsListeningHistory() throws {
         let now = Date(timeIntervalSince1970: 1_795_000_000)
         let headphones = DeviceDescriptor(name: "Sony WH-1000XM5", manufacturer: "Sony", localIdentifier: "test-sony")
         let buds = DeviceDescriptor(name: "Travel Buds", localIdentifier: "test-travel-buds")
-        let readings: [DeviceDescriptor?] = [headphones, buds, DeviceDescriptor(), nil]
+        let beats = DeviceDescriptor(name: "Beats Fit Pro", manufacturer: "Apple Inc.", model: "0x2012", localIdentifier: "test-beats")
+        let readings: [DeviceDescriptor?] = [headphones, buds, beats, DeviceDescriptor(), nil]
         var aggregate = ListeningAggregate()
         aggregate.ingest(readings.map { device in
             RawListeningSample(start: now - 600, end: now, decibels: 62, device: device)
         }, now: now, calendar: utcCalendar)
 
-        let suite = "GenericCards.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        let cache = AggregateCache(url: FileManager.default.temporaryDirectory.appendingPathComponent("\(suite).json"))
-        defer {
-            defaults.removePersistentDomain(forName: suite)
-            cache.clear()
-        }
+        let cache = AggregateCache(url: FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json"))
+        defer { cache.clear() }
         cache.save(aggregate: aggregate, anchor: nil)
-        let library = HeadphoneLibrary(cache: cache, defaults: defaults)
+        let library = HeadphoneLibrary(cache: cache)
 
-        XCTAssertTrue(library.cards.isEmpty)
-        XCTAssertEqual(Set(library.genericCards.map(\.id)), [headphones.identityKey, buds.identityKey])
-        library.setGenericCardMinted(true, id: ListeningAggregate.unattributedKey)
-        XCTAssertTrue(library.mintedGenericCardIDs.isEmpty)
-
-        library.setGenericCardMinted(true, id: headphones.identityKey)
-        let sonyCard = try XCTUnwrap(library.cards.first)
-        XCTAssertEqual(library.cards.map(\.id), [headphones.identityKey])
-        XCTAssertEqual(sonyCard.modelAssetName, "HeadphoneGeneric")
-        XCTAssertEqual(sonyCard.model, "Sony WH-1000XM5")
-        XCTAssertEqual(library.dossier(for: sonyCard)?.hardware.manufacturer, "Sony")
-
-        let reloaded = HeadphoneLibrary(cache: cache, defaults: defaults)
-        XCTAssertEqual(reloaded.cards.map(\.id), [headphones.identityKey])
-        reloaded.setGenericCardMinted(true, id: buds.identityKey)
-        let budCard = try XCTUnwrap(reloaded.cards.first { $0.id == buds.identityKey })
-        XCTAssertEqual(budCard.modelAssetName, "EarbudsGeneric")
-        XCTAssertEqual(reloaded.dossier(for: budCard)?.hardware.manufacturer, "—")
-
-        reloaded.setGenericCardMinted(false, id: headphones.identityKey)
-        let reopened = HeadphoneLibrary(cache: cache, defaults: defaults)
-        XCTAssertEqual(reopened.cards.map(\.id), [buds.identityKey])
-        XCTAssertEqual(reopened.snapshot?.lifetimeSeconds, 2400)
-        XCTAssertNotNil(reopened.snapshot?.summary(for: headphones.identityKey))
+        XCTAssertEqual(library.cards.map(\.id), [beats.identityKey])
+        XCTAssertEqual(library.cards.first?.rarity, .bronze)
+        XCTAssertEqual(Set(library.hiddenGenericCards.map(\.id)), [headphones.identityKey, buds.identityKey])
+        XCTAssertEqual(library.summary(forCardID: nil).lifetimeMinutes, 50)
+        XCTAssertEqual(library.summary(forCardID: headphones.identityKey).lifetimeMinutes, 10)
     }
 
     @MainActor
-    func testHiddenGenericPairsPreserveGroupingAndPreventAmbiguousRouteMatches() async throws {
+    func testHiddenGenericPairsPreserveGroupingAndPreventAmbiguousRouteMatches() throws {
         let now = Date(timeIntervalSince1970: 1_795_000_000)
         let first = DeviceDescriptor(name: "Travel Buds", localIdentifier: "generic-first")
         let other = DeviceDescriptor(name: "Travel Buds", localIdentifier: "generic-other")
+        let branded = DeviceDescriptor(name: "Travel Buds", manufacturer: "Apple Inc.", model: "0x2012", localIdentifier: "modeled-buds")
         var aggregate = ListeningAggregate()
         aggregate.ingest([
             RawListeningSample(start: now - 1800, end: now - 1200, decibels: 62, device: first),
             RawListeningSample(start: now - 600, end: now, decibels: 62, device: other),
+            RawListeningSample(start: now - 300, end: now, decibels: 62, device: branded),
         ], now: now, calendar: utcCalendar)
-        let suite = "GenericGrouping.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        let cache = AggregateCache(url: FileManager.default.temporaryDirectory.appendingPathComponent("\(suite).json"))
+        let cache = AggregateCache(url: FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json"))
         let priorGrouping = PairGroupingOverrides.load()
         defer {
             try? priorGrouping.save()
-            defaults.removePersistentDomain(forName: suite)
             cache.clear()
         }
         cache.save(aggregate: aggregate, anchor: nil)
-        let library = HeadphoneLibrary(cache: cache, defaults: defaults)
-        library.setGenericCardMinted(true, id: first.identityKey)
+        let library = HeadphoneLibrary(cache: cache)
 
         let visible = try XCTUnwrap(library.cards.first)
         let routeMonitor = ActiveAudioRouteMonitor(readOutputNames: { [visible.nickname] })
@@ -350,29 +325,26 @@ final class DeviceCatalogTests: XCTestCase {
         XCTAssertFalse(routeMonitor.isCurrentlyWorn(visible, among: library.cards + library.hiddenGenericCards))
         let widget = WidgetSnapshot(summary: library.homeSummary, cards: library.cards, isSample: false,
                                     listening: library.snapshot)
-        XCTAssertEqual(widget.cards.map(\.id), [first.identityKey])
+        XCTAssertEqual(widget.cards.map(\.id), [branded.identityKey])
         let reloaded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(widget))
         XCTAssertNil(reloaded.activeCard(matching: [visible.nickname]))
 
-        library.setGenericCardMinted(true, id: other.identityKey)
-        let didMerge = await library.applyPairGrouping(.merge(keepID: first.identityKey, otherID: other.identityKey),
-                                                       lifecycle: DeviceLifecycleStore(defaults: defaults),
-                                                       colors: DeviceColorStore(defaults: defaults))
-        XCTAssertTrue(didMerge)
-        let merged = try XCTUnwrap(library.cards.first)
+        // A pair grouped before this change stays grouped when its card is hidden.
+        var grouping = priorGrouping
+        let kept = try XCTUnwrap(library.hiddenGenericCards.first { $0.id == first.identityKey })
+        let absorbed = try XCTUnwrap(library.hiddenGenericCards.first { $0.id == other.identityKey })
+        grouping.merge(keeping: kept, absorbing: absorbed)
+        try grouping.save()
+        let grouped = HeadphoneLibrary(cache: cache)
+        let merged = try XCTUnwrap(grouped.hiddenGenericCards.first)
         XCTAssertEqual(merged.id, first.identityKey)
         XCTAssertEqual(merged.aliasIDs, [other.identityKey])
         XCTAssertEqual(merged.lifetimeMinutes, 20)
-        let groupedWidget = WidgetSnapshot(summary: library.homeSummary, cards: library.cards, isSample: false,
-                                           listening: library.snapshot)
-        XCTAssertEqual(groupedWidget.activeCard(matching: [visible.nickname])?.id, merged.id)
-
-        library.setGenericCardMinted(false, id: merged.id)
-        XCTAssertTrue(library.cards.isEmpty)
-        let wrapped = WrappedAggregator.history(aggregate: aggregate, cards: library.archiveCards, calendar: utcCalendar)
+        XCTAssertEqual(grouped.cards.map(\.id), [branded.identityKey])
+        let wrapped = WrappedAggregator.history(aggregate: aggregate, cards: grouped.archiveCards, calendar: utcCalendar)
         XCTAssertEqual(wrapped.first?.topDeviceMinutes, 20)
-        let archive = ArchiveExporter.archive(aggregate: aggregate, cards: library.archiveCards)
-        XCTAssertEqual(archive.devices.map(\.cardID), [first.identityKey, first.identityKey])
+        let archive = ArchiveExporter.archive(aggregate: aggregate, cards: grouped.archiveCards)
+        XCTAssertEqual(archive.devices.filter { $0.id != branded.identityKey }.map(\.cardID), [first.identityKey, first.identityKey])
     }
 
     func testMatchingAirPodsAccessoryIDsCombineHistoryAndKeepEarlierCardIdentity() throws {

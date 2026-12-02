@@ -442,7 +442,7 @@ struct HeadphoneArtwork: View {
     var usesProductArtwork = true
     var showsShadow = true
 
-    fileprivate var assetName: String? {
+    private var assetName: String? {
         guard usesProductArtwork else { return nil }
         if let custom = colorOption?.cardAssetName, ArtworkAssetCache.exists(custom) {
             return custom
@@ -563,12 +563,9 @@ struct CardHorizontalFront: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .offset(x: tilt.width * 2.5, y: tilt.height * 1.8)
 
-                let artwork = HeadphoneArtwork(card: card, colorOption: colorOption, showsChargingCase: false)
-                if artwork.assetName != nil {
-                    artwork
-                        .frame(width: 120, height: 120)
-                        .offset(x: -tilt.width * 7, y: -tilt.height * 5)
-                }
+                HeadphoneArtwork(card: card, colorOption: colorOption, showsChargingCase: false)
+                    .frame(width: 120, height: 120)
+                    .offset(x: -tilt.width * 7, y: -tilt.height * 5)
             }
         }
         .foregroundStyle(ink)
@@ -600,7 +597,6 @@ struct CardFront: View {
     var isCurrentlyWorn: Bool = false
     var showsChargingCase = true
     var usesProductArtwork = true
-    var showsArtworkPlaceholder = true
     /// Catalog / Model Gallery cards hide listening hours, session counts, and dates.
     var showsListeningStats = true
     var showsFirstMet = true
@@ -655,15 +651,12 @@ struct CardFront: View {
 
             Spacer()
 
-            let artwork = HeadphoneArtwork(card: card, colorOption: colorOption, showsChargingCase: showsChargingCase,
-                                           usesProductArtwork: usesProductArtwork)
-            if showsArtworkPlaceholder || artwork.assetName != nil {
-                artwork
-                    .frame(height: showsChargingCase ? 186 : 165)
-                    .opacity(showSymbol ? 1 : 0)
-                    .offset(x: tilt.width * -8, y: tilt.height * -8)
-                    .frame(maxWidth: .infinity)
-            }
+            HeadphoneArtwork(card: card, colorOption: colorOption, showsChargingCase: showsChargingCase,
+                             usesProductArtwork: usesProductArtwork)
+                .frame(height: showsChargingCase ? 186 : 165)
+                .opacity(showSymbol ? 1 : 0)
+                .offset(x: tilt.width * -8, y: tilt.height * -8)
+                .frame(maxWidth: .infinity)
 
             Spacer()
 

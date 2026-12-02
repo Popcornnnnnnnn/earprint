@@ -11,32 +11,22 @@
         }
       }
     },
-    "Mint card": {
+    "Pair %lld": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "生成卡片"
+            "value": "耳机 %lld"
           }
         }
       }
     },
-    "Card %lld": {
+    "These headphones are tracked in Rings. A dedicated 3D model is required for a Collection card.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "卡片 %lld"
-          }
-        }
-      }
-    },
-    "These cards use generic artwork. Listening history stays in Rings when a card is hidden.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这些卡片使用通用外观。隐藏卡片后，聆听记录仍保留在圆环中。"
+            "value": "这些耳机的聆听记录可在圆环中查看。有专用 3D 模型的耳机才会显示为收藏卡片。"
           }
         }
       }
@@ -57,16 +47,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "同步 Apple 健康，在收藏中查看你的耳机。"
-          }
-        }
-      }
-    },
-    "Choose a pair under Other headphones to mint a card.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在“其他耳机”中选择一副耳机来生成卡片。"
           }
         }
       }

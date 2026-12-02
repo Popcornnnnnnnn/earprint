@@ -61,10 +61,8 @@ struct EarprintApp: App {
                     librarySyncToken: library.snapshot?.generatedAt,
                     lineageDevices: library.snapshot?.devices ?? [],
                     pairRecords: library.snapshot?.pairRecords ?? [:],
-                    genericCards: library.genericCards,
                     hiddenGenericCards: library.hiddenGenericCards,
                     archiveCards: library.archiveCards,
-                    onSetGenericCardMinted: { library.setGenericCardMinted($0, id: $1) },
                     onApplyPairGrouping: { await library.applyPairGrouping($0, lifecycle: lifecycleStore, colors: colorStore) },
                     onConnectHealth: { Task { await library.connectAndSync() } },
                     onPreviewFirstLaunch: previewFirstLaunch,
@@ -162,9 +160,6 @@ struct EarprintApp: App {
             }
             .onChange(of: library.cards.map(\.id)) { _, _ in
                 syncLiveActivity()
-            }
-            .onChange(of: library.mintedGenericCardIDs) { _, _ in
-                publishWidgets()
             }
             .onChange(of: lifecycleStore.retirements) { _, _ in
                 publishWidgets()
