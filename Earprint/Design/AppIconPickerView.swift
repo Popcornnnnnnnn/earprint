@@ -357,6 +357,8 @@ struct SettingsView: View {
     }
 
     let ownedCards: [HeadphoneCard]
+    let archiveCards: [HeadphoneCard]
+    let hiddenGenericCards: [HeadphoneCard]
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
 
@@ -380,11 +382,15 @@ struct SettingsView: View {
 
     init(
         ownedCards: [HeadphoneCard] = [],
+        archiveCards: [HeadphoneCard]? = nil,
+        hiddenGenericCards: [HeadphoneCard] = [],
         openIconPicker: Bool = false,
         onConnectHealth: (() -> Void)? = nil,
         onPreviewFirstLaunch: (() -> Void)? = nil
     ) {
         self.ownedCards = ownedCards
+        self.archiveCards = archiveCards ?? ownedCards
+        self.hiddenGenericCards = hiddenGenericCards
         self.onConnectHealth = onConnectHealth
         self.onPreviewFirstLaunch = onPreviewFirstLaunch
         _path = State(initialValue: openIconPicker ? [.appIcon] : [])
@@ -633,7 +639,9 @@ struct SettingsView: View {
             paywallRequest = PaywallRequest(feature: .liveActivity)
             return
         }
-        if let active = routeMonitor?.activeMatchedCard(in: ownedCards) ?? ownedCards.first {
+        let matched = routeMonitor?.activeMatchedCard(in: ownedCards + hiddenGenericCards)
+        let fallback = hiddenGenericCards.isEmpty || routeMonitor?.activeOutputNames.isEmpty != false ? ownedCards.first : nil
+        if let active = matched ?? fallback, ownedCards.contains(active) {
             let db = active.averageDecibels > 0 ? active.averageDecibels : 0
             liveController.start(card: active, decibels: db, manual: true)
         } else {
@@ -650,7 +658,7 @@ struct SettingsView: View {
         archiveExportTask?.cancel()
         archiveError = nil
         isExportingArchive = true
-        let cards = ownedCards
+        let cards = archiveCards
         archiveExportTask = Task {
             defer {
                 isExportingArchive = false

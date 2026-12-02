@@ -25,7 +25,12 @@ struct HeadphoneCard: Identifiable, Equatable {
 
     var rarity: Rarity { Rarity(minutes: lifetimeMinutes) }
 
+    /// A regrouped shelf tile needs fresh listening data even when the card keeps its identity.
+    var membershipID: [String] { [id] + aliasIDs }
+
     func matches(id: String) -> Bool { self.id == id || aliasIDs.contains(id) }
+
+    func isSameModel(as other: HeadphoneCard) -> Bool { modelKey == other.modelKey && model == other.model }
 
     static func == (a: HeadphoneCard, b: HeadphoneCard) -> Bool { a.id == b.id }
 }

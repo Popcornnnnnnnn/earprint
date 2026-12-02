@@ -36,6 +36,14 @@ struct WidgetSnapshot: Codable, Equatable {
     var totalLifetimeMinutes: Double? = nil
     /// Weekly listening breakdown across all active and vaulted headphones so weekly widget rankings stay accurate.
     var weeklyBreakdown: [Card]? = nil
+    /// Tracked pairs that can make a Bluetooth route ambiguous even while their Collection card is hidden.
+    var hiddenRoutePairs: [RoutePair]? = nil
+
+    struct RoutePair: Codable, Equatable {
+        var id: String
+        var nickname: String
+        var model: String
+    }
 
     struct Today: Codable, Equatable {
         var minutes: Double

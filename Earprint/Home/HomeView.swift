@@ -5,6 +5,8 @@ struct HomeView: View {
     let summary: ListeningSummary
     var primaryCard: HeadphoneCard? = nil
     var cards: [HeadphoneCard] = []
+    var hiddenGenericCards: [HeadphoneCard] = []
+    var archiveCards: [HeadphoneCard]? = nil
     var summaryForCardID: ((String?) -> ListeningSummary)? = nil
     var isSampleData: Bool = false
     var isEmptyState: Bool = false
@@ -62,7 +64,7 @@ struct HomeView: View {
             sample: isSampleData,
             empty: isEmptyState,
             cacheModification: lastSynced,
-            cardMetadata: cards.map { [$0.id, $0.nickname, $0.model] + $0.aliasIDs }
+            cardMetadata: (archiveCards ?? cards).map { [$0.id, $0.nickname, $0.model] + $0.aliasIDs }
         )
         return WrappedInput(active: isActiveTab, revision: revision)
     }
@@ -113,7 +115,7 @@ struct HomeView: View {
             colorStore?.selectedColor(for: card) ?? DeviceColorOption.defaultOption(for: card.modelKey)
         }
         let isRetired = currentCard.map { lifecycleStore?.isRetired($0) ?? false } ?? false
-        let isWorn = !isRetired && (currentCard.map { routeMonitor?.isCurrentlyWorn($0, among: cards) ?? false } ?? false)
+        let isWorn = !isRetired && (currentCard.map { routeMonitor?.isCurrentlyWorn($0, among: cards + hiddenGenericCards) ?? false } ?? false)
         let showingAllPairs = currentCard == nil && cards.count > 1
         let wrappedInput = wrappedInput
         let headerHorizontalPadding: CGFloat = (space.isWide || (space.isLandscape && space.size.width >= 520)) ? 24 : 18
@@ -235,6 +237,7 @@ struct HomeView: View {
             let retiredIDs = Set(cards.filter { lifecycleStore?.isRetired($0) ?? false }.map(\.id))
             RingsPairPickerSheet(
                 cards: cards,
+                hiddenGenericCards: hiddenGenericCards,
                 retiredCardIDs: retiredIDs,
                 selectedCard: currentCard,
                 allMinutes: allMinutes,
@@ -298,7 +301,7 @@ struct HomeView: View {
                 return
             }
             guard loadedWrappedRevision != revision else { return }
-            let cards = cards
+            let cards = archiveCards ?? cards
             let content = await Task.detached(priority: .utility) { () -> WrappedContent? in
                 guard let aggregate = AggregateCache().load()?.aggregate else { return nil }
                 let summaries = WrappedAggregator.history(aggregate: aggregate, cards: cards)
@@ -1671,6 +1674,7 @@ private struct AllTimeArchiveCard: View {
 
 private struct RingsPairPickerSheet: View {
     let cards: [HeadphoneCard]
+    let hiddenGenericCards: [HeadphoneCard]
     var retiredCardIDs: Set<String> = []
     let selectedCard: HeadphoneCard?
     let allMinutes: Double
@@ -1746,7 +1750,7 @@ private struct RingsPairPickerSheet: View {
                             ? "\(item.model) · \(item.lifetimeMinutes.minutesText)"
                             : "\(item.sessions) wears · \(item.lifetimeMinutes.minutesText)"
                         let color = colorStore?.selectedColor(for: item) ?? DeviceColorOption.defaultOption(for: item.modelKey)
-                        let worn = routeMonitor?.isCurrentlyWorn(item, among: cards) ?? false
+                        let worn = routeMonitor?.isCurrentlyWorn(item, among: cards + hiddenGenericCards) ?? false
 
                         pickerRow(
                             title: LocalizedStringKey(title),

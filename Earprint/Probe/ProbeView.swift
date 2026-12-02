@@ -115,7 +115,7 @@ struct ProbeView: View {
         } header: {
             Text("Simulator seeder (Debug)")
         } footer: {
-            Text(library.seedStatus ?? "Writes 3 realistic headphones (AirPods Pro 2 USB-C, AirPods Max USB-C, Beats Fit Pro) into HealthKit so the real anchored-query pipeline runs end to end. Also triggered by launch arg -seedHealth.")
+            Text(library.seedStatus ?? "Seeds simulator listening history for AirPods, Beats, and third-party headphones. Also triggered by launch arg -seedHealth.")
         }
     }
     #endif

@@ -52,6 +52,13 @@ enum HealthKitSeeder {
         ),
     ]
 
+    private static let genericDevices: [SeedDevice] = [
+        SeedDevice(name: "Sony WH-1000XM5", earlierName: nil, manufacturer: "Sony",
+                   model: "WH-1000XM5", hardwareVersion: nil, localIdentifier: "E1:A0:00:00:00:04-tacl"),
+        SeedDevice(name: "Soundcore Liberty 4", earlierName: nil, manufacturer: "Soundcore",
+                   model: "Liberty 4", hardwareVersion: nil, localIdentifier: "E1:A0:00:00:00:05-tacl"),
+    ]
+
     enum SeedError: LocalizedError {
         case writePermissionDenied
 
@@ -87,7 +94,7 @@ enum HealthKitSeeder {
             offset += batchSize
         }
 
-        return SeedReport(samplesWritten: hkSamples.count, deviceCount: devices.count)
+        return SeedReport(samplesWritten: hkSamples.count, deviceCount: devices.count + genericDevices.count)
     }
 
     static func makeHKSamples(from raw: [RawListeningSample]) -> [HKQuantitySample] {
@@ -237,7 +244,12 @@ enum HealthKitSeeder {
             }
         }
 
-        // Add two host-device samples to verify `isHostDevice` filtering ignores non-headphone writers.
+        for (index, device) in genericDevices.enumerated() {
+            addSession(dayOffset: index + 1, startHour: 17, startMinute: 0, totalMinutes: 36,
+                       dbRange: 61...68, device: descriptor(for: device))
+        }
+
+        // Host-device samples verify that `isHostDevice` filters out non-headphone writers.
         let host = DeviceDescriptor(name: "iPhone", manufacturer: "Apple Inc.", model: "iPhone17,1", localIdentifier: "host-iphone")
         addSession(dayOffset: 1, startHour: 12, startMinute: 0, totalMinutes: 5, dbRange: 65...65, device: host)
 

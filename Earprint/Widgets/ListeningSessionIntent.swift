@@ -35,18 +35,7 @@ struct StartListeningSessionIntent: LiveActivityIntent {
         let monitor = ActiveAudioRouteMonitor()
         let activeName = monitor.activeOutputNames.first
 
-        let records = snapshot?.resolvedWeeklyBreakdown.filter { $0.hasCollectionCard != false } ?? []
-        let matchedCard: WidgetSnapshot.Card? = if let snapshot,
-            let index = ActiveAudioRouteMonitor.bestMatchIndex(
-                in: records,
-                nickname: \.nickname,
-                model: \.model,
-                activeOutputNames: monitor.activeOutputNames
-            ) {
-            snapshot.cards.first { $0.id == records[index].id }
-        } else {
-            nil
-        }
+        let matchedCard = snapshot?.activeCard(matching: monitor.activeOutputNames)
 
         let deviceName = matchedCard?.nickname ?? activeName ?? String(localized: "Headphones")
         let symbol = matchedCard?.symbol ?? "headphones"
