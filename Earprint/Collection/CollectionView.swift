@@ -99,6 +99,7 @@ struct CollectionView: View {
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .subheadline) private var collectionLinkIconWidth: CGFloat = 28
     @State private var space = LayoutSpace()
 
     private func resolveCard(id: String) -> HeadphoneCard? {
@@ -449,8 +450,11 @@ struct CollectionView: View {
 
     private func collectionLink(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack {
-                Label(title, systemImage: symbol)
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .frame(width: collectionLinkIconWidth)
+                    .accessibilityHidden(true)
+                Text(title)
                 Spacer(minLength: 10)
                 Image(systemName: "chevron.right").accessibilityHidden(true)
             }
