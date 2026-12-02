@@ -229,12 +229,12 @@
         }
       }
     },
-    "First and last recorded listening for each pair.": {
+    "First to last listen": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "查看每副耳机首次与最近一次的聆听记录。"
+            "value": "首次至最近一次聆听"
           }
         }
       }
@@ -245,6 +245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "耳机使用历程"
+          }
+        }
+      }
+    },
+    "Listened on %lld of %lld days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld 天中聆听 %1$lld 天"
           }
         }
       }
@@ -285,6 +295,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "接替耳机"
+          }
+        }
+      }
+    },
+    "Successor unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接替耳机已不可用"
           }
         }
       }

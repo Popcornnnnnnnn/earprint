@@ -9,6 +9,7 @@ struct HeadphoneLineage {
         let first: Date
         let last: Date
         let recordedDays: Int
+        let spanDays: Int?
     }
 
     let pairs: [Pair]
@@ -26,10 +27,19 @@ struct HeadphoneLineage {
             // Sample ends are exclusive. Resolve a day boundary before formatting either date.
             let finalDay = last == lastDay && last > first
                 ? calendar.startOfDay(for: last.addingTimeInterval(-1)) : lastDay
+            let localDays = Self.recordedDayCount(for: device, calendar: calendar)
             return Pair(
-                id: device.id, aliasIDs: device.aliasIDs, name: device.nickname, symbol: device.model.resolvedSymbol,
+                id: device.id, aliasIDs: device.aliasIDs,
+                name: device.isOtherHeadphone ? device.collectionName : device.nickname,
+                symbol: device.model.resolvedSymbol,
                 first: firstDay, last: finalDay,
-                recordedDays: device.dailySeconds.values.count { $0.isFinite && $0 > 0 }
+                recordedDays: localDays ?? device.dailySeconds.values.count { $0.isFinite && $0 > 0 },
+                spanDays: localDays.map { _ in
+                    // Noon keeps both endpoints on the same hour when a DST change skips midnight.
+                    let start = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: firstDay) ?? firstDay
+                    let end = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: finalDay) ?? finalDay
+                    return (calendar.dateComponents([.day], from: start, to: end).day ?? 0) + 1
+                }
             )
         }
         .sorted { ($0.first, $0.id) < ($1.first, $1.id) }
@@ -40,6 +50,26 @@ struct HeadphoneLineage {
         } else {
             bounds = nil
         }
+    }
+
+    private static func recordedDayCount(for device: DeviceSummary, calendar: Calendar) -> Int? {
+        let sessions = device.wearSessions
+        let sessionSeconds = sessions.reduce(0) { $0 + $1.minutes * 60 }
+        // Older snapshots may only have day totals. Their original time zones cannot be recovered.
+        guard !sessions.isEmpty, abs(sessionSeconds - device.lifetimeSeconds) < 0.001 else { return nil }
+        var dayCache = DayCache(calendar: calendar)
+        var days: Set<Int> = []
+        for session in sessions {
+            var cursor = session.start
+            let end = session.spanEnd ?? session.end
+            while cursor < end {
+                let day = dayCache.day(containing: cursor)
+                guard day.end > cursor else { return nil }
+                days.insert(day.key)
+                cursor = day.end
+            }
+        }
+        return days.count
     }
 
     func span(for pair: Pair) -> ClosedRange<Double> {
@@ -57,13 +87,32 @@ struct HeadphoneLineage {
         DateText.formatTemplate(date, template: "yMMM", calendar: calendar, locale: locale)
     }
 
+    func formattedMonths(from start: Date, to end: Date, locale: Locale) -> String {
+        let formatter = DateIntervalFormatter()
+        formatter.locale = locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateTemplate = "yMMM"
+        return formatter.string(from: start, to: end)
+    }
+
     func formattedDay(_ date: Date, locale: Locale) -> String {
         DateText.formatTemplate(date, template: "yMMMd", calendar: calendar, locale: locale)
+    }
+
+    func formattedDates(for pair: Pair, locale: Locale) -> String {
+        guard pair.first != pair.last else { return formattedDay(pair.first, locale: locale) }
+        var style = Date.IntervalFormatStyle(date: .abbreviated, time: .omitted)
+        style.calendar = calendar
+        style.timeZone = calendar.timeZone
+        style.locale = locale
+        return style.format(pair.first..<pair.last)
     }
 }
 
 struct HeadphoneLineageView: View {
     let lineage: HeadphoneLineage
+    var cards: [HeadphoneCard] = []
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
@@ -71,33 +120,41 @@ struct HeadphoneLineageView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("First and last recorded listening for each pair.")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryText)
-                    if let first = lineage.pairs.first?.first, let last = lineage.pairs.map(\.last).max() {
-                        let startMonth = lineage.formattedMonth(first, locale: locale)
-                        let endMonth = lineage.formattedMonth(last, locale: locale)
-                        HStack {
-                            Text(startMonth)
-                            Spacer()
-                            if startMonth != endMonth {
-                                Text(endMonth)
-                            }
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Theme.secondaryText)
+            VStack(spacing: 0) {
+                if let bounds = lineage.bounds {
+                    timelineScale(bounds)
                         .padding(.horizontal, 14)
-                        .accessibilityHidden(true)
-                    }
-                    ForEach(lineage.pairs) { pair in
-                        pairRow(pair)
-                    }
+                        .frame(maxWidth: 620)
+                        .padding(.horizontal, 18)
+                        .padding(.top, 8)
+                        .padding(.bottom, 12)
+                        .frame(maxWidth: .infinity)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(Theme.hairline).frame(height: 1)
+                        }
                 }
-                .padding(18)
-                .frame(maxWidth: 620)
-                .frame(maxWidth: .infinity)
+
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(lineage.pairs) { pair in
+                            if pair.id != lineage.pairs.first?.id {
+                                Rectangle()
+                                    .fill(Theme.hairline)
+                                    .frame(height: 1)
+                                    .padding(.horizontal, 14)
+                                    .accessibilityHidden(true)
+                            }
+                            pairRow(pair)
+                                .padding(.horizontal, 14)
+                        }
+                    }
+                    .background(Theme.card, in: .rect(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.cardStroke, lineWidth: 1))
+                    .frame(maxWidth: 620)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
+                }
             }
             .foregroundStyle(Theme.primaryText)
             .background(Theme.canvasElevated.ignoresSafeArea())
@@ -111,55 +168,148 @@ struct HeadphoneLineageView: View {
         }
     }
 
-    private func pairRow(_ pair: HeadphoneLineage.Pair) -> some View {
-        let retirement = lifecycleStore?.retirement(forCardID: pair.id, aliasIDs: pair.aliasIDs)
-        let span = lineage.span(for: pair)
-        return VStack(alignment: .leading, spacing: 9) {
-            Label(pair.name, systemImage: pair.symbol)
-                .font(.headline)
-            timelineBar(span, isRetired: retirement != nil)
-            if pair.first == pair.last {
-                Text(lineage.formattedDay(pair.first, locale: locale))
-                    .font(.subheadline)
-            } else {
-                let start = lineage.formattedDay(pair.first, locale: locale)
-                let end = lineage.formattedDay(pair.last, locale: locale)
-                Text("\(start) – \(end)")
-                    .font(.subheadline)
+    private func timelineScale(_ bounds: DateInterval) -> some View {
+        let last = bounds.end.addingTimeInterval(-1)
+        let startMonth = lineage.formattedMonth(bounds.start, locale: locale)
+        let endMonth = lineage.formattedMonth(last, locale: locale)
+        return VStack(alignment: .leading, spacing: 5) {
+            Text("First to last listen")
+                .font(.caption)
+                .foregroundStyle(Theme.secondaryText)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text(startMonth).fixedSize()
+                    Spacer(minLength: 8)
+                    if startMonth != endMonth {
+                        Text(endMonth).fixedSize()
+                    }
+                }
+                Text(lineage.formattedMonths(from: bounds.start, to: last, locale: locale))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if pair.recordedDays > 0 {
-                Text("\(pair.recordedDays) active days")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+            .font(.caption.weight(.semibold))
+
+            HStack(spacing: 0) {
+                Rectangle().frame(width: 1, height: 6)
+                Rectangle().frame(height: 1)
+                Rectangle().frame(width: 1, height: 6)
             }
-            if let successorID = retirement?.successorCardID,
-               let successor = lineage.pair(matching: successorID), successor.id != pair.id {
-                Label("Passed to \(successor.name)", systemImage: "arrow.turn.down.right")
-                    .font(.subheadline.weight(.semibold))
-            }
+            .foregroundStyle(Theme.secondaryText.opacity(0.5))
+            .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Theme.card, in: .rect(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.cardStroke, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 
-    private func timelineBar(_ span: ClosedRange<Double>, isRetired: Bool) -> some View {
-        GeometryReader { geometry in
-            let trackWidth = geometry.size.width
-            let width = min(trackWidth, max(6, trackWidth * (span.upperBound - span.lowerBound)))
-            let offset = min(trackWidth - width, trackWidth * span.lowerBound)
-            ZStack(alignment: .leading) {
-                Capsule().fill(Theme.primaryText.opacity(0.10))
-                Capsule()
-                    .fill(isRetired ? Theme.secondaryText : Theme.primaryText)
-                    .frame(width: width)
-                    .offset(x: offset)
+    private func pairRow(_ pair: HeadphoneLineage.Pair) -> some View {
+        let retirement = lifecycleStore?.retirement(forCardID: pair.id, aliasIDs: pair.aliasIDs)
+        let name = Label {
+            Text(displayName(for: pair))
+        } icon: {
+            Image(systemName: pair.symbol)
+                .font(.system(size: 17))
+                .frame(width: 24)
+                .accessibilityHidden(true)
+        }
+        .font(.headline)
+        let dates = Text(lineage.formattedDates(for: pair, locale: locale))
+            .font(.caption)
+            .foregroundStyle(Theme.secondaryText)
+
+        return VStack(alignment: .leading, spacing: 6) {
+            if retirement != nil {
+                let badge = Text("Vaulted")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Theme.surfaceFill, in: Capsule())
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        name.fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        badge.fixedSize(horizontal: true, vertical: false)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        name
+                        badge
+                    }
+                }
+            } else {
+                name
+            }
+
+            timelineBar(lineage.span(for: pair), isSingleDay: pair.first == pair.last, isRetired: retirement != nil)
+            if pair.recordedDays == 0 {
+                dates
+            } else {
+                let days = listeningDays(for: pair).font(.caption.weight(.semibold))
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        dates.fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        days.fixedSize(horizontal: true, vertical: false)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        dates
+                        days
+                    }
+                }
+            }
+
+            if let successorID = retirement?.successorCardID {
+                if let successor = lineage.pair(matching: successorID) {
+                    if successor.id != pair.id {
+                        Label("Passed to \(displayName(for: successor))", systemImage: "arrow.turn.down.right")
+                            .font(.caption.weight(.semibold))
+                    }
+                } else {
+                    Label("Successor unavailable", systemImage: "arrow.turn.down.right")
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
+                }
             }
         }
-        .frame(height: 7)
-        .accessibilityHidden(true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 
+    private func displayName(for pair: HeadphoneLineage.Pair) -> String {
+        guard lineage.pairs.contains(where: { $0.id != pair.id && $0.name == pair.name }),
+              let card = cards.first(where: { $0.matches(id: pair.id) }) else { return pair.name }
+        return "\(pair.name) · \(card.model) · \(card.serial)"
+    }
+
+    private func listeningDays(for pair: HeadphoneLineage.Pair) -> Text {
+        if let spanDays = pair.spanDays, spanDays > 1, pair.recordedDays <= spanDays {
+            return Text("Listened on \(pair.recordedDays) of \(spanDays) days")
+        }
+        return Text("\(pair.recordedDays) active days")
+    }
+
+    private func timelineBar(_ span: ClosedRange<Double>, isSingleDay: Bool, isRetired: Bool) -> some View {
+        GeometryReader { geometry in
+            let trackWidth = geometry.size.width
+            let rangeWidth = trackWidth * (span.upperBound - span.lowerBound)
+            let width = min(trackWidth, isSingleDay ? 7 : max(8, rangeWidth))
+            let midpoint = trackWidth * (span.upperBound + span.lowerBound) / 2
+            let center = min(trackWidth - width / 2, max(width / 2, midpoint))
+            let ink = isRetired ? Theme.secondaryText : Theme.primaryText
+            ZStack {
+                Capsule().fill(Theme.surfaceFillStrong).frame(height: 2)
+                if isSingleDay {
+                    Circle().fill(ink)
+                        .frame(width: width, height: width)
+                        .position(x: center, y: geometry.size.height / 2)
+                } else {
+                    Capsule()
+                        .fill(ink.opacity(0.12))
+                        .overlay(Capsule().strokeBorder(ink, lineWidth: 1.5))
+                        .frame(width: width)
+                        .position(x: center, y: geometry.size.height / 2)
+                }
+            }
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
 }
