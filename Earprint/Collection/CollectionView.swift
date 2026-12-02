@@ -331,7 +331,7 @@ struct CollectionView: View {
             .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showLineage) {
-            HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices))
+            HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices), cards: cards + hiddenGenericCards)
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showGenericCards) {

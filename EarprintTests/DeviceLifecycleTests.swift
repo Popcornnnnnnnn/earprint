@@ -113,6 +113,7 @@ final class DeviceLifecycleTests: XCTestCase {
         let row = try XCTUnwrap(lineage.pairs.first)
         XCTAssertEqual(lineage.pairs.count, 1)
         XCTAssertEqual(row.recordedDays, 1)
+        XCTAssertEqual(row.spanDays, 1)
         XCTAssertTrue(utcCalendar.isDate(row.first, inSameDayAs: row.last))
         XCTAssertEqual(lineage.bounds?.end, end)
         XCTAssertEqual(lineage.span(for: row), 0...1)
@@ -122,6 +123,33 @@ final class DeviceLifecycleTests: XCTestCase {
         XCTAssertEqual(lineage.formattedMonth(row.last, locale: english), "Dec 2025")
         XCTAssertEqual(lineage.formattedDay(row.last, locale: chinese), "2025年12月31日")
         XCTAssertEqual(lineage.formattedMonth(row.last, locale: chinese), "2025年12月")
+    }
+
+    func testLineageCountsDaysInTheDisplayedCalendarAcrossMidnightDST() throws {
+        let pair = DeviceDescriptor(name: "AirPods", model: "0x2024", localIdentifier: "pair")
+        let utcDay = date(2019, 9, 9, hour: 0)
+        let starts = [utcDay.addingTimeInterval(2 * 3600 + 40 * 60), utcDay.addingTimeInterval(3 * 3600 + 10 * 60)]
+        let now = date(2019, 9, 10)
+        var aggregate = ListeningAggregate()
+        aggregate.ingest(starts.map {
+            RawListeningSample(start: $0, end: $0.addingTimeInterval(600), decibels: 68, device: pair)
+        }, now: now, calendar: utcCalendar)
+        let snapshot = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utcCalendar)
+        var legacy = try XCTUnwrap(snapshot.devices.first)
+        XCTAssertEqual(legacy.dailySeconds.count, 1)
+
+        var santiago = utcCalendar
+        santiago.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Santiago"))
+        let row = try XCTUnwrap(HeadphoneLineage(devices: snapshot.devices, calendar: santiago).pairs.first)
+        XCTAssertEqual(santiago.component(.day, from: row.first), 8)
+        XCTAssertEqual(santiago.component(.day, from: row.last), 9)
+        XCTAssertEqual(row.recordedDays, 2)
+        XCTAssertEqual(row.spanDays, 2)
+
+        legacy.wearSessions = []
+        let legacyRow = try XCTUnwrap(HeadphoneLineage(devices: [legacy], calendar: santiago).pairs.first)
+        XCTAssertEqual(legacyRow.recordedDays, 1)
+        XCTAssertNil(legacyRow.spanDays)
     }
 
     func testLineageAlignsOverlappingAndSequentialPairsAcrossYears() throws {
@@ -150,6 +178,8 @@ final class DeviceLifecycleTests: XCTestCase {
         let middle = try XCTUnwrap(lineage.pair(matching: overlapping.identityKey))
         let last = try XCTUnwrap(lineage.pair(matching: newest.identityKey))
         XCTAssertEqual(first.id, oldest.identityKey)
+        XCTAssertEqual(middle.spanDays, 304)
+        XCTAssertEqual(last.spanDays, 1)
         XCTAssertLessThan(lineage.span(for: middle).lowerBound, lineage.span(for: first).upperBound)
         XCTAssertLessThan(lineage.span(for: middle).upperBound, lineage.span(for: last).lowerBound)
         XCTAssertEqual(lineage.span(for: last).upperBound, 1)
