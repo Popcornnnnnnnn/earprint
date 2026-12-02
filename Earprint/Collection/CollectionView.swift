@@ -162,19 +162,6 @@ struct CollectionView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                         .padding(.horizontal, 18)
-                    if lineageDevices.contains(where: { device in
-                        guard !device.isUnattributed, let first = device.first, let last = device.last else { return false }
-                        return first <= last
-                    }) {
-                        collectionLink("Headphone Lineage", symbol: "timeline.selection") {
-                            showLineage = true
-                        }
-                    }
-                    if !genericCards.isEmpty, onSetGenericCardMinted != nil {
-                        collectionLink("Other headphones", symbol: "headphones") {
-                            showGenericCards = true
-                        }
-                    }
                     if isSampleData && !cards.isEmpty {
                         SampleDataBanner(badgeText: sampleBadgeText, detail: statusMessage,
                                          isLoading: isLoading, onConnect: onConnectHealth)
@@ -230,6 +217,19 @@ struct CollectionView: View {
                             }
                         }
                         .padding(.horizontal, 18)
+                    }
+                    if lineageDevices.contains(where: { device in
+                        guard !device.isUnattributed, let first = device.first, let last = device.last else { return false }
+                        return first <= last
+                    }) {
+                        collectionLink("Headphone Lineage", symbol: "timeline.selection") {
+                            showLineage = true
+                        }
+                    }
+                    if !genericCards.isEmpty, onSetGenericCardMinted != nil {
+                        collectionLink("Other headphones", symbol: "headphones") {
+                            showGenericCards = true
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
