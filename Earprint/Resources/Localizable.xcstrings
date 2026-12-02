@@ -229,6 +229,16 @@
         }
       }
     },
+    "Find a pair": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找耳机"
+          }
+        }
+      }
+    },
     "First to last listen": {
       "localizations": {
         "zh-Hans": {
@@ -249,12 +259,32 @@
         }
       }
     },
+    "Jumps to this pair in the timeline": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳到时间线中的这副耳机"
+          }
+        }
+      }
+    },
     "Listened on %lld of %lld days": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "%2$lld 天中聆听 %1$lld 天"
+          }
+        }
+      }
+    },
+    "No matching headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的耳机"
           }
         }
       }

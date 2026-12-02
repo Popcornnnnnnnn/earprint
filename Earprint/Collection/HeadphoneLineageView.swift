@@ -5,6 +5,7 @@ struct HeadphoneLineage {
         let id: String
         let aliasIDs: [String]
         let name: String
+        let searchNames: [String]
         let symbol: String
         let first: Date
         let last: Date
@@ -28,9 +29,11 @@ struct HeadphoneLineage {
             let finalDay = last == lastDay && last > first
                 ? calendar.startOfDay(for: last.addingTimeInterval(-1)) : lastDay
             let localDays = Self.recordedDayCount(for: device, calendar: calendar)
+            let name = device.isOtherHeadphone ? device.collectionName : device.nickname
             return Pair(
                 id: device.id, aliasIDs: device.aliasIDs,
-                name: device.isOtherHeadphone ? device.collectionName : device.nickname,
+                name: name,
+                searchNames: [name, device.model.marketingName] + device.otherNames,
                 symbol: device.model.resolvedSymbol,
                 first: firstDay, last: finalDay,
                 recordedDays: localDays ?? device.dailySeconds.values.count { $0.isFinite && $0 > 0 },
@@ -116,10 +119,25 @@ struct HeadphoneLineageView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
+
+    @State private var query = ""
+    @State private var isSearchPresented = false
+    @State private var scrollPosition = ScrollPosition(idType: String.self)
+    @State private var highlightedPairID: String?
+
+    private var visiblePairs: [HeadphoneLineage.Pair] {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !search.isEmpty else { return lineage.pairs }
+        return lineage.pairs.filter { pair in
+            pair.searchNames.contains { $0.localizedStandardContains(search) }
+        }
+    }
 
     var body: some View {
         NavigationStack {
+            let pairs = visiblePairs
             VStack(spacing: 0) {
                 if let bounds = lineage.bounds {
                     timelineScale(bounds)
@@ -134,32 +152,49 @@ struct HeadphoneLineageView: View {
                         }
                 }
 
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(lineage.pairs) { pair in
-                            if pair.id != lineage.pairs.first?.id {
-                                Rectangle()
-                                    .fill(Theme.hairline)
-                                    .frame(height: 1)
-                                    .padding(.horizontal, 14)
-                                    .accessibilityHidden(true)
+                if pairs.isEmpty {
+                    ContentUnavailableView("No matching headphones", systemImage: "magnifyingglass")
+                } else {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(pairs) { pair in
+                                VStack(spacing: 0) {
+                                    if pair.id != pairs.first?.id {
+                                        Rectangle()
+                                            .fill(Theme.hairline)
+                                            .frame(height: 1)
+                                            .padding(.horizontal, 14)
+                                            .accessibilityHidden(true)
+                                    }
+                                    pairRow(pair)
+                                        .padding(.horizontal, 14)
+                                        .background {
+                                            if highlightedPairID == pair.id {
+                                                Color.accentColor.opacity(0.14)
+                                            }
+                                        }
+                                }
                             }
-                            pairRow(pair)
-                                .padding(.horizontal, 14)
                         }
+                        .scrollTargetLayout()
+                        .background(Theme.card)
+                        .clipShape(.rect(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.cardStroke, lineWidth: 1))
+                        .frame(maxWidth: 620)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity)
                     }
-                    .background(Theme.card, in: .rect(cornerRadius: 18))
-                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.cardStroke, lineWidth: 1))
-                    .frame(maxWidth: 620)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
+                    .scrollPosition($scrollPosition)
+                    .scrollDismissesKeyboard(.interactively)
                 }
             }
             .foregroundStyle(Theme.primaryText)
             .background(Theme.canvasElevated.ignoresSafeArea())
             .navigationTitle("Headphone Lineage")
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, isPresented: $isSearchPresented,
+                        placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a pair")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -202,6 +237,52 @@ struct HeadphoneLineageView: View {
 
     private func pairRow(_ pair: HeadphoneLineage.Pair) -> some View {
         let retirement = lifecycleStore?.retirement(forCardID: pair.id, aliasIDs: pair.aliasIDs)
+        return VStack(alignment: .leading, spacing: 6) {
+            pairDetails(pair, isVaulted: retirement != nil)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(highlightedPairID == pair.id ? .isSelected : [])
+
+            if let successorID = retirement?.successorCardID {
+                if let successor = lineage.pair(matching: successorID) {
+                    if successor.id != pair.id {
+                        Button {
+                            jump(to: successor)
+                        } label: {
+                            HStack(alignment: .firstTextBaseline) {
+                                Label("Passed to \(displayName(for: successor))", systemImage: "arrow.turn.down.right")
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.forward")
+                                    .accessibilityHidden(true)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .frame(minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHint("Jumps to this pair in the timeline")
+                    }
+                } else {
+                    Label("Successor unavailable", systemImage: "arrow.turn.down.right")
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+    }
+
+    private func jump(to pair: HeadphoneLineage.Pair) {
+        query = ""
+        isSearchPresented = false
+        highlightedPairID = pair.id
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+            scrollPosition.scrollTo(id: pair.id, anchor: .center)
+        }
+    }
+
+    private func pairDetails(_ pair: HeadphoneLineage.Pair, isVaulted: Bool) -> some View {
         let name = Label {
             Text(displayName(for: pair))
         } icon: {
@@ -216,7 +297,7 @@ struct HeadphoneLineageView: View {
             .foregroundStyle(Theme.secondaryText)
 
         return VStack(alignment: .leading, spacing: 6) {
-            if retirement != nil {
+            if isVaulted {
                 let badge = Text("Vaulted")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 8)
@@ -237,7 +318,7 @@ struct HeadphoneLineageView: View {
                 name
             }
 
-            timelineBar(lineage.span(for: pair), isSingleDay: pair.first == pair.last, isRetired: retirement != nil)
+            timelineBar(lineage.span(for: pair), isSingleDay: pair.first == pair.last, isRetired: isVaulted)
             if pair.recordedDays == 0 {
                 dates
             } else {
@@ -254,23 +335,7 @@ struct HeadphoneLineageView: View {
                     }
                 }
             }
-
-            if let successorID = retirement?.successorCardID {
-                if let successor = lineage.pair(matching: successorID) {
-                    if successor.id != pair.id {
-                        Label("Passed to \(displayName(for: successor))", systemImage: "arrow.turn.down.right")
-                            .font(.caption.weight(.semibold))
-                    }
-                } else {
-                    Label("Successor unavailable", systemImage: "arrow.turn.down.right")
-                        .font(.caption)
-                        .foregroundStyle(Theme.secondaryText)
-                }
-            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
     }
 
     private func displayName(for pair: HeadphoneLineage.Pair) -> String {
