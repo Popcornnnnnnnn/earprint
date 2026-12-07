@@ -86,7 +86,8 @@ struct EarprintApp: App {
                         isLoading: library.isLoading,
                         isActiveTab: router.tab == .rings,
                         lastSynced: library.snapshot?.generatedAt,
-                        onConnectHealth: { Task { await library.connectAndSync() } }
+                        onConnectHealth: { Task { await library.connectAndSync() } },
+                        dossierForCard: { card, retirement in library.dossier(for: card, retirement: retirement) }
                     )
                 }
             }

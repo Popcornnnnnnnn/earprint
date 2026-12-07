@@ -73,6 +73,7 @@ struct CollectionView: View {
     @State private var retireSheetCardID: PresentedCardID?
     @State private var pairGroupingCardID: PresentedCardID?
     @State private var showLineage = false
+    @State private var showComparison = false
     @State private var showGenericCards = false
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
@@ -126,6 +127,11 @@ struct CollectionView: View {
 
     private var routeCards: [HeadphoneCard] { cards + hiddenGenericCards }
 
+    private var comparableCards: [HeadphoneCard] {
+        var seen: Set<String> = []
+        return routeCards.filter { seen.insert($0.id).inserted }
+    }
+
     private var retiredCards: [HeadphoneCard] {
         cards
             .filter { retirement(for: $0) != nil }
@@ -144,7 +150,7 @@ struct CollectionView: View {
         let previewActive = false
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
-            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showGenericCards
+            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison && !showGenericCards
             && pairGroupingCardID == nil && !previewActive
     }
 
@@ -234,6 +240,11 @@ struct CollectionView: View {
                     }) {
                         collectionLink("Headphone Lineage", symbol: "timeline.selection") {
                             showLineage = true
+                        }
+                    }
+                    if comparableCards.count >= 2 {
+                        collectionLink("Compare Pairs", symbol: "arrow.left.arrow.right") {
+                            showComparison = true
                         }
                     }
                     if !hiddenGenericCards.isEmpty {
@@ -346,6 +357,14 @@ struct CollectionView: View {
         .sheet(isPresented: $showLineage) {
             HeadphoneLineageView(lineage: HeadphoneLineage(devices: lineageDevices), cards: cards + hiddenGenericCards)
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showComparison) {
+            PairComparisonView(
+                cards: comparableCards,
+                isSampleData: isSampleData,
+                dossierForCard: dossierForCard
+            )
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showGenericCards) {
             OtherHeadphonesSheet(pairs: hiddenGenericCards)

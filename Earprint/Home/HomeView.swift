@@ -16,6 +16,7 @@ struct HomeView: View {
     var isActiveTab: Bool = true
     var lastSynced: Date? = nil
     var onConnectHealth: (() -> Void)? = nil
+    var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
     var wrappedSummaryOverride: WrappedSummary? = nil
 
     @Environment(DeepLinkRouter.self) private var router: DeepLinkRouter?
@@ -29,6 +30,8 @@ struct HomeView: View {
 
     @State private var selectedCardID: String? = nil
     @State private var showPairPicker = false
+    @State private var showComparison = false
+    @State private var pendingComparison = false
     @State private var showShare = ProcessInfo.processInfo.arguments.contains("-showShare")
     @State private var space = LayoutSpace()
     @State private var showWrapped = false
@@ -91,6 +94,11 @@ struct HomeView: View {
     }
 
     private var trackedPairCount: Int { cards.count + hiddenGenericCards.count }
+
+    private var comparableCards: [HeadphoneCard] {
+        var seen: Set<String> = []
+        return (cards + hiddenGenericCards).filter { seen.insert($0.id).inserted }
+    }
 
     private var canSelectPair: Bool { !cards.isEmpty && trackedPairCount > 1 }
 
@@ -236,7 +244,12 @@ struct HomeView: View {
             ShareSheet(summary: currentSummary, primaryCard: currentCard, colorOption: currentColor)
                 .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $showPairPicker) {
+        .sheet(isPresented: $showPairPicker, onDismiss: {
+            if pendingComparison {
+                pendingComparison = false
+                showComparison = true
+            }
+        }) {
             let allMinutes = resolveSummary(for: nil).lifetimeMinutes
             let allRarity = Rarity(minutes: allMinutes)
             let retiredIDs = Set(cards.filter { lifecycleStore?.isRetired($0) ?? false }.map(\.id))
@@ -261,11 +274,24 @@ struct HomeView: View {
                         router?.pendingCardID = card.id
                         router?.tab = .collection
                     }
-                }
+                },
+                onComparePairs: comparableCards.count >= 2 ? {
+                    pendingComparison = true
+                    showPairPicker = false
+                } : nil
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
+        }
+        .sheet(isPresented: $showComparison) {
+            PairComparisonView(
+                cards: comparableCards,
+                initialFirstID: currentCard?.id,
+                isSampleData: isSampleData,
+                dossierForCard: dossierForCard
+            )
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showWrapped) {
             WrappedStoryView(summaries: wrappedSummaries,
@@ -1696,6 +1722,7 @@ private struct RingsPairPickerSheet: View {
     var routeMonitor: ActiveAudioRouteMonitor?
     let onSelectCardID: (String?) -> Void
     var onOpen3DCard: (() -> Void)? = nil
+    var onComparePairs: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -1823,20 +1850,41 @@ private struct RingsPairPickerSheet: View {
             }
             .scrollIndicators(.hidden)
 
-            if let selectedCard, let onOpen3DCard {
-                Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    onOpen3DCard()
-                } label: {
-                    Label("Open \(isSampleData ? selectedCard.model : selectedCard.nickname) 3D Card", systemImage: "rectangle.stack")
-                        .font(.subheadline.weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .foregroundStyle(Theme.invertedText)
-                        .background(Theme.invertedFill, in: Capsule())
+            if (selectedCard != nil && onOpen3DCard != nil) || onComparePairs != nil {
+                VStack(spacing: 8) {
+                    if let selectedCard, let onOpen3DCard {
+                        Button {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            onOpen3DCard()
+                        } label: {
+                            Label("Open \(isSampleData ? selectedCard.model : selectedCard.nickname) 3D Card", systemImage: "rectangle.stack")
+                                .font(.subheadline.weight(.bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .foregroundStyle(Theme.invertedText)
+                                .background(Theme.invertedFill, in: Capsule())
+                        }
+                        .buttonStyle(RingsControlPressStyle())
+                    }
+
+                    if let onComparePairs {
+                        Button {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            onComparePairs()
+                        } label: {
+                            Label("Compare Pairs", systemImage: "arrow.left.arrow.right")
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(maxWidth: .infinity, minHeight: 46)
+                                .foregroundStyle(Theme.primaryText)
+                                .background(Theme.card, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Theme.controlStroke, lineWidth: 1))
+                        }
+                        .buttonStyle(RingsControlPressStyle())
+                    }
                 }
-                .buttonStyle(RingsControlPressStyle())
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
