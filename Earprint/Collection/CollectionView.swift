@@ -259,7 +259,7 @@ struct CollectionView: View {
             .scrollIndicators(.hidden)
             .pauseMotionWhileScrolling("collection")
             .readLayoutSpace($space)
-            .accessibilityHidden(selected != nil || debugPreviewSelection != nil)
+            .accessibilityHidden(hidesTabBar)
 
             if let selection = selected {
                 let liveCard = cards.first(where: { $0.matches(id: selection.id) }) ?? selection

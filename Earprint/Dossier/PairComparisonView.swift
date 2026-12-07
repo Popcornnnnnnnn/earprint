@@ -144,7 +144,7 @@ struct PairComparisonView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .scrollIndicators(.hidden)
-                } else if cachedRevision != nil {
+                } else if cachedRevision == currentCacheKey {
                     ContentUnavailableView(
                         "Listening history unavailable",
                         systemImage: "heart.text.square",
