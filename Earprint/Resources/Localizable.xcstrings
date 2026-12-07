@@ -10298,6 +10298,446 @@
           }
         }
       }
+    },
+    "Compare Pairs": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对比耳机"
+          }
+        }
+      }
+    },
+    "Need two headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要至少两副耳机"
+          }
+        }
+      }
+    },
+    "Connect at least two headphones to compare their listening habits side by side.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接至少两副耳机，即可并排对比它们的聆听习惯。"
+          }
+        }
+      }
+    },
+    "Swap headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交换耳机"
+          }
+        }
+      }
+    },
+    "First headphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一副耳机"
+          }
+        }
+      }
+    },
+    "Second headphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二副耳机"
+          }
+        }
+      }
+    },
+    "Comparison Period": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对比周期"
+          }
+        }
+      }
+    },
+    "Role Split": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场景分工"
+          }
+        }
+      }
+    },
+    "24-Hour Rhythm": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 小时节律"
+          }
+        }
+      }
+    },
+    "Peak combined hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "综合高峰时段"
+          }
+        }
+      }
+    },
+    "Selected hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前选中时段"
+          }
+        }
+      }
+    },
+    "%lld%% of this pair's listening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占该耳机聆听时长的 %lld%%"
+          }
+        }
+      }
+    },
+    "No listening at this hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该时段无聆听记录"
+          }
+        }
+      }
+    },
+    "Tale of the Tape": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据对决"
+          }
+        }
+      }
+    },
+    "Avg loudness (Leq)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均响度 (Leq)"
+          }
+        }
+      }
+    },
+    "Based on recent 30-day listening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基于近 30 天聆听数据"
+          }
+        }
+      }
+    },
+    "Same energy-averaged level": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能量平均响度基本一致"
+          }
+        }
+      }
+    },
+    "%1$@ +%2$lld dB(A) louder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 高约 %2$lld dB(A)"
+          }
+        }
+      }
+    },
+    "24-hour rhythm comparison": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 小时节律对比"
+          }
+        }
+      }
+    },
+    "no listening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无聆听"
+          }
+        }
+      }
+    },
+    "PEAK": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高峰"
+          }
+        }
+      }
+    },
+    "Late-night": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深夜聆听"
+          }
+        }
+      }
+    },
+    "Commute": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通勤主力"
+          }
+        }
+      }
+    },
+    "Desk & focus": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "办公专注"
+          }
+        }
+      }
+    },
+    "Daytime": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日间常用"
+          }
+        }
+      }
+    },
+    "Long sessions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长时沉浸"
+          }
+        }
+      }
+    },
+    "Quick wears": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短时随听"
+          }
+        }
+      }
+    },
+    "All-day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全天候"
+          }
+        }
+      }
+    },
+    "No listening in this period": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该周期内无聆听记录"
+          }
+        }
+      }
+    },
+    "Try switching to All Time to compare lifetime habits.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试试切换到「全部」，对比完整历史习惯。"
+          }
+        }
+      }
+    },
+    "%@ carried this period": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该周期主要由 %@ 承担"
+          }
+        }
+      }
+    },
+    "%@ had no listening in this window — switch to All Time for full career stats.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在该周期内没有记录——切换到「全部」可查看完整历程。"
+          }
+        }
+      }
+    },
+    "%1$@ leans %2$@ · %3$@ leans %4$@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 偏重%2$@ · %3$@ 偏重%4$@"
+          }
+        }
+      }
+    },
+    "Shared %@ rhythm (%lld%% overlap)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同为%@节律（重合度 %lld%%）"
+          }
+        }
+      }
+    },
+    "%1$@ peaks at %2$@ · %3$@ peaks at %4$@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 高峰在 %2$@ · %3$@ 高峰在 %4$@"
+          }
+        }
+      }
+    },
+    "Both lean %@ (%lld%% overlap)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两副都偏重%@（重合度 %lld%%）"
+          }
+        }
+      }
+    },
+    "%1$@ runs about %2$lld dB(A) louder · %3$lld%% schedule overlap.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 平均响度高约 %2$lld dB(A) · 时段重合度 %3$lld%%。"
+          }
+        }
+      }
+    },
+    "%1$@ averages longer wears (%2$@) · %3$lld%% schedule overlap.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 单次佩戴更长（%2$@）· 时段重合度 %3$lld%%。"
+          }
+        }
+      }
+    },
+    "Peak hours: %1$@ vs %2$@ · %3$lld%% schedule overlap.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高峰时段：%1$@ 对比 %2$@ · 时段重合度 %3$lld%%。"
+          }
+        }
+      }
+    },
+    "%lld%% 24-hour schedule overlap across this period.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该周期内 24 小时时段重合度为 %lld%%。"
+          }
+        }
+      }
+    },
+    "%1$@ · #%2$lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · #%2$lld"
+          }
+        }
+      }
+    },
+    "Tap or hold and drag the ring to compare any hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点或长按拖动圆环对比任意时段"
+          }
+        }
+      }
+    },
+    "Listening history unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无聆听历史"
+          }
+        }
+      }
+    },
+    "Connect Apple Health to load listening history for these headphones.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 Apple 健康即可加载这些耳机的聆听历史。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
