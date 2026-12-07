@@ -72,8 +72,8 @@ Supported AirPods and Beats pairs become real-time **RealityKit** trading cards 
   - Customize cards and slabs with four foil finishes (`Gold Bullion`, `Obsidian Prism`, `Sakura Pearl`, `Raw Titanium`) and per-card title/serial engraving, export watermark-free `2100×2800` Dossier posters, and back up multi-year summaries as CSV or JSON — **100% free with zero In-App Purchases**.
 - **28-Day Earprint Rings & WHO Hearing Budget (`Earprint/Home/`, `Earprint/Design/`):**
   - Plots the last `28 days × 24 hours` in a concentric local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), paired with listening personas and weekly **WHO / ITU H.870** budget tracking (`80 dB(A)` for 40h/week, halving every `+3 dB`).
-- **Live Listening Session, Widgets, Themes & Accessibility (`Earprint/Design/`, `EarprintWidgets/`):**
-  - Follow a Live Listening Session on the Lock Screen and Dynamic Island (with Shortcuts actions to start, stop, or reset the rest timer), place Home & Lock Screen widgets, switch among `41` custom app icons, and enjoy Light/Dark/System craft, higher-contrast labels, VoiceOver clarity, and full `English` & `简体中文` localization.
+- **Widgets, Themes & Accessibility (`Earprint/Design/`, `EarprintWidgets/`):**
+  - Place Home & Lock Screen widgets, switch among `41` custom app icons, and enjoy Light/Dark/System craft, higher-contrast labels, VoiceOver clarity, and full `English` & `简体中文` localization.
 - **100% On-Device Privacy (`Earprint/Data/`, `PrivacyInfo.xcprivacy`):**
   - Reads **only** `HKQuantityType(.headphoneAudioExposure)` in strict read-only mode (requests read-only access with `toShare: []` and never writes to Apple Health; `NSHealthUpdateUsageDescription` is included solely to satisfy App Store Connect's HealthKit validation).
   - Zero user accounts, zero servers, zero analytics or ad SDKs (`Data Not Collected`). Incremental `HKAnchoredObjectQueryDescriptor` sync runs off the main thread into an encrypted Application Support cache (`NSFileProtectionCompleteUntilFirstUserAuthentication`).

@@ -5,7 +5,7 @@ const STORAGE_KEY = 'earprint.lang';
 export const MESSAGES = {
   en: {
     'meta.title': 'Earprint v1.1 — 3D Headphone Cards, Wrapped & Custom Foils',
-    'meta.description': 'Earprint v1.1 gives supported AirPods & Beats interactive 3D cards with six Series 4 tiers, Retire to Vault, four custom foils, 2026 Wrapped reels, archive exports, and Dynamic Island sessions — 100% free and 0 bytes sent.',
+    'meta.description': 'Earprint v1.1 gives supported AirPods & Beats interactive 3D cards with six Series 4 tiers, Retire to Vault, four custom foils, 2026 Wrapped reels, and archive exports — 100% free and 0 bytes sent.',
     'nav.cards': '3D Cards',
     'nav.rings': 'Rings Lab',
     'nav.dossier': 'Dossier',
@@ -23,7 +23,7 @@ export const MESSAGES = {
 
     'hero.eyebrow': '01 / EARPRINT v1.1 · READ-ONLY HEALTHKIT',
     'hero.title': 'Your listening history, cast in 3D.',
-    'hero.lead': 'Supported AirPods and Beats mint interactive 3D collectible cards across six Series 4 tiers, while all headphones logged in Apple Health populate 28-day Earprint Rings and multi-year exports. Relive 2026 in Wrapped and follow Live Listening Sessions on Dynamic Island — processed on your iPhone.',
+    'hero.lead': 'Supported AirPods and Beats mint interactive 3D collectible cards across six Series 4 tiers, while all headphones logged in Apple Health populate 28-day Earprint Rings and multi-year exports. Relive 2026 in Wrapped — processed entirely on your iPhone.',
     'hero.ctaPrimary': 'Download on App Store · Free',
     'hero.ctaSecondary': 'View Source on GitHub',
     'hero.spec1Val': '6 SERIES 4 TIERS',
@@ -100,9 +100,9 @@ export const MESSAGES = {
     'dossier.tabDark': 'Dark Studio',
     'dossier.tabLight': 'Museum Light',
 
-    'widgets.eyebrow': '05 / WIDGETKIT · DYNAMIC ISLAND · 41 ICONS',
+    'widgets.eyebrow': '05 / WIDGETKIT · 41 ICONS',
     'widgets.title': 'Ambient across Home & Lock Screen.',
-    'widgets.lead': 'Interactive Today card cycler, 3-slot Card Shelf deep links, Large 28-day Earprint Ring widget, Lock Screen WHO gauges, Live Activity ear-break timer, and 41 custom App Icons.',
+    'widgets.lead': 'Interactive Today card cycler, 3-slot Card Shelf deep links, Large 28-day Earprint Ring widget, Lock Screen WHO gauges, and 41 custom App Icons.',
     'widgets.studioEyebrow': 'App Icon Studio · 1 Emblem + 10 Finishes × 4 Surfaces = 41 Icons',
     'widgets.studioTitle': 'Pair your Home Screen with your hardware.',
     'widgets.bgLabel': 'Surface Backing',
@@ -122,8 +122,6 @@ export const MESSAGES = {
     'v11.vaultBody': 'Archive past, sold, or unused AirPods and Beats out of your active Collection while keeping full lifetime stats, farewell notes, Hall of Fame Farewell Posters, and one-tap restore.',
     'v11.archiveTitle': 'Multi-Year CSV & JSON Summary Export',
     'v11.archiveBody': 'Export your multi-year daily totals and listening session summaries locally as RFC 4180 CSV or structured JSON.',
-    'v11.sessionsTitle': 'Live Listening Session & Shortcuts',
-    'v11.sessionsBody': 'View recent loudness and your rest countdown on Dynamic Island and the Lock Screen; tap to open that device card. Start or stop in Settings, or run Shortcuts to start, stop, or reset the rest timer.',
 
     'privacy.eyebrow': '07 / ON-DEVICE ARCHITECTURE · CC-BY 4.0',
     'privacy.title': 'Read-only HealthKit. Zero servers.',
@@ -153,9 +151,7 @@ export const MESSAGES = {
     'faq.q4': 'Is Earprint affiliated with Apple or a medical device?',
     'faq.a4': 'No. Earprint is an independent app by Weizhi Wang and is not affiliated with, sponsored by, or endorsed by Apple Inc. Acoustic metrics and WHO budgets are informational only and not a medical device.',
     'faq.qPro': 'Is Earprint free?',
-    'faq.aPro': 'Yes. Earprint v1.1 is 100% free with no ads, subscriptions, or paywalls — including 3D cards, Retire to Vault & Hall of Fame, four custom foils, slab engraving, 2026 Wrapped reels, multi-year exports, and Live Listening Sessions.',
-    'faq.qSession': 'How does Live Listening Session work?',
-    'faq.aSession': 'Start or stop a headphone listening session manually in Settings (or automatically when connected headphones match a card), and view recent loudness and the rest countdown on Dynamic Island or the Lock Screen. Tap the Live Activity to open that device card, or use Apple Shortcuts to start the session, reset the rest timer, or stop it.',
+    'faq.aPro': 'Yes. Earprint v1.1 is 100% free with no ads, subscriptions, or paywalls — including 3D cards, Retire to Vault & Hall of Fame, four custom foils, slab engraving, 2026 Wrapped reels, and multi-year exports.',
 
     'credits.caption': 'Bundled 3D Model Attributions (CC-BY 4.0)',
     'finale.title': 'Cast your listening history.',
@@ -205,7 +201,7 @@ export const MESSAGES = {
 
   'zh-Hans': {
     'meta.title': 'Earprint v1.1 — 3D 耳机收藏卡、年度回顾与定制卡面',
-    'meta.description': 'Earprint v1.1 为支持的 AirPods 与 Beats 铸造六阶 Series 4 3D 收藏卡，新增封存入柜名人堂与四款定制卡面，另附 2026 年度回顾短片、全设备声纹环、档案导出与灵动岛实时聆听，全部免费且数据全程在本机处理。',
+    'meta.description': 'Earprint v1.1 为支持的 AirPods 与 Beats 铸造六阶 Series 4 3D 收藏卡，新增封存入柜名人堂与四款定制卡面，另附 2026 年度回顾短片、全设备声纹环与档案导出，全部免费且数据全程在本机处理。',
     'nav.cards': '3D 闪卡',
     'nav.rings': '声纹环',
     'nav.dossier': '设备档案',
@@ -223,7 +219,7 @@ export const MESSAGES = {
 
     'hero.eyebrow': '01 / EARPRINT v1.1 · 只读健康数据',
     'hero.title': '把你的聆听记录铸成 3D 收藏卡。',
-    'hero.lead': '支持的 AirPods 与 Beats 耳机可铸造可交互的 Series 4 六阶 3D 收藏卡，其他有 Apple「健康」记录的耳机也会在 28 天声纹环与跨年档案中完整统计。用 Wrapped 重温 2026 年，并在灵动岛关注实时聆听状态——全程本机处理。',
+    'hero.lead': '支持的 AirPods 与 Beats 耳机可铸造可交互的 Series 4 六阶 3D 收藏卡，其他有 Apple「健康」记录的耳机也会在 28 天声纹环与跨年档案中完整统计。用 Wrapped 重温 2026 年——全程本机处理。',
     'hero.ctaPrimary': '在 App Store 免费下载',
     'hero.ctaSecondary': '查看 GitHub 源码',
     'hero.spec1Val': '6 阶 SERIES 4 卡面',
@@ -300,9 +296,9 @@ export const MESSAGES = {
     'dossier.tabDark': '曜石深色',
     'dossier.tabLight': '陶瓷浅色',
 
-    'widgets.eyebrow': '05 / 原生小组件 · 灵动岛 · 41 款图标工作室',
-    'widgets.title': '主屏幕、锁屏与灵动岛，无声陪伴。',
-    'widgets.lead': '小号今日卡片切换器、中号直达陈列架、大号 28 天聆听环、锁屏 WHO 仪表盘、实时活动护耳倒计时，以及 41 款可换桌面图标。',
+    'widgets.eyebrow': '05 / 原生小组件 · 41 款图标工作室',
+    'widgets.title': '主屏幕与锁屏，无声陪伴。',
+    'widgets.lead': '小号今日卡片切换器、中号直达陈列架、大号 28 天聆听环、锁屏 WHO 仪表盘，以及 41 款可换桌面图标。',
     'widgets.studioEyebrow': '图标工作室 · 1 款默认徽标 + 10 款金属配色 × 4 种底板 = 41 款图标',
     'widgets.studioTitle': '让桌面图标与你的耳机同色。',
     'widgets.bgLabel': '图标底板材质',
@@ -322,8 +318,6 @@ export const MESSAGES = {
     'v11.vaultBody': '将闲置、出掉或退役的耳机移入封存柜，完整保留累计统计、可选告别寄语与名人堂告别海报，也可随时一键恢复展示。',
     'v11.archiveTitle': '跨年 CSV 与 JSON 摘要导出',
     'v11.archiveBody': '在本机导出历年的每日总时长与聆听会话摘要，提供 RFC 4180 格式的 CSV 或结构化 JSON。',
-    'v11.sessionsTitle': '实时聆听会话与快捷指令',
-    'v11.sessionsBody': '在灵动岛或锁屏查看近期音量与休息倒计时，轻点可直接打开对应耳机卡片；可在「设置」中手动开启或结束会话，或用「快捷指令」完成开始、停止与重置休息计时。',
 
     'privacy.eyebrow': '07 / 本机处理 · CC-BY 4.0 模型致谢',
     'privacy.title': '严格只读 Apple 健康，零服务器外传。',
@@ -353,9 +347,7 @@ export const MESSAGES = {
     'faq.q4': 'Earprint 与 Apple 有关联吗？属于医疗应用吗？',
     'faq.a4': 'Earprint 为独立开发者 Weizhi Wang 的作品，与 Apple Inc. 无任何关联或官方背书；所有声纹环、WHO 预算与评分仅供个人参考，不构成医疗器械。',
     'faq.qPro': 'Earprint 是免费的吗？',
-    'faq.aPro': '是的。Earprint v1.1 全部功能 100% 免费开放，无广告、无订阅、无付费墙——包含 3D 耳机卡、封存入柜与名人堂、四款金属卡面、自定义刻字、2026 年度回顾短片、跨年记录导出与实时聆听会话。',
-    'faq.qSession': '实时聆听会话怎么用？',
-    'faq.aSession': '可在设置中手动开启或结束耳机聆听会话（佩戴已建卡耳机时也会自动同步），并在灵动岛或锁屏查看近期音量与休息倒计时；轻点实时活动可打开对应耳机卡片。通过 Apple「快捷指令」可执行开始会话、重置休息计时或结束会话。',
+    'faq.aPro': '是的。Earprint v1.1 全部功能 100% 免费开放，无广告、无订阅、无付费墙——包含 3D 耳机卡、封存入柜与名人堂、四款金属卡面、自定义刻字、2026 年度回顾短片与跨年记录导出。',
 
     'credits.caption': '内置 3D 模型开源致谢 (CC-BY 4.0)',
     'finale.title': '为你的耳机聆听史，留下一份实体档案。',

@@ -1,6 +1,6 @@
-# Earprint Widgets & Live Activity (Direction G)
+# Earprint Widgets (Direction G)
 
-Native WidgetKit extension (`EarprintWidgets`) + ActivityKit Live Activity and Dynamic Island for Earprint.
+Native WidgetKit extension (`EarprintWidgets`) for Earprint.
 
 ## What Is Included
 
@@ -13,11 +13,6 @@ Native WidgetKit extension (`EarprintWidgets`) + ActivityKit Live Activity and D
 - **Budget Gauge (`EarprintBudget`, `.accessoryCircular`)**: Weekly WHO hearing budget percentage gauge.
 - **Today Summary (`EarprintToday`, `.accessoryRectangular`)**: Today's listening time and primary device.
 - **Inline (`EarprintToday`, `.accessoryInline`)**: One-line summary (`1h 12m today · 38% budget`).
-
-### Live Activity & Dynamic Island (`ListeningLiveActivity`)
-- **Lock Screen banner**: Live elapsed timer, headphone name, `dB(A)` loudness band, and ear-break countdown bar.
-- **Dynamic Island**: Compact icon + live timer, minimal badge, and expanded view with current level and break countdown.
-- **Triggering**: Controlled today via debug buttons on the **Data probe** tab (`WidgetDebugSection` → `LiveActivityController`). Real-world automatic starts require foreground audio-route detection (`AVAudioSession.routeChangeNotification`), a Shortcuts/App Intent trigger, or ActivityKit push tokens.
 
 ## Data Flow
 
@@ -34,8 +29,8 @@ Native WidgetKit extension (`EarprintWidgets`) + ActivityKit Live Activity and D
 
 Generated renders live in `docs/widgets/`:
 - `board-home-screen.png` (Small, Medium, Large)
-- `board-lock-screen.png` (Dynamic Island, Lock Screen accessories, Live Activity)
-- Individual widget & island states (`small-today.png`, `medium-card-shelf.png`, `large-earprint.png`, `island-compact.png`, `island-expanded.png`, `live-activity-lock-screen.png`, etc.)
+- `board-lock-screen.png` (Lock Screen accessories)
+- Individual widget states (`small-today.png`, `medium-card-shelf.png`, `large-earprint.png`, etc.)
 
 ## How to Test
 
@@ -46,9 +41,8 @@ xcodebuild -project Earprint.xcodeproj -scheme Earprint \
   -derivedDataPath build-widgets build
 ```
 
-1. Launch in simulator → open the **Data probe** tab → tap **Start Live Activity** (or change loudness) to verify Lock Screen & Dynamic Island.
-2. Add Earprint widgets from the simulator Home Screen / Lock Screen widget gallery.
-3. Test deep linking:
+1. Add Earprint widgets from the simulator Home Screen / Lock Screen widget gallery.
+2. Test deep linking:
    ```sh
    xcrun simctl openurl booted "earprint://card/pro2"
    ```

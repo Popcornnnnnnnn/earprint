@@ -23,7 +23,7 @@ targets:
           - Resources/Earprint.storekit
       - path: Earprint/Resources/Models
         buildPhase: resources
-      # Shared with the widget extension: snapshot model, App Group store, Live Activity attributes.
+      # Shared with the widget extension: snapshot model, App Group store, rarity.
       - Shared
     dependencies:
       - target: EarprintWidgets
@@ -44,7 +44,6 @@ targets:
         NSHealthShareUsageDescription: Earprint reads your headphone audio levels from Apple Health to show how long and how loudly you listen. Data stays on your iPhone.
         NSHealthUpdateUsageDescription: Earprint reads your headphone audio levels from Apple Health to build your listening archive and never writes data to Apple Health.
         ITSAppUsesNonExemptEncryption: false
-        NSSupportsLiveActivities: true
         CFBundleURLTypes:
           - CFBundleURLName: com.popcornnn.earprint
             CFBundleURLSchemes:
@@ -66,7 +65,7 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconMidnightAuto AppIconMidnightLight AppIconMidnightDark AppIconMidnightHolo AppIconStarlightAuto AppIconStarlightLight AppIconStarlightDark AppIconStarlightHolo AppIconBlueAuto AppIconBlueLight AppIconBlueDark AppIconBlueHolo AppIconPurpleAuto AppIconPurpleLight AppIconPurpleDark AppIconPurpleHolo AppIconOrangeAuto AppIconOrangeLight AppIconOrangeDark AppIconOrangeHolo AppIconSpaceGrayAuto AppIconSpaceGrayLight AppIconSpaceGrayDark AppIconSpaceGrayHolo AppIconSilverAuto AppIconSilverLight AppIconSilverDark AppIconSilverHolo AppIconSkyBlueAuto AppIconSkyBlueLight AppIconSkyBlueDark AppIconSkyBlueHolo AppIconGreenAuto AppIconGreenLight AppIconGreenDark AppIconGreenHolo AppIconPinkAuto AppIconPinkLight AppIconPinkDark AppIconPinkHolo"
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
 
-  # Home Screen + Lock Screen widgets and the "Listening now" Live Activity.
+  # Home Screen + Lock Screen widgets.
   EarprintWidgets:
     type: app-extension
     platform: iOS

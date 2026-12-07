@@ -1,7 +1,7 @@
 import SwiftUI
 import XCTest
 
-/// Renders every widget and Live Activity view to PNG in `docs/widgets/`.
+/// Renders every widget view to PNG in `docs/widgets/`.
 ///
 ///     xcodebuild test -project Earprint.xcodeproj -scheme Earprint \
 ///       -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:EarprintWidgetRenders
@@ -66,50 +66,6 @@ final class WidgetRenderTests: XCTestCase {
         try render(lockWidget(size: Size.inline) { TodayInlineView(snapshot: snapshot, date: now).font(.system(size: 15, weight: .semibold)) }, name: "lock-inline")
     }
 
-    // MARK: Live Activity
-
-    func testLiveActivity() throws {
-        let attributes = ListeningActivityAttributes.preview
-        let state = ListeningActivityAttributes.ContentState.preview(now: now)
-        try render(
-            LiveActivityLockScreenView(attributes: attributes, state: state, staticProgress: 72.0 / 112.0)
-                .padding(16)
-                .frame(width: 370)
-                .background(Color(red: 0.04, green: 0.04, blue: 0.07).opacity(0.82), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .padding(16)
-                .background(lockWallpaper),
-            name: "live-activity-lock-screen")
-
-        // Dynamic Island mock-ups (the real island is drawn by the system around these views).
-        let compact = HStack {
-            IslandCompactLeading(attributes: attributes, state: state).padding(.leading, 14)
-            Spacer()
-            IslandCompactTrailing(state: state).padding(.trailing, 14)
-        }
-        .frame(width: 250, height: 37)
-        .background(.black, in: Capsule())
-        .padding(20)
-        .background(lockWallpaper)
-        try render(compact, name: "island-compact")
-
-        let expanded = VStack(spacing: 8) {
-            HStack(alignment: .center) {
-                ListeningBadge(symbol: attributes.deviceSymbol, color: Theme.levelColor(db: state.decibels), size: 44)
-                Spacer()
-                IslandExpandedCenter(attributes: attributes, state: state)
-                Spacer()
-                DecibelReadout(decibels: state.decibels)
-            }
-            RestCountdown(state: state, staticProgress: 72.0 / 112.0).padding(.horizontal, 6)
-        }
-        .padding(.horizontal, 20).padding(.vertical, 16)
-        .frame(width: 371)
-        .background(.black, in: RoundedRectangle(cornerRadius: 44, style: .continuous))
-        .padding(16)
-        .background(lockWallpaper)
-        try render(expanded, name: "island-expanded")
-    }
-
     // MARK: Overview boards
 
     func testHomeScreenBoard() throws {
@@ -134,22 +90,11 @@ final class WidgetRenderTests: XCTestCase {
     }
 
     func testLockScreenBoard() throws {
-        let attributes = ListeningActivityAttributes.preview
-        let state = ListeningActivityAttributes.ContentState.preview(now: now)
         let board = VStack(spacing: 0) {
-            HStack {
-                IslandCompactLeading(attributes: attributes, state: state).padding(.leading, 14)
-                Spacer()
-                IslandCompactTrailing(state: state).padding(.trailing, 14)
-            }
-            .frame(width: 250, height: 37)
-            .background(.black, in: Capsule())
-            .padding(.top, 12)
-
             TodayInlineView(snapshot: snapshot, date: now)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.85))
-                .padding(.top, 34)
+                .padding(.top, 83)
             Text("10:28")
                 .font(.system(size: 96, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.92))
@@ -160,11 +105,6 @@ final class WidgetRenderTests: XCTestCase {
             .foregroundStyle(.white)
             .padding(.top, 4)
             Spacer(minLength: 220)
-            LiveActivityLockScreenView(attributes: attributes, state: state, staticProgress: 72.0 / 112.0)
-                .padding(16)
-                .background(Color(red: 0.04, green: 0.04, blue: 0.07).opacity(0.82), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .padding(.horizontal, 14)
-                .padding(.bottom, 40)
         }
         .frame(width: 402, height: 874)
         .background(lockWallpaper)

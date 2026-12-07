@@ -14,7 +14,6 @@ struct DeviceSummary: Identifiable, Sendable {
     var sampleCount: Int
     var lifetimeSeconds: Double
     var averageDecibels: Double?
-    var recentSessionDecibels: Double? = nil
     var sessionCount: Int
     var longestSession: TimeInterval
     var averageSession: TimeInterval
@@ -173,15 +172,6 @@ struct LibrarySnapshot: Sendable {
                 spanEnd: Date(timeIntervalSince1970: span.end)
             )
         }
-        let recentSessionDecibels: Double?
-        if let latestSpan = sessions.spans.max(by: { $0.end < $1.end }),
-           now.timeIntervalSince(Date(timeIntervalSince1970: latestSpan.end)) <= 30 * 60,
-           let spanDB = latestSpan.averageDecibels,
-           spanDB > 0 {
-            recentSessionDecibels = spanDB
-        } else {
-            recentSessionDecibels = nil
-        }
         return DeviceSummary(
             id: acc.key,
             aliasIDs: aliasIDs,
@@ -193,7 +183,6 @@ struct LibrarySnapshot: Sendable {
             sampleCount: acc.sampleCount,
             lifetimeSeconds: acc.seconds,
             averageDecibels: acc.averageDecibels,
-            recentSessionDecibels: recentSessionDecibels,
             sessionCount: sessions.count,
             longestSession: sessions.longest,
             averageSession: sessions.count > 0 ? sessions.totalSpan / Double(sessions.count) : 0,

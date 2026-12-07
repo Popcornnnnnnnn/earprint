@@ -15,7 +15,6 @@ enum ProFeature: String, CaseIterable, Identifiable, Sendable {
     case slabEngraving
     case export4K
     case archiveExport
-    case liveActivity
 
     var id: String { rawValue }
 
@@ -26,7 +25,6 @@ enum ProFeature: String, CaseIterable, Identifiable, Sendable {
         case .slabEngraving: "Custom Slab Engraving"
         case .export4K: "Watermark-Free High-Res Posters"
         case .archiveExport: "Multi-Year CSV & JSON Archive"
-        case .liveActivity: "Dynamic Island Session"
         }
     }
 
@@ -37,7 +35,6 @@ enum ProFeature: String, CaseIterable, Identifiable, Sendable {
         case .slabEngraving: "Personalize your collector slab title, serial tag, and accent rim."
         case .export4K: "Render ultra-crisp 2100×2800 Dossier posters without footer marks."
         case .archiveExport: "Back up your complete multi-year listening history locally."
-        case .liveActivity: "Keep live loudness and rest countdowns on your Lock Screen."
         }
     }
 
@@ -48,7 +45,6 @@ enum ProFeature: String, CaseIterable, Identifiable, Sendable {
         case .slabEngraving: "signature"
         case .export4K: "arrow.up.left.and.arrow.down.right.rectangle"
         case .archiveExport: "tray.and.arrow.up"
-        case .liveActivity: "waveform.badge.magnifyingglass"
         }
     }
 }

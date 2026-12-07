@@ -72,8 +72,8 @@
   - 支持四款金属箔面（`金锭`、`黑曜棱镜`、`樱花珠光`、`原色钛`）与单卡自定义刻字、导出 `2100×2800` 无水印档案海报，以及多年每日与会话记录的 CSV / JSON 本地导出——**全部功能 100% 免费、零内购**。
 - **28 天声纹圆环与 WHO 听力预算（`Earprint/Home/`、`Earprint/Design/`）：**
   - 在同心本地时间表盘中绘制最近 `28 天 × 24 小时` 的聆听分布与能量平均响度（`Leq`），结合聆听画像与 **WHO / ITU H.870** 每周安全听力预算（`80 dB(A)` 下每周 40 小时，每升高 `+3 dB` 减半）。
-- **实时聆听会话、小组件、主题与无障碍打磨（`Earprint/Design/`、`EarprintWidgets/`）：**
-  - 支持锁屏与灵动岛实时聆听会话（及「快捷指令」开始/重置/停止操作）、主屏/锁屏小组件、`41` 款桌面图标，以及全新打磨的对比度、VoiceOver 旁白与 `English` / `简体中文` 完整本地化。
+- **小组件、主题与无障碍打磨（`Earprint/Design/`、`EarprintWidgets/`）：**
+  - 支持主屏/锁屏小组件、`41` 款桌面图标，以及全新打磨的对比度、VoiceOver 旁白与 `English` / `简体中文` 完整本地化。
 - **100% 本地隐私保护（`Earprint/Data/`、`PrivacyInfo.xcprivacy`）：**
   - 严格以只读方式**仅**读取 `HKQuantityType(.headphoneAudioExposure)`（以 `toShare: []` 请求只读权限，绝不向 Apple 健康写入数据；保留 `NSHealthUpdateUsageDescription` 仅用于满足 App Store Connect 的 HealthKit 校验要求）。
   - 零用户账号、零服务器、零统计或广告 SDK（`不收集数据`）。通过 `HKAnchoredObjectQueryDescriptor` 在后台线程进行增量同步，写入受系统保护的 Application Support 加密缓存（`NSFileProtectionCompleteUntilFirstUserAuthentication`）。

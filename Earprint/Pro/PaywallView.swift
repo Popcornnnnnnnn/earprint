@@ -93,11 +93,6 @@ struct PaywallView: View {
 
     private func featureRow(_ feature: ProFeature) -> some View {
         let isHighlighted = feature == highlightedFeature
-        // Keep the feature list tied to the access contract while using generic storefront copy.
-        let title: LocalizedStringKey = feature == .liveActivity ? "Live Listening Session" : feature.titleKey
-        let subtitle: LocalizedStringKey = feature == .liveActivity
-            ? "See live loudness and rest countdowns at a glance."
-            : feature.subtitleKey
 
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: feature.systemImage)
@@ -108,10 +103,10 @@ struct PaywallView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
+                Text(feature.titleKey)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.primaryText)
-                Text(subtitle)
+                Text(feature.subtitleKey)
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
             }

@@ -370,11 +370,9 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.proAccess) private var proAccess
     @Environment(ProEntitlementStore.self) private var proStore: ProEntitlementStore?
-    @Environment(ActiveAudioRouteMonitor.self) private var routeMonitor: ActiveAudioRouteMonitor?
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system
     @State private var iconManager = AppIconManager()
-    @State private var liveController = LiveActivityController.shared
     @State private var path: [Destination]
     @State private var paywallRequest: PaywallRequest?
     @State private var archiveFile: ArchiveExportFile?
@@ -480,7 +478,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Theme.card)
 
-                Section(EarprintReleasePolicy.monetizationEnabled ? "Earprint Pro" : "Session & Archive") {
+                Section(EarprintReleasePolicy.monetizationEnabled ? "Earprint Pro" : "Archive") {
                     if EarprintReleasePolicy.monetizationEnabled, proStore != nil {
                         Button {
                             paywallRequest = PaywallRequest(feature: nil)
@@ -497,33 +495,6 @@ struct SettingsView: View {
                         NavigationLink(value: Destination.tipJar) {
                             Label("Tip Jar", systemImage: "heart")
                         }
-                    }
-
-                    Picker(selection: $liveController.restIntervalMinutes) {
-                        ForEach([15, 30, 45, 60, 90, 120], id: \.self) { minutes in
-                            Text("\(minutes) min").tag(minutes)
-                        }
-                    } label: {
-                        Label("Rest Reminder", systemImage: "timer")
-                    }
-                    .tint(Theme.secondaryText)
-
-                    Button {
-                        toggleLiveSession()
-                    } label: {
-                        HStack {
-                            Label(
-                                liveController.isRunning ? "Stop Listening Session" : "Live Listening Session",
-                                systemImage: liveController.isRunning ? "stop.circle" : "dot.radiowaves.left.and.right"
-                            )
-                            Spacer()
-                            if liveController.isRunning {
-                                Circle()
-                                    .fill(Theme.quietColor)
-                                    .frame(width: 8, height: 8)
-                            }
-                        }
-                        .foregroundStyle(Theme.primaryText)
                     }
 
                     Menu {
@@ -546,11 +517,6 @@ struct SettingsView: View {
                         Text(archiveError)
                             .font(.caption)
                             .foregroundStyle(Theme.loudColor)
-                    }
-                    if let liveError = liveController.lastError {
-                        Text(liveError)
-                            .font(.caption)
-                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
                 .listRowBackground(Theme.card)
@@ -641,25 +607,6 @@ struct SettingsView: View {
         }
         .sheet(item: $archiveFile, onDismiss: clearArchiveFile) { file in
             SettingsArchiveActivitySheet(url: file.url)
-        }
-    }
-
-    private func toggleLiveSession() {
-        if liveController.isRunning {
-            liveController.stop(manual: true)
-            return
-        }
-        guard proAccess.isUnlocked(.liveActivity) else {
-            paywallRequest = PaywallRequest(feature: .liveActivity)
-            return
-        }
-        let matched = routeMonitor?.activeMatchedCard(in: ownedCards + hiddenGenericCards)
-        let fallback = hiddenGenericCards.isEmpty || routeMonitor?.activeOutputNames.isEmpty != false ? ownedCards.first : nil
-        if let active = matched ?? fallback, ownedCards.contains(active) {
-            let db = active.averageDecibels > 0 ? active.averageDecibels : 0
-            liveController.start(card: active, decibels: db, manual: true)
-        } else {
-            liveController.start(deviceName: String(localized: "Headphones"), symbol: "headphones", cardID: "headphones", decibels: 0, manual: true)
         }
     }
 

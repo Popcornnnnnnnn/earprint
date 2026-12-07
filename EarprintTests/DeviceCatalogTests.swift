@@ -327,7 +327,7 @@ final class DeviceCatalogTests: XCTestCase {
                                     listening: library.snapshot)
         XCTAssertEqual(widget.cards.map(\.id), [branded.identityKey])
         let reloaded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(widget))
-        XCTAssertNil(reloaded.activeCard(matching: [visible.nickname]))
+        XCTAssertEqual(reloaded.cards.map(\.id), [branded.identityKey])
 
         // A pair grouped before this change stays grouped when its card is hidden.
         var grouping = priorGrouping

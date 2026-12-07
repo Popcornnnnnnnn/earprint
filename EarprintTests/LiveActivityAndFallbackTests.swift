@@ -120,45 +120,7 @@ final class LiveActivityAndFallbackTests: XCTestCase {
         XCTAssertFalse(monitor.isCurrentlyWorn(second, among: cards))
     }
 
-    @MainActor
-    func testRestIntervalClampsAndPersists() throws {
-        let suite = "earprint.tests.liveActivity.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-
-        let controller = LiveActivityController(defaults: defaults)
-        XCTAssertEqual(controller.restIntervalMinutes, 60)
-        XCTAssertEqual(controller.restInterval, 3_600)
-
-        controller.restIntervalMinutes = 5
-        XCTAssertEqual(controller.restInterval, 900)
-        XCTAssertEqual(LiveActivityController(defaults: defaults).restIntervalMinutes, 15)
-
-        controller.restIntervalMinutes = 240
-        XCTAssertEqual(controller.restInterval, 10_800)
-        XCTAssertEqual(LiveActivityController(defaults: defaults).restIntervalMinutes, 180)
-
-        controller.restInterval = 2_700
-        XCTAssertEqual(LiveActivityController(defaults: defaults).restIntervalMinutes, 45)
-    }
-
-    @MainActor
-    func testRouteSyncDoesNotStartForLockedOrUnmatchedRoute() throws {
-        let controller = LiveActivityController()
-        try XCTSkipIf(controller.isRunning, "A Live Activity is already running in the test host.")
-        let cards = SampleCards.all
-        let monitor = ActiveAudioRouteMonitor(readOutputNames: { [cards[0].nickname] })
-
-        controller.syncWithActiveRoute(cards: cards, routeMonitor: monitor, proUnlocked: false)
-        XCTAssertFalse(controller.isRunning)
-        XCTAssertNil(controller.lastError)
-
-        controller.syncWithActiveRoute(cards: [], routeMonitor: monitor, proUnlocked: true)
-        XCTAssertFalse(controller.isRunning)
-        XCTAssertNil(controller.lastError)
-    }
-
-    func testUnattributedExcludedFromCardsAndRecentSessionDecibelsUsesLatestSpanOnly() throws {
+    func testUnattributedAndGenericDevicesStayInStatsWithoutMintingCards() {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(secondsFromGMT: 0)!
 
@@ -190,36 +152,12 @@ final class LiveActivityAndFallbackTests: XCTestCase {
 
         let fresh = LibrarySnapshot(aggregate: aggregate, now: now, calendar: utc)
         XCTAssertEqual(fresh.lifetimeSeconds, 315 * 60, accuracy: 0.1)
-        // Third-party generic devices stay in Rings stats & recent dB, without minting Collection cards.
+        // Third-party generic devices stay in Rings stats without minting Collection cards.
         let cards = fresh.cards(now: now, calendar: utc)
         XCTAssertTrue(cards.isEmpty)
 
         let studio = fresh.devices.first { !$0.isUnattributed }
         XCTAssertNotNil(studio)
         XCTAssertGreaterThan(studio?.averageDecibels ?? 0, 80)
-        XCTAssertEqual(try XCTUnwrap(studio?.recentSessionDecibels), 62, accuracy: 0.1)
-
-        let stale = LibrarySnapshot(aggregate: aggregate, now: now.addingTimeInterval(35 * 60), calendar: utc)
-        XCTAssertNil(stale.devices.first { !$0.isUnattributed }?.recentSessionDecibels)
-    }
-
-    @MainActor
-    func testManualActivityFlagRestoresForMatchingActivityAndClearsWhenGone() throws {
-        let suite = "earprint.tests.manualActivity.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-
-        LiveActivityController.persistManualState(true, activeActivityID: "act-123", defaults: defaults)
-        XCTAssertTrue(LiveActivityController.restoreManualState(activeActivityID: "act-123", defaults: defaults))
-        XCTAssertTrue(LiveActivityController.restoreManualState(activeActivityID: "act-123", defaults: defaults))
-
-        // Different surviving activity clears stale manual flag.
-        XCTAssertFalse(LiveActivityController.restoreManualState(activeActivityID: "act-other", defaults: defaults))
-        XCTAssertFalse(LiveActivityController.restoreManualState(activeActivityID: "act-123", defaults: defaults))
-
-        // Missing activity clears persisted manual flag.
-        LiveActivityController.persistManualState(true, activeActivityID: "act-456", defaults: defaults)
-        XCTAssertFalse(LiveActivityController.restoreManualState(activeActivityID: nil, defaults: defaults))
-        XCTAssertFalse(LiveActivityController.restoreManualState(activeActivityID: "act-456", defaults: defaults))
     }
 }

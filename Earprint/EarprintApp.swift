@@ -125,7 +125,7 @@ struct EarprintApp: App {
                     .preferredColorScheme(resolvedColorScheme)
             }
             #endif
-            // Widgets and the Live Activity open earprint://card/<id>, earprint://rings, earprint://wrapped, ...
+            // Widgets open earprint://card/<id>, earprint://rings, earprint://wrapped, ...
             .onOpenURL { router.handle($0) }
             .onReceive(NotificationCenter.default.publisher(for: .earprintRequestPaywall)) { note in
                 guard EarprintReleasePolicy.monetizationEnabled else { return }
@@ -134,9 +134,6 @@ struct EarprintApp: App {
             }
             .task {
                 applyLaunchTab()
-                routeMonitor.onRouteChange = { _ in
-                    syncLiveActivity()
-                }
                 routeMonitor.refresh()
                 let beforeStart = library.snapshot?.generatedAt
                 await library.start()
@@ -144,76 +141,26 @@ struct EarprintApp: App {
                 if library.snapshot?.generatedAt == beforeStart {
                     publishWidgets()
                 }
-                syncLiveActivity()
-                #if DEBUG
-                if ProcessInfo.processInfo.arguments.contains("-startLiveActivity"),
-                   let card = library.cards.first {
-                    LiveActivityController.shared.start(
-                        deviceName: card.nickname,
-                        symbol: card.symbol,
-                        cardID: card.id,
-                        startedAt: Date().addingTimeInterval(-18 * 60)
-                    )
-                }
-                #endif
             }
             .onChange(of: language) { _, _ in
                 library.refreshDerivedCacheIfNeeded(force: true)
             }
             .onChange(of: library.snapshot?.generatedAt) { _, _ in
                 publishWidgets()
-                syncLiveActivity()
-            }
-            .onChange(of: library.cards.map(\.id)) { _, _ in
-                syncLiveActivity()
             }
             .onChange(of: lifecycleStore.retirements) { _, _ in
                 publishWidgets()
                 let scopes = lifecycleStore.cutoffScopes
                 Task { await library.handleRetirementScopesChanged(scopes) }
             }
-            .onChange(of: proStore.hasPro) { _, _ in
-                syncLiveActivity()
-            }
-            .onChange(of: proStore.hasResolvedEntitlements) { _, _ in
-                syncLiveActivity()
-            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     routeMonitor.refresh()
                     library.refreshDerivedCacheIfNeeded()
-                    syncLiveActivity()
                 }
                 if phase == .background { publishWidgets() }
             }
         }
-    }
-
-    private func syncLiveActivity() {
-        let now = Date()
-        LiveActivityController.shared.syncWithActiveRoute(
-            cards: library.cards,
-            hiddenGenericCards: library.hiddenGenericCards,
-            routeMonitor: routeMonitor,
-            decibelsForCard: { card in
-                recentDecibels(for: card, now: now)
-            },
-            proUnlocked: !EarprintReleasePolicy.monetizationEnabled || proStore.isUnlocked(.liveActivity),
-            proResolved: !EarprintReleasePolicy.monetizationEnabled || proStore.hasResolvedEntitlements
-        )
-    }
-
-    private func recentDecibels(for card: HeadphoneCard, now: Date) -> Double {
-        guard let device = library.snapshot?.devices
-            .filter({ card.matches(id: $0.id) })
-            .max(by: { ($0.last ?? .distantPast) < ($1.last ?? .distantPast) }),
-              let last = device.last,
-              now.timeIntervalSince(last) <= 30 * 60,
-              let recent = device.recentSessionDecibels,
-              recent > 0 else {
-            return 0
-        }
-        return recent
     }
 
     private func publishWidgets() {

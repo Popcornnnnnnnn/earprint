@@ -5,7 +5,7 @@ import WidgetKit
 
 // MARK: - Snapshot contract
 //
-// `WidgetSnapshot` is the ONLY data the widgets and the Live Activity read from the app.
+// `WidgetSnapshot` is the ONLY data the widgets read from the app.
 // The app builds one (today from sample data, later from HealthKit) and calls
 // `WidgetSnapshotStore.save(_:)`. The store writes JSON into the App Group container and asks
 // WidgetKit to reload timelines when the content changed.
@@ -36,14 +36,6 @@ struct WidgetSnapshot: Codable, Equatable {
     var totalLifetimeMinutes: Double? = nil
     /// Weekly listening breakdown across all active and vaulted headphones so weekly widget rankings stay accurate.
     var weeklyBreakdown: [Card]? = nil
-    /// Tracked pairs that can make a Bluetooth route ambiguous even while their Collection card is hidden.
-    var hiddenRoutePairs: [RoutePair]? = nil
-
-    struct RoutePair: Codable, Equatable {
-        var id: String
-        var nickname: String
-        var model: String
-    }
 
     struct Today: Codable, Equatable {
         var minutes: Double

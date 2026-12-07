@@ -8,10 +8,6 @@ extension WidgetSnapshot {
         let shelfSorted = cards.sorted { $0.lifetimeMinutes > $1.lifetimeMinutes }
         let fullCards = allCards ?? cards
         let breakdownCards = Self.buildWeeklyBreakdown(fullCards: fullCards, listening: listening)
-        let cardIDs = Set(fullCards.map(\.id))
-        let hiddenPairs = listening?.devices.filter { $0.isOtherHeadphone && !cardIDs.contains($0.id) }.map {
-            RoutePair(id: $0.id, nickname: $0.collectionName, model: $0.collectionName)
-        } ?? []
         let totalLifetime = listening.map { $0.lifetimeSeconds / 60 }
             ?? fullCards.reduce(0) { $0 + $1.lifetimeMinutes }
         let devices: [(name: String, symbol: String, grid: ListeningGrid)] =
@@ -46,8 +42,7 @@ extension WidgetSnapshot {
             cards: shelfSorted.map(Self.widgetCard(from:)),
             heatmap: Heatmap(minutes: grid.minutes, decibels: grid.decibels),
             totalLifetimeMinutes: totalLifetime,
-            weeklyBreakdown: breakdownCards,
-            hiddenRoutePairs: hiddenPairs.isEmpty ? nil : hiddenPairs
+            weeklyBreakdown: breakdownCards
         )
     }
 
@@ -119,15 +114,6 @@ extension WidgetSnapshot {
 
     static func sample(now: Date = Date()) -> WidgetSnapshot {
         WidgetSnapshot(summary: SampleData.summary, cards: SampleCards.all, isSample: true, now: now)
-    }
-
-    func activeCard(matching outputNames: [String]) -> Card? {
-        let routePairs = resolvedWeeklyBreakdown.filter { $0.hasCollectionCard != false }.map {
-            RoutePair(id: $0.id, nickname: $0.nickname, model: $0.model)
-        } + (hiddenRoutePairs ?? [])
-        guard let index = ActiveAudioRouteMonitor.bestMatchIndex(in: routePairs, nickname: \.nickname,
-                                                                model: \.model, activeOutputNames: outputNames) else { return nil }
-        return cards.first { $0.id == routePairs[index].id }
     }
 }
 
