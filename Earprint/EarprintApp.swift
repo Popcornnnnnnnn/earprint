@@ -14,6 +14,7 @@ struct EarprintApp: App {
     @State private var proStore = ProEntitlementStore(autoStart: EarprintReleasePolicy.monetizationEnabled)
     @State private var customizationStore = SlabCustomizationStore()
     @State private var lifecycleStore = DeviceLifecycleStore()
+    @State private var celebrationStore = CardCelebrationStore()
     @State private var paywallPrompt: PaywallPrompt?
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
@@ -98,6 +99,7 @@ struct EarprintApp: App {
             .environment(proStore)
             .environment(customizationStore)
             .environment(lifecycleStore)
+            .environment(celebrationStore)
             .environment(\.proAccess, EarprintReleasePolicy.monetizationEnabled ? proStore.accessSnapshot : .allUnlocked)
             .environment(\.locale, resolvedLocale)
             .preferredColorScheme(resolvedColorScheme)

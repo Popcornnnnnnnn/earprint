@@ -10738,6 +10738,156 @@
           }
         }
       }
+    },
+    "New Card Minted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新卡铸造成功"
+          }
+        }
+      }
+    },
+    "Promoted to %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晋升至 %@"
+          }
+        }
+      }
+    },
+    "NEW ARRIVAL": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新卡入藏"
+          }
+        }
+      }
+    },
+    "TIER UP": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稀有度晋升"
+          }
+        }
+      }
+    },
+    "%1$@ joined your Collection with %2$@ recorded.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 已加入收藏，累计记录 %2$@。"
+          }
+        }
+      }
+    },
+    "%1$@ crossed %2$lld hours and evolved into %3$@ foil.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 突破 %2$lld 小时，已进阶为 %3$@ 闪卡。"
+          }
+        }
+      }
+    },
+    "Reveal %1$lld of %2$lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld / %2$lld 项揭晓"
+          }
+        }
+      }
+    },
+    "View Card": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看卡片"
+          }
+        }
+      }
+    },
+    "Next Reveal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一项揭晓"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
+    "Upgraded from %1$@ to %2$@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %1$@ 晋升至 %2$@"
+          }
+        }
+      }
+    },
+    "%lldh+": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时+"
+          }
+        }
+      }
+    },
+    "0h+": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 小时+"
+          }
+        }
+      }
+    },
+    "Starting tier": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初始稀有度"
+          }
+        }
+      }
+    },
+    "Recorded": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录时长"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

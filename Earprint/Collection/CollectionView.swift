@@ -75,6 +75,8 @@ struct CollectionView: View {
     @State private var showLineage = false
     @State private var showComparison = false
     @State private var showGenericCards = false
+    @State private var presentedCelebration: CardCelebration?
+    @State private var pendingInspectCelebrationCardID: String?
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
     @State private var debugPreviewSelection: HeadphoneCard?
@@ -96,6 +98,7 @@ struct CollectionView: View {
     @Environment(DeviceColorStore.self) private var colorStore: DeviceColorStore?
     @Environment(ActiveAudioRouteMonitor.self) private var routeMonitor: ActiveAudioRouteMonitor?
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
+    @Environment(CardCelebrationStore.self) private var celebrationStore: CardCelebrationStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
@@ -151,7 +154,7 @@ struct CollectionView: View {
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
             && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison && !showGenericCards
-            && pairGroupingCardID == nil && !previewActive
+            && presentedCelebration == nil && pairGroupingCardID == nil && !previewActive
     }
 
     var body: some View {
@@ -402,6 +405,28 @@ struct CollectionView: View {
             )
             .presentationDragIndicator(.visible)
         }
+        .sheet(item: $presentedCelebration, onDismiss: handleCelebrationDismissed) { celebration in
+            if let liveCard = resolveCard(id: celebration.cardID) {
+                let total = max(1, celebrationStore?.pendingCelebrations.count ?? 1)
+                CardCelebrationSheet(
+                    celebration: celebration,
+                    card: displayCard(for: liveCard),
+                    queueIndex: 1,
+                    queueTotal: total,
+                    colorOption: colorStore?.selectedColor(for: liveCard),
+                    onInspectCard: {
+                        pendingInspectCelebrationCardID = liveCard.id
+                        presentedCelebration = nil
+                    },
+                    onDismiss: {
+                        presentedCelebration = nil
+                    }
+                )
+                .presentationDragIndicator(.visible)
+            } else {
+                Color.clear.onAppear { presentedCelebration = nil }
+            }
+        }
         .task(id: cards.first?.modelAssetName) {
             guard let asset = cards.first?.modelAssetName else { return }
             try? await Task.sleep(for: .milliseconds(250))
@@ -411,8 +436,13 @@ struct CollectionView: View {
         .task { await runDemoIfNeeded() }
         .onAppear {
             openPendingCard()
+            reconcileCelebrations()
         }
         .onChange(of: router?.pendingCardID) { _, _ in openPendingCard() }
+        .onChange(of: librarySyncToken) { _, _ in reconcileCelebrations() }
+        .onChange(of: isLoading) { _, loading in
+            if !loading { reconcileCelebrations() }
+        }
         .onChange(of: cards.map(\.id)) { _, _ in openPendingCard() }
         .onChange(of: isLoading) { _, _ in openPendingCard() }
     }
@@ -426,6 +456,47 @@ struct CollectionView: View {
             selected = card
         } else if !isLoading && !isSampleData {
             router.pendingCardID = nil
+        }
+    }
+
+    private var canPresentCelebration: Bool {
+        #if DEBUG
+        let previewActive = debugPreviewSelection != nil
+        #else
+        let previewActive = false
+        #endif
+        return isActiveTab && selected == nil && dossierCardID == nil
+            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison
+            && !showGenericCards && retireSheetCardID == nil && pairGroupingCardID == nil
+            && presentedCelebration == nil && !previewActive
+    }
+
+    private func reconcileCelebrations() {
+        guard let celebrationStore else { return }
+        celebrationStore.reconcile(
+            cards: cards,
+            isSampleData: isSampleData,
+            isLoading: isLoading,
+            retiredCardIDs: Set(retiredCards.map(\.id))
+        )
+        if canPresentCelebration, let next = celebrationStore.currentCelebration {
+            presentedCelebration = next
+        }
+    }
+
+    private func handleCelebrationDismissed() {
+        celebrationStore?.dismissCurrent()
+        if let inspectID = pendingInspectCelebrationCardID {
+            pendingInspectCelebrationCardID = nil
+            if let card = resolveCard(id: inspectID) {
+                selected = card
+            }
+            return
+        }
+        if let next = celebrationStore?.currentCelebration, canPresentCelebration {
+            Task { @MainActor in
+                presentedCelebration = next
+            }
         }
     }
 
