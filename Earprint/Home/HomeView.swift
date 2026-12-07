@@ -247,7 +247,9 @@ struct HomeView: View {
         .sheet(isPresented: $showPairPicker, onDismiss: {
             if pendingComparison {
                 pendingComparison = false
-                showComparison = true
+                Task { @MainActor in
+                    showComparison = true
+                }
             }
         }) {
             let allMinutes = resolveSummary(for: nil).lifetimeMinutes
@@ -284,11 +286,14 @@ struct HomeView: View {
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
         }
-        .sheet(isPresented: $showComparison) {
+        .sheet(isPresented: $showComparison, onDismiss: {
+            pendingComparison = false
+        }) {
             PairComparisonView(
                 cards: comparableCards,
                 initialFirstID: currentCard?.id,
                 isSampleData: isSampleData,
+                librarySyncToken: lastSynced,
                 dossierForCard: dossierForCard
             )
             .presentationDragIndicator(.visible)

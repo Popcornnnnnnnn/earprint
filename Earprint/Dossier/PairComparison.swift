@@ -51,9 +51,6 @@ struct PairComparison {
         let dossier: DeviceDossier
         let stats: PeriodStats
         let role: ListeningRole
-        let commuteShare: Double
-        let daytimeShare: Double
-        let lateNightShare: Double
         /// Per-hour normalized amplitude (0...1 relative to this pair's own peak hour) so high-hour and sparse pairs both read clearly.
         let normalizedHours: [Double]
         /// Per-hour share of this pair's total period listening (0...1, sums to 1 when totalMinutes > 0).
@@ -92,13 +89,16 @@ struct PairComparison {
         return first.averageDecibels - second.averageDecibels
     }
 
-    /// Peak hour across both pairs (by combined share) used as the default highlight when no hour is tapped.
+    /// Peak combined hour across both pairs weighted by absolute listening minutes so sparse pairs cannot distort heavy-use totals.
     var defaultHighlightedHour: Int? {
         guard first.hasListening || second.hasListening else { return nil }
         return (0..<24).max { lhs, rhs in
-            let lScore = first.hourShares[lhs] + second.hourShares[lhs]
-            let rScore = first.hourShares[rhs] + second.hourShares[rhs]
-            if abs(lScore - rScore) > 1e-9 { return lScore < rScore }
+            let lMinutes = first.stats.hours[lhs].minutes + second.stats.hours[lhs].minutes
+            let rMinutes = first.stats.hours[rhs].minutes + second.stats.hours[rhs].minutes
+            if abs(lMinutes - rMinutes) > 1e-9 { return lMinutes < rMinutes }
+            let lShare = first.hourShares[lhs] + second.hourShares[lhs]
+            let rShare = first.hourShares[rhs] + second.hourShares[rhs]
+            if abs(lShare - rShare) > 1e-9 { return lShare < rShare }
             return lhs > rhs
         }
     }
@@ -151,9 +151,10 @@ struct PairComparison {
 
     // MARK: - Builders
 
+    // Aligned with `DeviceDossier`'s 22:00–04:00 late-night definition and `DualDayClock`'s visual night band (6h = 25% of day).
     private static let commuteHours: Set<Int> = [7, 8, 9, 17, 18, 19]
     private static let daytimeHours: Set<Int> = [10, 11, 12, 13, 14, 15, 16]
-    private static let lateNightHours: Set<Int> = [22, 23, 0, 1, 2, 3, 4, 5]
+    private static let lateNightHours: Set<Int> = [22, 23, 0, 1, 2, 3]
 
     private static func buildSide(
         card: HeadphoneCard,
@@ -189,9 +190,6 @@ struct PairComparison {
             dossier: dossier,
             stats: stats,
             role: role,
-            commuteShare: commuteShare,
-            daytimeShare: daytimeShare,
-            lateNightShare: lateNightShare,
             normalizedHours: normalized,
             hourShares: shares
         )
@@ -205,9 +203,15 @@ struct PairComparison {
         averageSessionMinutes: Double
     ) -> ListeningRole {
         guard hasListening else { return .quietPeriod }
-        if lateNightShare >= 0.30 { return .lateNight }
-        if commuteShare >= 0.42 { return .commute }
-        if daytimeShare >= 0.45 {
+        // Require the dominant time window to clear both its uniform baseline (25% / 25% / 29%)
+        // and the other windows so evenly distributed 24-hour listening lands in `.allDay`.
+        if lateNightShare >= 0.35 && lateNightShare >= commuteShare && lateNightShare >= daytimeShare {
+            return .lateNight
+        }
+        if commuteShare >= 0.42 && commuteShare >= lateNightShare && commuteShare >= daytimeShare {
+            return .commute
+        }
+        if daytimeShare >= 0.45 && daytimeShare >= lateNightShare && daytimeShare >= commuteShare {
             return averageSessionMinutes >= 45 ? .deskFocus : .daytime
         }
         if averageSessionMinutes >= 60 { return .longSessions }

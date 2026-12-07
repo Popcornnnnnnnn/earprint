@@ -10389,16 +10389,6 @@
         }
       }
     },
-    "Tap or drag the ring to compare any hour": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点或拖动圆环对比任意时段"
-          }
-        }
-      }
-    },
     "Peak combined hour": {
       "localizations": {
         "zh-Hans": {
@@ -10715,6 +10705,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · #%2$lld"
+          }
+        }
+      }
+    },
+    "Tap or hold and drag the ring to compare any hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点或长按拖动圆环对比任意时段"
+          }
+        }
+      }
+    },
+    "Listening history unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无聆听历史"
+          }
+        }
+      }
+    },
+    "Connect Apple Health to load listening history for these headphones.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 Apple 健康即可加载这些耳机的聆听历史。"
           }
         }
       }

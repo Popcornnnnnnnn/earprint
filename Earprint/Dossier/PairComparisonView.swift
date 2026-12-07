@@ -4,8 +4,8 @@ import SwiftUI
 struct PairComparisonView: View {
     let cards: [HeadphoneCard]
     var initialFirstID: String? = nil
-    var initialSecondID: String? = nil
     var isSampleData: Bool = false
+    var librarySyncToken: Date? = nil
     var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
 
     @Environment(\.dismiss) private var dismiss
@@ -19,24 +19,33 @@ struct PairComparisonView: View {
     @State private var secondID: String
     @State private var period: DossierPeriod = .all
     @State private var selectedHour: Int? = nil
+    @State private var cachedDossiers: [String: DeviceDossier] = [:]
+    @State private var cachedRevision: DossierCacheKey? = nil
+
+    private struct DossierCacheKey: Equatable {
+        let firstID: String
+        let secondID: String
+        let firstRetirement: DeviceRetirement?
+        let secondRetirement: DeviceRetirement?
+        let librarySyncToken: Date?
+        let isSampleData: Bool
+    }
 
     init(
         cards: [HeadphoneCard],
         initialFirstID: String? = nil,
-        initialSecondID: String? = nil,
         isSampleData: Bool = false,
+        librarySyncToken: Date? = nil,
         dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
     ) {
         self.cards = cards
         self.initialFirstID = initialFirstID
-        self.initialSecondID = initialSecondID
         self.isSampleData = isSampleData
+        self.librarySyncToken = librarySyncToken
         self.dossierForCard = dossierForCard
 
         let resolvedFirst = cards.first(where: { $0.id == initialFirstID })?.id ?? cards.first?.id ?? ""
-        let resolvedSecond = cards.first(where: { $0.id == initialSecondID && $0.id != resolvedFirst })?.id
-            ?? cards.first(where: { $0.id != resolvedFirst })?.id
-            ?? resolvedFirst
+        let resolvedSecond = cards.first(where: { $0.id != resolvedFirst })?.id ?? resolvedFirst
         _firstID = State(initialValue: resolvedFirst)
         _secondID = State(initialValue: resolvedSecond)
     }
@@ -54,48 +63,58 @@ struct PairComparisonView: View {
         return (first, second)
     }
 
-    private func dossier(for card: HeadphoneCard) -> DeviceDossier {
-        let retirement = lifecycleStore?.retirement(for: card)
+    private var currentCacheKey: DossierCacheKey? {
+        guard let (a, b) = resolvedPair else { return nil }
+        return DossierCacheKey(
+            firstID: a.id,
+            secondID: b.id,
+            firstRetirement: lifecycleStore?.retirement(for: a),
+            secondRetirement: lifecycleStore?.retirement(for: b),
+            librarySyncToken: librarySyncToken,
+            isSampleData: isSampleData
+        )
+    }
+
+    private func buildDossier(for card: HeadphoneCard, retirement: DeviceRetirement?) -> DeviceDossier? {
         if let real = dossierForCard?(card, retirement) {
             return real
         }
         if isSampleData {
             return DeviceDossier.sample(for: card, retirement: retirement)
         }
-        return DeviceDossier(
-            id: card.id,
-            nickname: card.nickname,
-            symbol: card.symbol,
-            serial: card.serial,
-            hardware: DossierHardware(
-                deviceName: card.nickname,
-                manufacturer: "—",
-                productID: "—",
-                modelName: card.model,
-                hardwareVersion: nil,
-                firmwareVersion: nil,
-                sourceName: "Apple Health",
-                sourceBundleID: "com.apple.Health"
-            ),
-            sessions: [],
-            otherDevicesDailyMinutes: [:],
-            sampleCount: 0,
-            lastSynced: Date(),
-            retirement: retirement,
-            now: Date()
-        )
+        return nil
+    }
+
+    private func refreshDossiersIfNeeded() {
+        guard let (a, b) = resolvedPair, let key = currentCacheKey else { return }
+        guard cachedRevision != key else { return }
+        var next = cachedDossiers
+        if cachedRevision?.librarySyncToken != key.librarySyncToken || cachedRevision?.isSampleData != key.isSampleData {
+            next.removeAll()
+        }
+        // Rebuild only when an entry is absent or its retirement metadata changed.
+        if next[a.id]?.retirement != key.firstRetirement || next[a.id] == nil {
+            next[a.id] = buildDossier(for: a, retirement: key.firstRetirement)
+        }
+        if next[b.id]?.retirement != key.secondRetirement || next[b.id] == nil {
+            next[b.id] = buildDossier(for: b, retirement: key.secondRetirement)
+        }
+        cachedDossiers = next
+        cachedRevision = key
     }
 
     private var comparison: PairComparison? {
-        guard let (a, b) = resolvedPair else { return nil }
+        guard let (a, b) = resolvedPair,
+              let dossierA = cachedDossiers[a.id],
+              let dossierB = cachedDossiers[b.id] else { return nil }
         let names = displayNames
         return PairComparison(
             firstCard: a,
             firstName: names[a.id] ?? a.nickname,
-            firstDossier: dossier(for: a),
+            firstDossier: dossierA,
             secondCard: b,
             secondName: names[b.id] ?? b.nickname,
-            secondDossier: dossier(for: b),
+            secondDossier: dossierB,
             period: period
         )
     }
@@ -103,7 +122,13 @@ struct PairComparisonView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let comparison {
+                if cards.count < 2 {
+                    ContentUnavailableView(
+                        "Need two headphones",
+                        systemImage: "headphones",
+                        description: Text("Connect at least two headphones to compare their listening habits side by side.")
+                    )
+                } else if let comparison {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
                             pairSelectorBar(comparison)
@@ -119,12 +144,15 @@ struct PairComparisonView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .scrollIndicators(.hidden)
-                } else {
+                } else if cachedRevision != nil {
                     ContentUnavailableView(
-                        "Need two headphones",
-                        systemImage: "headphones",
-                        description: Text("Connect at least two headphones to compare their listening habits side by side.")
+                        "Listening history unavailable",
+                        systemImage: "heart.text.square",
+                        description: Text("Connect Apple Health to load listening history for these headphones.")
                     )
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .foregroundStyle(Theme.primaryText)
@@ -136,6 +164,12 @@ struct PairComparisonView: View {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+        .onAppear {
+            refreshDossiersIfNeeded()
+        }
+        .onChange(of: currentCacheKey) { _, _ in
+            refreshDossiersIfNeeded()
         }
         .onChange(of: period) { _, _ in
             selectedHour = nil
@@ -154,7 +188,7 @@ struct PairComparisonView: View {
         let isAX = dynamicTypeSize.isAccessibilitySize
         let layout = isAX
             ? AnyLayout(VStackLayout(alignment: .center, spacing: 10))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 4))
 
         return layout {
             pairMenu(
@@ -177,7 +211,7 @@ struct PairComparisonView: View {
                     .background(Theme.card, in: Circle())
                     .overlay(Circle().strokeBorder(Theme.controlStroke, lineWidth: 1))
                     .shadow(color: Theme.cardShadow.opacity(0.6), radius: 4, y: 1.5)
-                    .frame(width: 36, height: 44)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(EarprintPressStyle())
@@ -214,7 +248,7 @@ struct PairComparisonView: View {
             }
         } label: {
             HStack(spacing: 8) {
-                pairAvatar(card: current.card, accent: accent, side: side)
+                pairAvatar(card: current.card, accent: accent)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(current.displayName)
@@ -257,11 +291,11 @@ struct PairComparisonView: View {
             .shadow(color: Theme.cardShadow.opacity(0.65), radius: 6, y: 2)
         }
         .buttonStyle(EarprintPressStyle())
-        .accessibilityLabel(side == .first ? "First headphone" : "Second headphone")
+        .accessibilityLabel(LocalizedStringKey(side == .first ? "First headphone" : "Second headphone"))
         .accessibilityValue(current.displayName)
     }
 
-    private func pairAvatar(card: HeadphoneCard, accent: Color, side: PairComparison.Side) -> some View {
+    private func pairAvatar(card: HeadphoneCard, accent: Color) -> some View {
         ZStack {
             Circle()
                 .fill(accent.opacity(colorScheme == .light ? 0.12 : 0.18))
@@ -404,22 +438,27 @@ struct PairComparisonView: View {
         let activeHour = selectedHour ?? comparison.defaultHighlightedHour
 
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("24-Hour Rhythm")
                         .font(.headline.weight(.bold))
                         .accessibilityAddTraits(.isHeader)
-                    Text("Tap or drag the ring to compare any hour")
+                    Text("Tap or hold and drag the ring to compare any hour")
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
                 }
                 Spacer(minLength: 8)
                 if selectedHour != nil {
-                    Button("Reset") {
+                    Button {
                         selectedHour = nil
+                    } label: {
+                        Text("Reset")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -454,7 +493,7 @@ struct PairComparisonView: View {
 
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Text(selectedHour == nil ? "Peak combined hour" : "Selected hour")
+                Text(LocalizedStringKey(selectedHour == nil ? "Peak combined hour" : "Selected hour"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.secondaryText)
                 Text(DossierFormat.hourLabel(hour))
@@ -565,7 +604,9 @@ struct PairComparisonView: View {
 
             VStack(spacing: 14) {
                 tapeRow(
-                    title: "Listening time",
+                    titleKey: "Listening time",
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.hasListening ? a.totalMinutes.minutesText : "—",
                     rightText: b.hasListening ? b.totalMinutes.minutesText : "—",
                     leftValue: a.totalMinutes,
@@ -575,7 +616,9 @@ struct PairComparisonView: View {
                 )
                 tapeDivider
                 tapeRow(
-                    title: "Active days",
+                    titleKey: "Active days",
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.activeDays > 0 ? "\(a.activeDays)" : "—",
                     rightText: b.activeDays > 0 ? "\(b.activeDays)" : "—",
                     leftValue: Double(a.activeDays),
@@ -585,7 +628,9 @@ struct PairComparisonView: View {
                 )
                 tapeDivider
                 tapeRow(
-                    title: "Avg session",
+                    titleKey: "Avg session",
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.sessionCount > 0 ? a.averageSessionMinutes.minutesText : "—",
                     rightText: b.sessionCount > 0 ? b.averageSessionMinutes.minutesText : "—",
                     leftValue: a.averageSessionMinutes,
@@ -595,7 +640,9 @@ struct PairComparisonView: View {
                 )
                 tapeDivider
                 tapeRow(
-                    title: "Longest session",
+                    titleKey: "Longest session",
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.longestSessionMinutes > 0 ? a.longestSessionMinutes.minutesText : "—",
                     rightText: b.longestSessionMinutes > 0 ? b.longestSessionMinutes.minutesText : "—",
                     leftValue: a.longestSessionMinutes,
@@ -605,12 +652,15 @@ struct PairComparisonView: View {
                 )
                 tapeDivider
                 tapeRow(
-                    title: "Avg loudness (Leq)",
+                    titleKey: "Avg loudness (Leq)",
                     subtitle: dbNote,
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.averageDecibels > 0 ? "\(Int(a.averageDecibels.rounded())) dB(A)" : "—",
                     rightText: b.averageDecibels > 0 ? "\(Int(b.averageDecibels.rounded())) dB(A)" : "—",
-                    leftValue: max(0, a.averageDecibels - 45),
-                    rightValue: max(0, b.averageDecibels - 45),
+                    leftValue: a.averageDecibels,
+                    rightValue: b.averageDecibels,
+                    fixedScaleMax: 100,
                     leftColor: colorA,
                     rightColor: colorB,
                     leftInk: a.averageDecibels > 0 ? Theme.levelTextColor(db: a.averageDecibels) : Theme.tertiaryText,
@@ -618,7 +668,9 @@ struct PairComparisonView: View {
                 )
                 tapeDivider
                 tapeRow(
-                    title: "Weekly WHO dose",
+                    titleKey: "Weekly WHO dose",
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.hasListening ? "\(Int((a.weeklyDose * 100).rounded()))%" : "—",
                     rightText: b.hasListening ? "\(Int((b.weeklyDose * 100).rounded()))%" : "—",
                     leftValue: a.hasListening ? Double(Int((a.weeklyDose * 100).rounded())) : 0,
@@ -628,12 +680,15 @@ struct PairComparisonView: View {
                 )
                 tapeDivider
                 tapeRow(
-                    title: "Ear Grade",
+                    titleKey: "Ear Grade",
                     subtitle: AppLanguage.current.text("Based on recent 30-day listening"),
+                    leftName: a.displayName,
+                    rightName: b.displayName,
                     leftText: a.grade.hasRecentData ? "\(a.grade.scoreText) · \(AppLanguage.current.text(a.grade.label))" : AppLanguage.current.text("UNGRADED"),
                     rightText: b.grade.hasRecentData ? "\(b.grade.scoreText) · \(AppLanguage.current.text(b.grade.label))" : AppLanguage.current.text("UNGRADED"),
                     leftValue: a.grade.hasRecentData ? a.grade.score : 0,
                     rightValue: b.grade.hasRecentData ? b.grade.score : 0,
+                    fixedScaleMax: 10,
                     leftColor: colorA,
                     rightColor: colorB
                 )
@@ -658,26 +713,35 @@ struct PairComparisonView: View {
     }
 
     private func tapeRow(
-        title: LocalizedStringKey,
+        titleKey: String,
         subtitle: String? = nil,
+        leftName: String,
+        rightName: String,
         leftText: String,
         rightText: String,
         leftValue: Double,
         rightValue: Double,
+        fixedScaleMax: Double? = nil,
         leftColor: Color,
         rightColor: Color,
         leftInk: Color? = nil,
         rightInk: Color? = nil
     ) -> some View {
-        let peak = max(leftValue, rightValue)
-        let leftFrac = peak > 0 ? min(1, max(0, leftValue / peak)) : 0
-        let rightFrac = peak > 0 ? min(1, max(0, rightValue / peak)) : 0
+        let scaleMax = fixedScaleMax ?? max(leftValue, rightValue)
+        let leftFrac = scaleMax > 0 ? min(1, max(0, leftValue / scaleMax)) : 0
+        let rightFrac = scaleMax > 0 ? min(1, max(0, rightValue / scaleMax)) : 0
         let isAX = dynamicTypeSize.isAccessibilitySize
+        let spokenTitle = AppLanguage.current.text(titleKey)
+        let spokenSummary: String = if let subtitle {
+            "\(spokenTitle): \(leftName) \(leftText), \(rightName) \(rightText). \(subtitle)"
+        } else {
+            "\(spokenTitle): \(leftName) \(leftText), \(rightName) \(rightText)"
+        }
 
         return VStack(alignment: .leading, spacing: 7) {
             if isAX {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
+                    Text(LocalizedStringKey(titleKey))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.secondaryText)
                     HStack {
@@ -705,7 +769,7 @@ struct PairComparisonView: View {
                         .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Text(title)
+                    Text(LocalizedStringKey(titleKey))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
@@ -758,7 +822,8 @@ struct PairComparisonView: View {
                     .frame(maxWidth: .infinity, alignment: isAX ? .leading : .center)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenSummary)
     }
 
     private func sideMarker(side: PairComparison.Side, color: Color) -> some View {

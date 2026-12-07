@@ -362,6 +362,7 @@ struct CollectionView: View {
             PairComparisonView(
                 cards: comparableCards,
                 isSampleData: isSampleData,
+                librarySyncToken: librarySyncToken,
                 dossierForCard: dossierForCard
             )
             .presentationDragIndicator(.visible)

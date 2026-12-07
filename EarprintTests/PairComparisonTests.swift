@@ -81,9 +81,9 @@ final class PairComparisonTests: XCTestCase {
                 WearSession(start: date(2026, 6, day, hour: 18), minutes: 45, averageDecibels: 74, peakDecibels: 79, isEstimated: false),
             ]
         }
-        // Late-night pair: 23:00 wears (60m each, 62 dB)
+        // Late-night pair: after-midnight 01:00 wears (60m each, 62 dB) verifying 22:00–04:00 midnight wrap.
         let nightSessions = (1...5).map { day in
-            WearSession(start: date(2026, 6, day, hour: 23), minutes: 60, averageDecibels: 62, peakDecibels: 66, isEstimated: false)
+            WearSession(start: date(2026, 6, day, hour: 1), minutes: 60, averageDecibels: 62, peakDecibels: 66, isEstimated: false)
         }
 
         let cardA = makeCard(id: "a", nickname: "AirPods Pro", model: "AirPods Pro 2")
@@ -105,6 +105,59 @@ final class PairComparisonTests: XCTestCase {
         XCTAssertEqual(comparison.second.activeDays, 5)
         XCTAssertTrue(comparison.roleSplit.headline.contains("AirPods Pro"))
         XCTAssertTrue(comparison.roleSplit.headline.contains("AirPods Max"))
+    }
+
+    func testUniformDayClassifiesAsAllDayNotLateNight() {
+        let now = date(2026, 6, 15, hour: 23, minute: 59)
+        // One 30m session in every single hour of the day (uniform 24h distribution).
+        let uniformSessions = (0..<24).map { hour in
+            WearSession(start: date(2026, 6, 10, hour: hour), minutes: 30, averageDecibels: 66, peakDecibels: 70, isEstimated: false)
+        }
+        // Early-morning 05:00 listening should NOT be classified as late-night (night band is 22:00–04:00).
+        let earlyMorningSessions = [
+            WearSession(start: date(2026, 6, 10, hour: 5), minutes: 35, averageDecibels: 66, peakDecibels: 70, isEstimated: false)
+        ]
+
+        let cardA = makeCard(id: "u", nickname: "All Day", model: "AirPods Pro 2")
+        let cardB = makeCard(id: "e", nickname: "Early", model: "AirPods 4", modelKey: .airpods4)
+        let dossierA = makeDossier(id: "u", nickname: "All Day", model: "AirPods Pro 2", sessions: uniformSessions, now: now)
+        let dossierB = makeDossier(id: "e", nickname: "Early", model: "AirPods 4", sessions: earlyMorningSessions, now: now)
+
+        let comparison = PairComparison(
+            firstCard: cardA, firstName: "All Day", firstDossier: dossierA,
+            secondCard: cardB, secondName: "Early", secondDossier: dossierB,
+            period: .all
+        )
+        XCTAssertEqual(comparison.first.role, .allDay)
+        XCTAssertEqual(comparison.second.role, .allDay)
+    }
+
+    func testPeakCombinedHourWeightsAbsoluteMinutesNotSparseShares() {
+        let now = date(2026, 6, 20, hour: 20)
+        // Heavy pair: 300 minutes split across 09:00 (200m) and 14:00 (100m).
+        let heavySessions = [
+            WearSession(start: date(2026, 6, 10, hour: 9), minutes: 60, averageDecibels: 68, peakDecibels: 72, isEstimated: false),
+            WearSession(start: date(2026, 6, 11, hour: 9), minutes: 60, averageDecibels: 68, peakDecibels: 72, isEstimated: false),
+            WearSession(start: date(2026, 6, 12, hour: 9), minutes: 80, averageDecibels: 68, peakDecibels: 72, isEstimated: false),
+            WearSession(start: date(2026, 6, 13, hour: 14), minutes: 100, averageDecibels: 68, peakDecibels: 72, isEstimated: false),
+        ]
+        // Sparse pair: single 5-minute session at 03:00 (100% of its own share, but only 5 minutes).
+        let sparseSessions = [
+            WearSession(start: date(2026, 6, 14, hour: 3), minutes: 5, averageDecibels: 64, peakDecibels: 66, isEstimated: false)
+        ]
+
+        let cardA = makeCard(id: "heavy", nickname: "Daily", model: "AirPods Pro 2")
+        let cardB = makeCard(id: "sparse", nickname: "Spare", model: "AirPods 4", modelKey: .airpods4)
+        let dossierA = makeDossier(id: "heavy", nickname: "Daily", model: "AirPods Pro 2", sessions: heavySessions, now: now)
+        let dossierB = makeDossier(id: "sparse", nickname: "Spare", model: "AirPods 4", sessions: sparseSessions, now: now)
+
+        let comparison = PairComparison(
+            firstCard: cardA, firstName: "Daily", firstDossier: dossierA,
+            secondCard: cardB, secondName: "Spare", secondDossier: dossierB,
+            period: .all
+        )
+        // Combined absolute peak must be 09:00 (180m in the 09:00 hour bin), not 03:00 (5m).
+        XCTAssertEqual(comparison.defaultHighlightedHour, 9)
     }
 
     func testDetectsDeskFocusVsQuickWearsAndNormalizesImbalancedHours() {
@@ -139,7 +192,7 @@ final class PairComparisonTests: XCTestCase {
         XCTAssertEqual(comparison.second.activeDays, 1)
     }
 
-    func testHandlesEmptyPeriodAndRetiredPairGracefully() {
+    func testHandlesOneEmptyAndBothEmptyPeriodsGracefully() {
         let now = date(2026, 6, 20, hour: 20)
         let oldSessions = [
             WearSession(start: date(2026, 2, 10, hour: 9), minutes: 40, averageDecibels: 70, peakDecibels: 75, isEstimated: false)
@@ -168,6 +221,18 @@ final class PairComparisonTests: XCTestCase {
         XCTAssertTrue(weekly.second.grade.hasRecentData)
         XCTAssertEqual(weekly.defaultHighlightedHour, 9)
 
+        // Both pairs empty in `.week`: no peak hour, no dB delta, no overlap.
+        let bothEmpty = PairComparison(
+            firstCard: cardOld, firstName: "AirPods 4", firstDossier: dossierOld,
+            secondCard: cardNew, secondName: "AirPods Pro", secondDossier: dossierOld,
+            period: .week
+        )
+        XCTAssertNil(bothEmpty.defaultHighlightedHour)
+        XCTAssertNil(bothEmpty.decibelDelta)
+        XCTAssertNil(bothEmpty.roleSplit.rhythmOverlap)
+        XCTAssertEqual(bothEmpty.first.role, .quietPeriod)
+        XCTAssertEqual(bothEmpty.second.role, .quietPeriod)
+
         let allTime = PairComparison(
             firstCard: cardOld, firstName: "AirPods 4", firstDossier: dossierOld,
             secondCard: cardNew, secondName: "AirPods Pro", secondDossier: dossierNew,
@@ -177,7 +242,7 @@ final class PairComparisonTests: XCTestCase {
         XCTAssertEqual(allTime.roleSplit.rhythmOverlap ?? 0, 1.0, accuracy: 0.001)
     }
 
-    func testDisplayNamesDisambiguatesDuplicateNicknamesAndIdenticalModels() {
+    func testDisplayNamesDisambiguatesDuplicateNicknamesAndSampleData() {
         let unique = makeCard(id: "u", nickname: "Studio Max", model: "AirPods Max", serial: 1, modelKey: .airpodsMax)
         let dupModelA = makeCard(id: "a", nickname: "My AirPods", model: "AirPods Pro 2", serial: 1, modelKey: .airpodsPro)
         let dupModelB = makeCard(id: "b", nickname: "My AirPods", model: "AirPods 4", serial: 2, modelKey: .airpods4)
@@ -191,6 +256,11 @@ final class PairComparisonTests: XCTestCase {
         XCTAssertNotEqual(names["c"], names["d"])
         XCTAssertTrue(names["c"]?.contains("#3") == true)
         XCTAssertTrue(names["d"]?.contains("#4") == true)
+
+        let sampleNames = PairComparison.displayNames(for: [unique, sameModelA, sameModelB], isSampleData: true)
+        XCTAssertEqual(sampleNames["u"], "AirPods Max")
+        XCTAssertTrue(sampleNames["c"]?.contains("#3") == true)
+        XCTAssertTrue(sampleNames["d"]?.contains("#4") == true)
     }
 
     func testUnmodeledGenericPairBuildsDossierForComparison() throws {
