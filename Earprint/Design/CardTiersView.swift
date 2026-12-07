@@ -62,12 +62,17 @@ struct CardTierBinderSummary: Equatable {
 struct CardTiersView: View {
     var ownedCards: [HeadphoneCard] = []
     var showsDoneButton = false
+    var isSampleData = false
+    var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
+    var preloadedDossiers: [String: DeviceDossier]? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.locale) private var locale
+    @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
     @State private var inspectedTier: Rarity?
     @State private var selectedCardID: String? = nil
+    @State private var resolvedDossiers: [String: DeviceDossier] = [:]
 
     private let columns = [
         GridItem(.flexible(), spacing: 10),
@@ -123,6 +128,19 @@ struct CardTiersView: View {
                         binderCard(summary, selectedTier: selectedTier)
                     }
                 }
+
+                if !activeDossiersByCardID.isEmpty {
+                    let sealSummaries = CollectorSealEvaluator.evaluateCollection(
+                        cards: ownedCards,
+                        dossiersByCardID: activeDossiersByCardID,
+                        selectedCardID: selectedCard?.id
+                    )
+                    BinderCollectorSealsSection(
+                        summaries: sealSummaries,
+                        accent: DossierContrast.accentColor(rarity: selectedTier, proFoil: nil, colorScheme: colorScheme)
+                    )
+                    .padding(.top, 8)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -144,12 +162,45 @@ struct CardTiersView: View {
             if inspectedTier == nil {
                 inspectedTier = topCard?.rarity ?? .bronze
             }
+            refreshDossiers()
+        }
+        .onChange(of: dossierCacheKey) { _, _ in
+            refreshDossiers()
         }
         .onChange(of: selectedCardID) { _, _ in
             if let top = scopedCards.max(by: { $0.lifetimeMinutes < $1.lifetimeMinutes }) {
                 inspectedTier = top.rarity
             }
         }
+    }
+
+    private var activeDossiersByCardID: [String: DeviceDossier] {
+        if let preloadedDossiers { return preloadedDossiers }
+        return resolvedDossiers
+    }
+
+    private var dossierCacheKey: String {
+        let cardKey = ownedCards.map { "\($0.id):\($0.sessions):\(Int($0.lifetimeMinutes))" }.joined(separator: "|")
+        let retireKey = ownedCards.map { card in
+            let r = lifecycleStore?.retirement(for: card)
+            return "\(card.id):\(r?.retiredAt.timeIntervalSince1970 ?? 0)"
+        }.joined(separator: "|")
+        return "\(isSampleData)|\(cardKey)|\(retireKey)"
+    }
+
+    private func refreshDossiers() {
+        guard preloadedDossiers == nil else { return }
+        var map: [String: DeviceDossier] = [:]
+        map.reserveCapacity(ownedCards.count)
+        for card in ownedCards {
+            let retirement = lifecycleStore?.retirement(for: card)
+            if let dossier = dossierForCard?(card, retirement) {
+                map[card.id] = dossier
+            } else if isSampleData {
+                map[card.id] = DeviceDossier.sample(for: card, retirement: retirement)
+            }
+        }
+        resolvedDossiers = map
     }
 
     // MARK: - Device Filter Bar

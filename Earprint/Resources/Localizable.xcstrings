@@ -10888,6 +10888,216 @@
           }
         }
       }
+    },
+    "Guardian of Quiet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静谧守护者"
+          }
+        }
+      }
+    },
+    "Whisper Collector": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻语收藏家"
+          }
+        }
+      }
+    },
+    "Marathoner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "马拉松听众"
+          }
+        }
+      }
+    },
+    "Steady Rhythm": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稳定节律"
+          }
+        }
+      }
+    },
+    "365-Day Club": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "365 天俱乐部"
+          }
+        }
+      }
+    },
+    "4 straight weeks < 50% WHO": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续 4 周低于 50% WHO 预算"
+          }
+        }
+      }
+    },
+    "100h+ at ≤ 65 dB(A)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ 65 dB(A) 满 100 小时"
+          }
+        }
+      }
+    },
+    "4h+ single session": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单次连续佩戴满 4 小时"
+          }
+        }
+      }
+    },
+    "20h+ late night (22–04)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深夜（22–04）满 20 小时"
+          }
+        }
+      }
+    },
+    "14-day listening streak": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续 14 天保持聆听记录"
+          }
+        }
+      }
+    },
+    "365 active listening days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累计 365 个活跃聆听日"
+          }
+        }
+      }
+    },
+    "%1$lld/%2$lld wks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld 周"
+          }
+        }
+      }
+    },
+    "%1$lld/%2$lldh": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld 时"
+          }
+        }
+      }
+    },
+    "0m / 4h": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0分 / 4时"
+          }
+        }
+      }
+    },
+    "%@ / 4h": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 4时"
+          }
+        }
+      }
+    },
+    "%1$lld/%2$lldd": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld 天"
+          }
+        }
+      }
+    },
+    "Collector Seals": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏印章"
+          }
+        }
+      }
+    },
+    "COLLECTOR SEALS": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏印章"
+          }
+        }
+      }
+    },
+    "%1$lld of %2$lld earned": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已获得 %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Earned": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已获得"
+          }
+        }
+      }
+    },
+    "In progress": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进行中"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

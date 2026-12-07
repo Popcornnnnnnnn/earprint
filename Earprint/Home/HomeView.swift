@@ -309,7 +309,12 @@ struct HomeView: View {
             // Wrap in NavigationStack so "Card Tiers" title & "Done" button render
             // cleanly when opened from Rings (`accessibility.md › Mobility`).
             NavigationStack {
-                CardTiersView(ownedCards: cards, showsDoneButton: true)
+                CardTiersView(
+                    ownedCards: cards,
+                    showsDoneButton: true,
+                    isSampleData: isSampleData,
+                    dossierForCard: dossierForCard
+                )
             }
             .presentationDragIndicator(.visible)
         }

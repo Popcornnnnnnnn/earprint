@@ -257,6 +257,7 @@ struct DeviceDossier: Identifiable {
     let nightShare: Double
     let grade: EarGrade
     let milestones: [DossierMilestone]
+    let collectorSeals: [CollectorSealEvaluation]
     let careerRows: [CareerRow]
     /// Cached 28-day × 24-hour listening grid ending on `calendar.startOfDay(for: now)` so vaulted glyphs reflect the archived cutoff without rebuilding per tilt frame.
     let recentFourWeekGrid: ListeningGrid
@@ -362,6 +363,13 @@ struct DeviceDossier: Identifiable {
             bestDay: best,
             pace: monthStats.dailyAverage,
             retirement: retirement,
+            now: effectiveNow,
+            calendar: effectiveCalendar
+        )
+        self.collectorSeals = CollectorSealEvaluator.evaluate(
+            days: days,
+            sessions: sortedSessions,
+            longestSession: longest,
             now: effectiveNow,
             calendar: effectiveCalendar
         )

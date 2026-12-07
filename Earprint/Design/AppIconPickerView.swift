@@ -359,6 +359,8 @@ struct SettingsView: View {
     let ownedCards: [HeadphoneCard]
     let archiveCards: [HeadphoneCard]
     let hiddenGenericCards: [HeadphoneCard]
+    var isSampleData: Bool = false
+    var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
 
@@ -384,6 +386,8 @@ struct SettingsView: View {
         ownedCards: [HeadphoneCard] = [],
         archiveCards: [HeadphoneCard]? = nil,
         hiddenGenericCards: [HeadphoneCard] = [],
+        isSampleData: Bool = false,
+        dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil,
         openIconPicker: Bool = false,
         onConnectHealth: (() -> Void)? = nil,
         onPreviewFirstLaunch: (() -> Void)? = nil
@@ -391,6 +395,8 @@ struct SettingsView: View {
         self.ownedCards = ownedCards
         self.archiveCards = archiveCards ?? ownedCards
         self.hiddenGenericCards = hiddenGenericCards
+        self.isSampleData = isSampleData
+        self.dossierForCard = dossierForCard
         self.onConnectHealth = onConnectHealth
         self.onPreviewFirstLaunch = onPreviewFirstLaunch
         _path = State(initialValue: openIconPicker ? [.appIcon] : [])
@@ -598,7 +604,11 @@ struct SettingsView: View {
                 case .modelGallery:
                     ModelGalleryView(ownedCards: ownedCards)
                 case .cardTiers:
-                    CardTiersView(ownedCards: ownedCards)
+                    CardTiersView(
+                        ownedCards: ownedCards,
+                        isSampleData: isSampleData,
+                        dossierForCard: dossierForCard
+                    )
                 case .tipJar:
                     if let proStore {
                         TipJarView(store: proStore)

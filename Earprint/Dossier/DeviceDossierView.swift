@@ -377,6 +377,12 @@ struct DeviceDossierView: View {
                 .dossierTile()
                 .id("grade")
 
+            DossierCollectorSealsCard(
+                evaluations: dossier.collectorSeals,
+                calendar: dossier.calendar
+            )
+            .id("seals")
+
             TechnicalDetailsCard(
                 dossier: dossier,
                 showsHealthProvenance: includesHealthDetails || isDemo,
