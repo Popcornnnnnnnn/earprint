@@ -28,6 +28,7 @@ struct GradingSlab: View {
     var onInspectGrade: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.proAccess) private var proAccess
     @Environment(SlabCustomizationStore.self) private var customizationStore: SlabCustomizationStore?
@@ -137,7 +138,7 @@ struct GradingSlab: View {
                     .minimumScaleFactor(0.85)
                 Spacer(minLength: 1)
                 VStack(alignment: .leading, spacing: 1.5) {
-                    Text(verbatim: AppLanguage.current.text(rarity.displayName).uppercased())
+                    Text(verbatim: AppLanguage.systemResolved(preferredLanguages: [locale.identifier]).text(rarity.displayName).uppercased())
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)

@@ -11,6 +11,7 @@ struct DossierShareOptions: Equatable, Hashable {
         var showAverageLevel = true
         var showFirstWear = true
         var showTierSummary = true
+        var showCostPerHour = true
 
         static let `default` = Simple()
 
@@ -86,6 +87,7 @@ struct DossierShareOptions: Equatable, Hashable {
         var showCoverStats = true
         var showFirstWear = true
         var showHardwareID = true
+        var showCostPerHour = true
 
         // Rhythm sections
         var showPeriodSummary = true
