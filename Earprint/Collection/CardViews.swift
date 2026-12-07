@@ -551,25 +551,24 @@ struct CardHorizontalFront: View {
                         .lineLimit(1)
                         .padding(.top, 2)
 
-                    HStack(spacing: 6) {
-                        Text("\(card.sessions) wears")
+                    Group {
                         if let retirement {
                             if !card.firstMet.isEmpty {
-                                Text("·")
-                                Text("\(card.firstMet) – \(retirement.formattedRetiredDate)")
+                                Text("\(card.sessions) wears") + Text(" · ") + Text("\(card.firstMet) – \(retirement.formattedRetiredDate)")
                             } else {
-                                Text("·")
-                                Text("Vaulted \(retirement.formattedRetiredDate)")
+                                Text("\(card.sessions) wears") + Text(" · ") + Text("Vaulted \(retirement.formattedRetiredDate)")
                             }
                         } else if !card.firstMet.isEmpty {
-                            Text("·")
-                            Text("since \(card.firstMet)")
+                            Text("\(card.sessions) wears") + Text(" · ") + Text("since \(card.firstMet)")
+                        } else {
+                            Text("\(card.sessions) wears")
                         }
                     }
                     .font(.system(size: min(metaSize, 17), weight: .semibold))
                     .opacity(0.88)
                     .lineLimit(isAX ? 2 : 1)
                     .minimumScaleFactor(0.75)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

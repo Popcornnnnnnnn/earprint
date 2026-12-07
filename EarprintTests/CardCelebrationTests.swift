@@ -211,6 +211,7 @@ final class CardCelebrationTests: XCTestCase {
                 case "light":
                     XCTAssertTrue(joined.contains("TIER UP"), "Expected TIER UP, got: \(lines)")
                     XCTAssertTrue(joined.contains("DEEP COBALT"), "Expected DEEP COBALT pill, got: \(lines)")
+                    XCTAssertTrue(joined.contains("2026.01.01"), "Expected untruncated card footer date, got: \(lines)")
                     XCTAssertTrue(joined.contains("View Card"), "Expected View Card CTA, got: \(lines)")
                 case "zh":
                     XCTAssertTrue(joined.contains("稀有度晋升"), "Expected zh-Hans eyebrow, got: \(lines)")

@@ -95,7 +95,9 @@ struct CardCelebrationSheet: View {
     }
 
     private func subtitleText(for celebration: CardCelebration, card: HeadphoneCard) -> String {
-        let time = celebration.lifetimeMinutes.minutesText(in: resolvedLanguage)
+        let time = celebration.lifetimeMinutes
+            .minutesText(in: resolvedLanguage)
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
         switch celebration.kind {
         case .minted:
             return resolvedLanguage.text("%1$@ joined your Collection with %2$@ recorded.", card.nickname, time)
@@ -147,9 +149,10 @@ struct CardCelebrationSheet: View {
 
                             CardHorizontalFront(
                                 card: card,
-                                tilt: revealed ? CGSize(width: 0.18, height: -0.10) : .zero,
+                                tilt: CGSize(width: 0.18, height: -0.10),
                                 colorOption: colorForCard?(card)
                             )
+                            .transaction { $0.animation = nil }
                             .overlay {
                                 if !reduceMotion {
                                     GeometryReader { geo in
