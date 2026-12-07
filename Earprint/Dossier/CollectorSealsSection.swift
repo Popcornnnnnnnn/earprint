@@ -198,6 +198,7 @@ private struct CollectorSealTile: View {
     let resolvedLanguage: AppLanguage
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let accent = model.kind.accent(for: colorScheme)
@@ -223,9 +224,11 @@ private struct CollectorSealTile: View {
 
         let borderColor: Color = {
             if model.isUnlocked {
-                return accent.opacity(isLight ? 0.34 : 0.42)
+                return accent.opacity(isLight ? 0.78 : 0.52)
             } else {
-                return model.useElevatedCanvas ? Theme.hairline : DossierPalette.hairline
+                return isLight
+                    ? Color.black.opacity(0.40)
+                    : Color.white.opacity(0.26)
             }
         }()
 
@@ -295,7 +298,7 @@ private struct CollectorSealTile: View {
                         let clamped = min(max(model.progress, 0), 1)
                         ZStack(alignment: .leading) {
                             Capsule()
-                                .fill(isLight ? Color.black.opacity(0.08) : Color.white.opacity(0.10))
+                                .fill(isLight ? Color.black.opacity(0.42) : Color.white.opacity(0.36))
                             if clamped > 0 {
                                 Capsule()
                                     .fill(accent.opacity(isLight ? 0.82 : 0.88))
@@ -315,7 +318,12 @@ private struct CollectorSealTile: View {
             }
         }
         .padding(13)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: dynamicTypeSize.isAccessibilitySize ? nil : 164,
+            maxHeight: .infinity,
+            alignment: .topLeading
+        )
         .background {
             if model.isUnlocked && model.useElevatedCanvas {
                 shape.fill(cardFill)
@@ -324,7 +332,7 @@ private struct CollectorSealTile: View {
                 shape.fill(cardFill)
             }
         }
-        .overlay(shape.strokeBorder(borderColor, lineWidth: model.isUnlocked ? 1.25 : 0.9))
+        .overlay(shape.strokeBorder(borderColor, lineWidth: model.isUnlocked ? 1.35 : 1.0))
         .shadow(
             color: (model.useElevatedCanvas && isLight) ? Theme.cardShadow.opacity(0.55) : .clear,
             radius: 6,

@@ -10939,22 +10939,12 @@
         }
       }
     },
-    "4 straight weeks < 50% WHO": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "连续 4 周低于 50% WHO 预算"
-          }
-        }
-      }
-    },
     "100h+ at ≤ 65 dB(A)": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "≤ 65 dB(A) 满 100 小时"
+            "value": "≤ 65 dB(A) 满 100 小时"
           }
         }
       }
@@ -10974,7 +10964,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "深夜（22–04）满 20 小时"
+            "value": "深夜 22–04 满 20 小时"
           }
         }
       }
@@ -11014,7 +11004,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld/%2$lld 时"
+            "value": "%1$lld/%2$lld 小时"
           }
         }
       }
@@ -11024,7 +11014,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "0分 / 4时"
+            "value": "0分 / 4小时"
           }
         }
       }
@@ -11034,7 +11024,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 4时"
+            "value": "%@ / 4小时"
           }
         }
       }
@@ -11095,6 +11085,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "进行中"
+          }
+        }
+      }
+    },
+    "4 straight weeks < 50% WHO": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续 4 周低于 50% WHO 预算"
+          }
+        }
+      }
+    },
+    "%1$@/%2$lldh": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@/%2$lld 小时"
           }
         }
       }

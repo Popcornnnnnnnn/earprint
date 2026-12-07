@@ -360,6 +360,7 @@ struct SettingsView: View {
     let archiveCards: [HeadphoneCard]
     let hiddenGenericCards: [HeadphoneCard]
     var isSampleData: Bool = false
+    var librarySyncToken: Date? = nil
     var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
@@ -387,6 +388,7 @@ struct SettingsView: View {
         archiveCards: [HeadphoneCard]? = nil,
         hiddenGenericCards: [HeadphoneCard] = [],
         isSampleData: Bool = false,
+        librarySyncToken: Date? = nil,
         dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil,
         openIconPicker: Bool = false,
         onConnectHealth: (() -> Void)? = nil,
@@ -396,6 +398,7 @@ struct SettingsView: View {
         self.archiveCards = archiveCards ?? ownedCards
         self.hiddenGenericCards = hiddenGenericCards
         self.isSampleData = isSampleData
+        self.librarySyncToken = librarySyncToken
         self.dossierForCard = dossierForCard
         self.onConnectHealth = onConnectHealth
         self.onPreviewFirstLaunch = onPreviewFirstLaunch
@@ -607,6 +610,7 @@ struct SettingsView: View {
                     CardTiersView(
                         ownedCards: ownedCards,
                         isSampleData: isSampleData,
+                        librarySyncToken: librarySyncToken,
                         dossierForCard: dossierForCard
                     )
                 case .tipJar:

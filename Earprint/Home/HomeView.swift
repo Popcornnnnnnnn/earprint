@@ -313,6 +313,7 @@ struct HomeView: View {
                     ownedCards: cards,
                     showsDoneButton: true,
                     isSampleData: isSampleData,
+                    librarySyncToken: lastSynced,
                     dossierForCard: dossierForCard
                 )
             }

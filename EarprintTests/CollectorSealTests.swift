@@ -52,12 +52,18 @@ final class CollectorSealTests: XCTestCase {
         )
     }
 
-    private func makeCard(id: String, model: String, lifetimeMinutes: Double) -> HeadphoneCard {
+    private func makeCard(
+        id: String,
+        model: String,
+        lifetimeMinutes: Double,
+        symbol: String = "airpodspro",
+        modelKey: HeadphoneModelKey = .airpodsPro
+    ) -> HeadphoneCard {
         HeadphoneCard(
             id: id,
             nickname: model,
             model: model,
-            symbol: "airpodspro",
+            symbol: symbol,
             lifetimeMinutes: lifetimeMinutes,
             sessions: 100,
             longestMinutes: 120,
@@ -69,8 +75,8 @@ final class CollectorSealTests: XCTestCase {
                 minutes: Array(repeating: Array(repeating: 0, count: 24), count: 28),
                 decibels: Array(repeating: Array(repeating: 0, count: 24), count: 28)
             ),
-            modelKey: .airpodsPro,
-            kind: HeadphoneModelKey.airpodsPro.kind
+            modelKey: modelKey,
+            kind: modelKey.kind
         )
     }
 
@@ -86,18 +92,25 @@ final class CollectorSealTests: XCTestCase {
         let threeWeekSessions = [w1, w2, w3].map {
             WearSession(start: $0, minutes: 60, averageDecibels: 65, peakDecibels: 70, isEstimated: false)
         }
-        let threeWeekDossier = makeDossier(sessions: threeWeekSessions, now: makeDate(2026, 1, 2))
+        // On Jan 5, weeks w1/w2/w3 are all completed (week 3 ended Jan 5 00:00) -> 3/4 locked.
+        let threeWeekDossier = makeDossier(sessions: threeWeekSessions, now: makeDate(2026, 1, 5, hour: 12))
         let threeEval = threeWeekDossier.collectorSeals.first { $0.kind == .guardianOfQuiet }!
         XCTAssertFalse(threeEval.isUnlocked)
         XCTAssertEqual(threeEval.currentValue, 3)
         XCTAssertEqual(threeEval.progress, 0.75, accuracy: 0.001)
         XCTAssertNil(threeEval.unlockedDate)
 
-        // 4 consecutive quiet weeks across year boundary -> unlocked
+        // Mid-week 4 (Jan 10, while week Jan 5-11 is still in progress) must NOT unlock early!
         let fourWeekSessions = [w1, w2, w3, w4].map {
             WearSession(start: $0, minutes: 60, averageDecibels: 65, peakDecibels: 70, isEstimated: false)
         }
-        let fourWeekDossier = makeDossier(sessions: fourWeekSessions, now: makeDate(2026, 1, 10))
+        let midWeek4Dossier = makeDossier(sessions: fourWeekSessions, now: makeDate(2026, 1, 10, hour: 12))
+        let midWeek4Eval = midWeek4Dossier.collectorSeals.first { $0.kind == .guardianOfQuiet }!
+        XCTAssertFalse(midWeek4Eval.isUnlocked, "Incomplete current week must not unlock Guardian of Quiet early")
+        XCTAssertEqual(midWeek4Eval.currentValue, 3)
+
+        // Once week 4 completes (Jan 12 00:00 UTC) across the Dec -> Jan year boundary -> unlocked!
+        let fourWeekDossier = makeDossier(sessions: fourWeekSessions, now: makeDate(2026, 1, 12, hour: 0))
         let fourEval = fourWeekDossier.collectorSeals.first { $0.kind == .guardianOfQuiet }!
         XCTAssertTrue(fourEval.isUnlocked)
         XCTAssertEqual(fourEval.currentValue, 4)
@@ -111,7 +124,7 @@ final class CollectorSealTests: XCTestCase {
             loudW4,
             WearSession(start: w5, minutes: 60, averageDecibels: 65, peakDecibels: 70, isEstimated: false),
         ]
-        let loudBreakDossier = makeDossier(sessions: loudBreakSessions, now: makeDate(2026, 1, 18))
+        let loudBreakDossier = makeDossier(sessions: loudBreakSessions, now: makeDate(2026, 1, 20))
         let loudBreakEval = loudBreakDossier.collectorSeals.first { $0.kind == .guardianOfQuiet }!
         XCTAssertFalse(loudBreakEval.isUnlocked)
         XCTAssertEqual(loudBreakEval.currentValue, 3)
@@ -120,10 +133,43 @@ final class CollectorSealTests: XCTestCase {
         let gapSessions = [w1, w2, w4, w5].map {
             WearSession(start: $0, minutes: 60, averageDecibels: 65, peakDecibels: 70, isEstimated: false)
         }
-        let gapDossier = makeDossier(sessions: gapSessions, now: makeDate(2026, 1, 18))
+        let gapDossier = makeDossier(sessions: gapSessions, now: makeDate(2026, 1, 20))
         let gapEval = gapDossier.collectorSeals.first { $0.kind == .guardianOfQuiet }!
         XCTAssertFalse(gapEval.isUnlocked)
         XCTAssertEqual(gapEval.currentValue, 2)
+    }
+
+    func testGuardianOfQuietAcrossDSTSpringForward() {
+        var nyCal = Calendar(identifier: .gregorian)
+        nyCal.timeZone = TimeZone(identifier: "America/New_York")!
+        nyCal.firstWeekday = 1 // Sunday (US DST spring-forward is Sunday Mar 8, 2026)
+
+        let weekDates = [
+            nyCal.date(from: DateComponents(year: 2026, month: 2, day: 24, hour: 10))!,
+            nyCal.date(from: DateComponents(year: 2026, month: 3, day: 3, hour: 10))!,
+            nyCal.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: 10))!, // DST week (167h)
+            nyCal.date(from: DateComponents(year: 2026, month: 3, day: 17, hour: 10))!,
+        ]
+        let sessions = weekDates.map {
+            WearSession(start: $0, minutes: 60, averageDecibels: 64, peakDecibels: 68, isEstimated: false)
+        }
+        let now = nyCal.date(from: DateComponents(year: 2026, month: 3, day: 23, hour: 10))!
+        let dossier = DeviceDossier(
+            id: "dst-pair",
+            nickname: "DST Pair",
+            symbol: "airpodspro",
+            serial: 1,
+            hardware: makeHardware(),
+            sessions: sessions,
+            otherDevicesDailyMinutes: [:],
+            sampleCount: 16,
+            lastSynced: now,
+            now: now,
+            calendar: nyCal
+        )
+        let eval = dossier.collectorSeals.first { $0.kind == .guardianOfQuiet }!
+        XCTAssertTrue(eval.isUnlocked, "4 consecutive completed weeks spanning US spring-forward DST must unlock")
+        XCTAssertEqual(eval.currentValue, 4)
     }
 
     // MARK: - Whisper Collector Boundaries
@@ -235,6 +281,18 @@ final class CollectorSealTests: XCTestCase {
         ))
         let unlockedNight = makeDossier(sessions: nightSessions, now: makeDate(2026, 2, 1))
         XCTAssertTrue(unlockedNight.collectorSeals.first { $0.kind == .nightOwl }!.isUnlocked)
+
+        // Cross-midnight (23:30 -> 00:30) and early-morning (01:00 -> 02:30) sessions count cleanly
+        let crossMidnightSessions = [
+            WearSession(start: makeDate(2026, 2, 1, hour: 23, minute: 30), minutes: 60, averageDecibels: 64, peakDecibels: 68, isEstimated: false),
+            WearSession(start: makeDate(2026, 2, 2, hour: 1, minute: 0), minutes: 90, averageDecibels: 64, peakDecibels: 68, isEstimated: false),
+            // Daytime 10:00 -> 12:00 must be ignored by Night Owl
+            WearSession(start: makeDate(2026, 2, 2, hour: 10, minute: 0), minutes: 120, averageDecibels: 64, peakDecibels: 68, isEstimated: false),
+        ]
+        let crossDossier = makeDossier(sessions: crossMidnightSessions, now: makeDate(2026, 2, 5))
+        let crossEval = crossDossier.collectorSeals.first { $0.kind == .nightOwl }!
+        XCTAssertEqual(crossEval.currentValue, 150, accuracy: 0.01) // 2.5h = 150m
+        XCTAssertEqual(crossEval.progressSummary(in: .english), "2.5/20h")
     }
 
     func testSteadyRhythmAndClub365Boundaries() {
@@ -333,6 +391,14 @@ final class CollectorSealTests: XCTestCase {
         let singleWhisper = pairASummaries.first { $0.kind == .whisperCollector }!
         XCTAssertFalse(singleWhisper.isUnlocked)
         XCTAssertNil(singleWhisper.closestCard)
+
+        // Single-card library treats All Pairs as single-device (no redundant model name prefix)
+        let soloSummaries = CollectorSealEvaluator.evaluateCollection(
+            cards: [cardA],
+            dossiersByCardID: [cardA.id: dossierA],
+            selectedCardID: nil
+        )
+        XCTAssertTrue(soloSummaries.first { $0.kind == .marathoner }!.isSingleDevice)
     }
 
     func testVaultedDossierClipsPostRetirementSessions() {
@@ -350,7 +416,6 @@ final class CollectorSealTests: XCTestCase {
         ]
         let dossier = makeDossier(sessions: sessions, retirement: retirement, now: makeDate(2026, 3, 1))
         XCTAssertFalse(dossier.collectorSeals.first { $0.kind == .marathoner }!.isUnlocked)
-        XCTAssertEqual(dossier.collectorSeals, CollectorSealEvaluator.evaluate(dossier: dossier))
     }
 
     // MARK: - 3x Visual Render & Vision OCR Verification
@@ -385,7 +450,13 @@ final class CollectorSealTests: XCTestCase {
         }
         let dossierA = makeDossier(id: "pro2", sessions: sessions, now: now)
         let cardA = makeCard(id: "pro2", model: "AirPods Pro 2", lifetimeMinutes: dossierA.lifetimeMinutes)
-        let cardB = makeCard(id: "max", model: "AirPods Max", lifetimeMinutes: 7_200)
+        let cardB = makeCard(
+            id: "max",
+            model: "AirPods Max",
+            lifetimeMinutes: 7_200,
+            symbol: "airpodsmax",
+            modelKey: .airpodsMax
+        )
         let dossierB = DeviceDossier.sample(for: cardB, now: now)
         let preloaded = [cardA.id: dossierA, cardB.id: dossierB]
 

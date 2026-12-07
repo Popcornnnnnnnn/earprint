@@ -36,7 +36,7 @@ enum CollectorSealKind: String, CaseIterable, Identifiable, Hashable, Sendable {
 
     var requirementKey: String {
         switch self {
-        case .guardianOfQuiet: "4 straight weeks < 50% WHO"
+        case .guardianOfQuiet: "4 straight weeks <\u{00A0}50% WHO"
         case .whisperCollector: "100h+ at ≤ 65 dB(A)"
         case .marathoner: "4h+ single session"
         case .nightOwl: "20h+ late night (22–04)"
@@ -88,8 +88,15 @@ struct CollectorSealEvaluation: Identifiable, Hashable, Sendable {
             }
             return language.text("%@ / 4h", mins.minutesText(in: language))
         case .nightOwl:
-            let hours = Int((currentValue / 60).rounded(.down))
-            return language.text("%1$lld/%2$lldh", min(hours, Int(CollectorSealKind.nightOwlHoursTarget)), Int(CollectorSealKind.nightOwlHoursTarget))
+            let clampedMinutes = min(currentValue, CollectorSealKind.nightOwlMinutesTarget)
+            let tenths = Int(floor((clampedMinutes / 60.0) * 10.0))
+            let targetHours = Int(CollectorSealKind.nightOwlHoursTarget)
+            if tenths % 10 == 0 {
+                return language.text("%1$lld/%2$lldh", tenths / 10, targetHours)
+            } else {
+                let formatted = String(format: "%.1f", Double(tenths) / 10.0)
+                return language.text("%1$@/%2$lldh", formatted, targetHours)
+            }
         case .steadyRhythm:
             let count = Int(currentValue.rounded(.down))
             return language.text("%1$lld/%2$lldd", min(count, CollectorSealKind.steadyStreakDaysTarget), CollectorSealKind.steadyStreakDaysTarget)
@@ -175,21 +182,33 @@ enum CollectorSealEvaluator {
         dossiersByCardID: [String: DeviceDossier],
         selectedCardID: String?
     ) -> [CollectorSealBinderSummary] {
-        let isSingleDevice: Bool
+        let evalMap = dossiersByCardID.mapValues(\.collectorSeals)
+        return evaluateCollection(
+            cards: cards,
+            evaluationsByCardID: evalMap,
+            selectedCardID: selectedCardID
+        )
+    }
+
+    /// Evaluates Collector Seals across a collection from precomputed per-card evaluations.
+    static func evaluateCollection(
+        cards: [HeadphoneCard],
+        evaluationsByCardID: [String: [CollectorSealEvaluation]],
+        selectedCardID: String?
+    ) -> [CollectorSealBinderSummary] {
         let scopedCards: [HeadphoneCard]
         if let selectedCardID, let match = cards.first(where: { $0.matches(id: selectedCardID) }) {
             scopedCards = [match]
-            isSingleDevice = true
         } else {
             scopedCards = cards
-            isSingleDevice = false
         }
+        let isSingleDevice = scopedCards.count == 1
 
         var evaluationsByCard: [(card: HeadphoneCard, evals: [CollectorSealKind: CollectorSealEvaluation])] = []
         evaluationsByCard.reserveCapacity(scopedCards.count)
         for card in scopedCards {
-            guard let dossier = dossiersByCardID[card.id] else { continue }
-            let map = Dictionary(uniqueKeysWithValues: dossier.collectorSeals.map { ($0.kind, $0) })
+            guard let list = evaluationsByCardID[card.id] else { continue }
+            let map = Dictionary(uniqueKeysWithValues: list.map { ($0.kind, $0) })
             evaluationsByCard.append((card, map))
         }
 
@@ -202,10 +221,18 @@ enum CollectorSealEvaluator {
                 guard let eval = entry.evals[kind] else { continue }
                 if eval.isUnlocked {
                     unlockedEntries.append((entry.card, eval))
-                } else if let currentBest = bestLockedEval {
-                    if eval.progress > currentBest.progress
-                        || (eval.progress == currentBest.progress && eval.currentValue > currentBest.currentValue)
-                        || (eval.progress == currentBest.progress && eval.currentValue == currentBest.currentValue && entry.card.lifetimeMinutes > (bestLockedCard?.lifetimeMinutes ?? 0)) {
+                } else if let currentBest = bestLockedEval, let currentBestCard = bestLockedCard {
+                    let isBetter: Bool
+                    if eval.progress != currentBest.progress {
+                        isBetter = eval.progress > currentBest.progress
+                    } else if eval.currentValue != currentBest.currentValue {
+                        isBetter = eval.currentValue > currentBest.currentValue
+                    } else if entry.card.lifetimeMinutes != currentBestCard.lifetimeMinutes {
+                        isBetter = entry.card.lifetimeMinutes > currentBestCard.lifetimeMinutes
+                    } else {
+                        isBetter = entry.card.id < currentBestCard.id
+                    }
+                    if isBetter {
                         bestLockedEval = eval
                         bestLockedCard = entry.card
                     }
@@ -243,17 +270,22 @@ enum CollectorSealEvaluator {
 
     // MARK: - Individual Seal Evaluators
 
-    /// 4 consecutive active calendar weeks each strictly under 50% of the WHO weekly budget.
+    /// 4 consecutive completed active calendar weeks each strictly under 50% of the WHO weekly budget.
+    /// In-progress weeks (`weekEnd > now`) are excluded so the seal cannot unlock mid-week and later un-earn.
     private static func evaluateGuardianOfQuiet(days: [DayStat], now: Date, calendar: Calendar) -> CollectorSealEvaluation {
         let target = CollectorSealKind.quietWeeksTarget
         guard !days.isEmpty else {
             return emptyEvaluation(for: .guardianOfQuiet)
         }
 
-        var weekTotals: [Date: (minutes: Double, energy: Double, lastActiveDay: Date)] = [:]
+        var weekTotals: [Date: (minutes: Double, energy: Double, weekEnd: Date, lastActiveDay: Date)] = [:]
         for day in days where day.minutes > 0 {
-            let weekStart = calendar.dateInterval(of: .weekOfYear, for: day.date)?.start ?? day.date
-            var existing = weekTotals[weekStart] ?? (0, 0, day.date)
+            let interval = calendar.dateInterval(of: .weekOfYear, for: day.date)
+            let weekStart = interval?.start ?? day.date
+            let weekEnd = interval?.end ?? calendar.date(byAdding: .day, value: 7, to: weekStart) ?? day.date
+            // Exclude incomplete current calendar weeks so weekly dose is final and monotonic.
+            guard weekEnd <= now else { continue }
+            var existing = weekTotals[weekStart] ?? (0, 0, weekEnd, day.date)
             existing.minutes += day.minutes
             existing.energy += day.energy
             if day.date > existing.lastActiveDay {

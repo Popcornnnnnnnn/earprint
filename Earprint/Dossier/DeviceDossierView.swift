@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Caches generated sample dossiers so SwiftUI parent re-evaluations never regenerate sessions synchronously.
 @MainActor
-private enum DossierSampleCache {
+enum DossierSampleCache {
     private struct Key: Hashable {
         let id: String
         let minutes: Int
@@ -10,12 +10,18 @@ private enum DossierSampleCache {
         let firstMet: String
         let lastUsed: String
         let isDemo: Bool
+        let retirement: DeviceRetirement?
         let dayStart: TimeInterval
     }
 
     private static var entries: [Key: DeviceDossier] = [:]
 
-    static func dossier(for card: HeadphoneCard, isDemo: Bool, referenceDate: Date) -> DeviceDossier {
+    static func dossier(
+        for card: HeadphoneCard,
+        isDemo: Bool,
+        referenceDate: Date,
+        retirement: DeviceRetirement? = nil
+    ) -> DeviceDossier {
         let key = Key(
             id: card.id,
             minutes: Int(card.lifetimeMinutes.rounded()),
@@ -23,11 +29,12 @@ private enum DossierSampleCache {
             firstMet: card.firstMet,
             lastUsed: card.lastUsed,
             isDemo: isDemo,
+            retirement: retirement,
             dayStart: Calendar.current.startOfDay(for: referenceDate).timeIntervalSince1970
         )
         if let cached = entries[key] { return cached }
         if entries.count > 12 { entries.removeAll(keepingCapacity: true) }
-        let built = DeviceDossier.sample(for: card, now: referenceDate)
+        let built = DeviceDossier.sample(for: card, retirement: retirement, now: referenceDate)
         entries[key] = built
         return built
     }

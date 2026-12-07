@@ -364,6 +364,7 @@ struct CollectionView: View {
                     ownedCards: cards,
                     showsDoneButton: true,
                     isSampleData: isSampleData,
+                    librarySyncToken: librarySyncToken,
                     dossierForCard: dossierForCard
                 )
             }
@@ -412,6 +413,7 @@ struct CollectionView: View {
                 archiveCards: archiveCards,
                 hiddenGenericCards: hiddenGenericCards,
                 isSampleData: isSampleData,
+                librarySyncToken: librarySyncToken,
                 dossierForCard: dossierForCard,
                 openIconPicker: openIconPicker,
                 onConnectHealth: onConnectHealth,
