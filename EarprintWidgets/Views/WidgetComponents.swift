@@ -6,8 +6,9 @@ import SwiftUI
 enum WidgetPalette {
     static let base = Color(red: 0.05, green: 0.05, blue: 0.08)
     static let baseDeep = Color(red: 0.02, green: 0.02, blue: 0.04)
-    static let secondary = Color.white.opacity(0.58)
-    static let tertiary = Color.white.opacity(0.36)
+    static let secondary = Color.white.opacity(0.72)
+    // Raised from 0.36 (3.29:1) to #8C90A0 (6.10:1 on WidgetPalette.base) per `accessibility.md › Vision`.
+    static let tertiary = Color(red: 0.549, green: 0.565, blue: 0.627)
     static let track = Color.white.opacity(0.08)
 }
 
@@ -177,9 +178,9 @@ struct LockedCardSlot: View {
             .overlay {
                 VStack(spacing: 3) {
                     Image(systemName: "lock.fill").font(.system(size: 12))
-                    Text("Next pair").font(.system(size: 8, weight: .semibold))
+                    Text("Next pair").font(.system(size: 11, weight: .semibold))
                 }
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(WidgetPalette.tertiary)
             }
     }
 }
@@ -190,7 +191,7 @@ struct LevelDot: View {
     var showsValue = true
 
     var body: some View {
-        let color = decibels.map { Theme.levelColor(db: $0) } ?? WidgetPalette.tertiary
+        let color = decibels.map { Theme.levelColor(db: $0, colorScheme: .dark) } ?? WidgetPalette.tertiary
         HStack(spacing: 4) {
             Circle()
                 .fill(color)

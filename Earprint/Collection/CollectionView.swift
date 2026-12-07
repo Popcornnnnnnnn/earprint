@@ -96,6 +96,7 @@ struct CollectionView: View {
     @Environment(ActiveAudioRouteMonitor.self) private var routeMonitor: ActiveAudioRouteMonitor?
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .subheadline) private var collectionLinkIconWidth: CGFloat = 28
     @State private var space = LayoutSpace()
@@ -154,7 +155,18 @@ struct CollectionView: View {
         let hidesTabBar = selected != nil
         #endif
         return ZStack {
-            Theme.canvasElevated.ignoresSafeArea()
+            Theme.canvas.ignoresSafeArea()
+            RadialGradient(
+                colors: [
+                    (activeCards.first?.rarity.glow ?? Theme.quiet.color).opacity(0.08),
+                    .clear
+                ],
+                center: .top,
+                startRadius: 10,
+                endRadius: 340
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -225,7 +237,7 @@ struct CollectionView: View {
                         }
                     }
                     if !hiddenGenericCards.isEmpty {
-                        collectionLink("Other headphones", symbol: "headphones") {
+                        collectionLink("Other Headphones", symbol: "headphones") {
                             showGenericCards = true
                         }
                     }
@@ -236,6 +248,7 @@ struct CollectionView: View {
             .scrollIndicators(.hidden)
             .pauseMotionWhileScrolling("collection")
             .readLayoutSpace($space)
+            .accessibilityHidden(selected != nil || debugPreviewSelection != nil)
 
             if let selection = selected {
                 let liveCard = cards.first(where: { $0.matches(id: selection.id) }) ?? selection
@@ -399,11 +412,13 @@ struct CollectionView: View {
     private var header: some View {
         let total = cards.reduce(0) { $0 + $1.lifetimeMinutes }
         return HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("My headphones").font(.system(size: 30, weight: .heavy))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Collection")
+                    .font(.title.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
                 Group {
                     if cards.isEmpty {
-                        Text("Listening archive")
+                        Text("Listening Archive")
                     } else if !retiredCards.isEmpty {
                         Text("\(activeCards.count) active · \(retiredCards.count) vaulted · \(total.minutesText) together")
                     } else {
@@ -416,21 +431,24 @@ struct CollectionView: View {
             Spacer(minLength: 8)
             settingsButton
         }
-        .padding(.top, 12)
+        .padding(.top, 10)
     }
 
     private var settingsButton: some View {
         let button = Button {
             showSettings = true
         } label: {
-            Image(systemName: "gearshape")
-                .font(.system(size: 19, weight: .medium))
-                .frame(width: 44, height: 44)
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Theme.primaryText)
+                .frame(width: 40, height: 40)
                 .background(Theme.card, in: Circle())
-                .overlay(Circle().strokeBorder(Theme.cardStroke, lineWidth: 1))
+                .overlay(Circle().strokeBorder(Theme.controlStroke, lineWidth: 1))
                 .shadow(color: Theme.cardShadow, radius: 6, y: 2)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(EarprintPressStyle())
         .accessibilityLabel("Settings")
 
         #if DEBUG
@@ -457,7 +475,7 @@ struct CollectionView: View {
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(Theme.card, in: .rect(cornerRadius: 14))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.cardStroke, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -1289,6 +1307,7 @@ struct CardDetail: View {
     let close: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("cardDetail.hasSeenFlipHint") private var hasSeenFlipHint = false
@@ -1428,9 +1447,17 @@ struct CardDetail: View {
         let isLight = colorScheme == .light
         ZStack {
             ZStack {
-                Theme.detailBackdrop
+                // Clean blurred/opaque spotlight backdrop eliminates ghostly card
+                // bleed-through behind "Tap to flip" while honoring Reduce Transparency.
+                if reduceTransparency {
+                    Theme.canvas
+                } else {
+                    Rectangle()
+                        .fill(.regularMaterial)
+                        .overlay(Theme.canvas.opacity(isLight ? 0.72 : 0.76))
+                }
                 RadialGradient(
-                    colors: [card.rarity.glow.opacity(isLight ? 0.14 : 0.20), .clear],
+                    colors: [card.rarity.glow.opacity(isLight ? 0.16 : 0.22), .clear],
                     center: UnitPoint(x: 0.5, y: 0.42),
                     startRadius: 20,
                     endRadius: 340
@@ -1447,6 +1474,8 @@ struct CardDetail: View {
                 .scaleEffect(appeared ? 1 : 0.94)
                 .opacity(appeared ? 1 : 0)
         }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { dismissDetail() }
         .overlay(alignment: .topTrailing) {
             topCloseButton
         }
@@ -1561,16 +1590,22 @@ struct CardDetail: View {
     private var topCloseButton: some View {
         Button(action: dismissDetail) {
             Image(systemName: "xmark")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Theme.primaryText.opacity(0.9))
-                .frame(width: 36, height: 36)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.primaryText)
+                .frame(width: 40, height: 40)
+                .background {
+                    if reduceTransparency {
+                        Circle().fill(Theme.card)
+                    } else {
+                        Circle().fill(.ultraThinMaterial)
+                    }
+                }
+                .overlay(Circle().strokeBorder(Theme.controlStroke, lineWidth: 1))
                 .shadow(color: Theme.cardShadow, radius: 8, y: 4)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(EarprintPressStyle())
         .padding(.top, 10)
         .padding(.trailing, 14)
         .opacity(appeared ? 1 : 0)
@@ -2263,10 +2298,10 @@ struct CardDetail: View {
                 if availableColors.count > 1, let active = selectedColor {
                     colorToggleButton(active)
                 } else {
-                    Color.clear
+                    Color.clear.frame(height: 46)
                 }
             }
-            .frame(height: 46)
+            .frame(minHeight: 46)
             .allowsHitTesting(availableColors.count > 1)
             .overlay(alignment: .top) {
                 if showColorBar && availableColors.count > 1 {
@@ -2334,7 +2369,7 @@ struct CardDetail: View {
                                     .frame(width: 26, height: 26)
                                     .overlay(Circle().strokeBorder(Color.black.opacity(0.18), lineWidth: 0.9))
                             }
-                            .frame(width: 38, height: 38)
+                            .frame(width: 44, height: 44)
                             .contentShape(Circle())
                         }
                         .id(option.id)
@@ -2344,12 +2379,18 @@ struct CardDetail: View {
                     }
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.vertical, 4)
             }
             .scrollIndicators(.hidden)
             .fixedSize(horizontal: availableColors.count <= 6, vertical: true)
             .frame(maxWidth: maxWidth)
-            .background(.ultraThinMaterial, in: Capsule())
+            .background {
+                if reduceTransparency {
+                    Capsule().fill(Theme.card)
+                } else {
+                    Capsule().fill(.ultraThinMaterial)
+                }
+            }
             .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
             .onAppear {
                 if let activeID = selectedColor?.id {

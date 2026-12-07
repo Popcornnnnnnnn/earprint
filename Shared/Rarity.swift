@@ -316,7 +316,7 @@ enum ProFoilStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     var baseColors: [Color] {
         switch self {
         case .goldBullion:
-            [Self.color(0x9A621F), Self.color(0xFFE29B), Self.color(0xBF8634), Self.color(0x714617)]
+            [Self.color(0xA66E24), Self.color(0xFFE29B), Self.color(0xC9903B), Self.color(0xB57B2E)]
         case .obsidianPrism:
             [Self.color(0x0C101C), Self.color(0x35354E), Self.color(0x141B30), Self.color(0x060810)]
         case .sakuraPearl:
@@ -328,7 +328,7 @@ enum ProFoilStyle: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var ink: Color {
         switch self {
-        case .goldBullion: Self.color(0x241204)
+        case .goldBullion: Self.color(0x1E0E02)
         case .sakuraPearl: Self.color(0x351C30)
         case .obsidianPrism, .rawTitanium: .white
         }

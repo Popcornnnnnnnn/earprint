@@ -51,45 +51,46 @@ struct EarprintApp: App {
             #endif
 
             TabView(selection: $router.tab) {
-                CollectionView(
-                    cards: library.cards,
-                    isSampleData: library.isShowingSampleData,
-                    sampleBadgeText: library.sampleBadgeText,
-                    statusMessage: library.statusMessage,
-                    isLoading: library.isLoading,
-                    isActiveTab: router.tab == .collection,
-                    librarySyncToken: library.snapshot?.generatedAt,
-                    lineageDevices: library.snapshot?.devices ?? [],
-                    pairRecords: library.snapshot?.pairRecords ?? [:],
-                    hiddenGenericCards: library.hiddenGenericCards,
-                    archiveCards: library.archiveCards,
-                    onApplyPairGrouping: { await library.applyPairGrouping($0, lifecycle: lifecycleStore, colors: colorStore) },
-                    onConnectHealth: { Task { await library.connectAndSync() } },
-                    onPreviewFirstLaunch: previewFirstLaunch,
-                    dossierForCard: { card, retirement in library.dossier(for: card, retirement: retirement) }
-                )
-                .tabItem { Label("Collection", systemImage: "rectangle.stack") }
-                .tag(DeepLinkRouter.Tab.collection)
+                Tab("Collection", systemImage: "rectangle.stack.fill", value: DeepLinkRouter.Tab.collection) {
+                    CollectionView(
+                        cards: library.cards,
+                        isSampleData: library.isShowingSampleData,
+                        sampleBadgeText: library.sampleBadgeText,
+                        statusMessage: library.statusMessage,
+                        isLoading: library.isLoading,
+                        isActiveTab: router.tab == .collection,
+                        librarySyncToken: library.snapshot?.generatedAt,
+                        lineageDevices: library.snapshot?.devices ?? [],
+                        pairRecords: library.snapshot?.pairRecords ?? [:],
+                        hiddenGenericCards: library.hiddenGenericCards,
+                        archiveCards: library.archiveCards,
+                        onApplyPairGrouping: { await library.applyPairGrouping($0, lifecycle: lifecycleStore, colors: colorStore) },
+                        onConnectHealth: { Task { await library.connectAndSync() } },
+                        onPreviewFirstLaunch: previewFirstLaunch,
+                        dossierForCard: { card, retirement in library.dossier(for: card, retirement: retirement) }
+                    )
+                }
 
-                HomeView(
-                    summary: library.summary(forCardID: nil),
-                    primaryCard: library.cards.count == 1 ? library.cards.first : nil,
-                    cards: library.cards,
-                    hiddenGenericCards: library.hiddenGenericCards,
-                    archiveCards: library.archiveCards,
-                    summaryForCardID: { library.summary(forCardID: $0) },
-                    isSampleData: library.isShowingSampleData,
-                    isEmptyState: library.isShowingEmptyState,
-                    sampleBadgeText: library.sampleBadgeText,
-                    statusMessage: library.state == .idle ? nil : library.statusMessage,
-                    isLoading: library.isLoading,
-                    isActiveTab: router.tab == .rings,
-                    lastSynced: library.snapshot?.generatedAt,
-                    onConnectHealth: { Task { await library.connectAndSync() } }
-                )
-                .tabItem { Label("Rings", systemImage: "circle.hexagongrid") }
-                .tag(DeepLinkRouter.Tab.rings)
+                Tab("Rings", systemImage: "circle.hexagongrid.fill", value: DeepLinkRouter.Tab.rings) {
+                    HomeView(
+                        summary: library.summary(forCardID: nil),
+                        primaryCard: library.cards.count == 1 ? library.cards.first : nil,
+                        cards: library.cards,
+                        hiddenGenericCards: library.hiddenGenericCards,
+                        archiveCards: library.archiveCards,
+                        summaryForCardID: { library.summary(forCardID: $0) },
+                        isSampleData: library.isShowingSampleData,
+                        isEmptyState: library.isShowingEmptyState,
+                        sampleBadgeText: library.sampleBadgeText,
+                        statusMessage: library.state == .idle ? nil : library.statusMessage,
+                        isLoading: library.isLoading,
+                        isActiveTab: router.tab == .rings,
+                        lastSynced: library.snapshot?.generatedAt,
+                        onConnectHealth: { Task { await library.connectAndSync() } }
+                    )
+                }
             }
+            .tabViewStyle(.sidebarAdaptable)
             .environment(router)
             .environment(colorStore)
             .environment(routeMonitor)

@@ -10258,6 +10258,46 @@
           }
         }
       }
+    },
+    "Other Headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他耳机"
+          }
+        }
+      }
+    },
+    "Listening Archive": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聆听档案"
+          }
+        }
+      }
+    },
+    "Share Earprint": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享 Earprint"
+          }
+        }
+      }
+    },
+    "Dossier Section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "档案分页"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

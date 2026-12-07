@@ -93,7 +93,6 @@ struct DeviceDossierView: View {
     @State private var showMonthlyBreakdown = false
     @State private var showTechnicalDetails = false
     @State private var viewportWidth: CGFloat = 393
-    @Namespace private var tabNamespace
 
     private struct RefreshKey: Equatable {
         let cardID: String
@@ -442,9 +441,7 @@ struct DeviceDossierView: View {
     }
 
     private var topBar: some View {
-        let tabSelectionAccent = headerAccent
-
-        return VStack(spacing: 8) {
+        VStack(spacing: 8) {
             HStack(spacing: 12) {
                 HStack(spacing: 10) {
                     ZStack {
@@ -529,55 +526,22 @@ struct DeviceDossierView: View {
                 }
             }
 
-            let tabButtons = HStack(spacing: 0) {
+            // Native iOS segmented Picker replaces custom underline tabs (`layout.md › Visual hierarchy`)
+            // and removes the double-selector clash with PeriodSwitcher on the Activity tab.
+            Picker("Dossier Section", selection: $activeTab) {
                 ForEach(DossierTab.allCases) { tab in
-                    let isSelected = activeTab == tab
-                    Button {
-                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.24)) {
-                            activeTab = tab
-                        }
-                    } label: {
-                        Text(tab.title)
-                            .font(.subheadline.weight(isSelected ? .bold : .medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .foregroundStyle(isSelected ? DossierPalette.primaryText : DossierPalette.dim)
-                            .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 12 : 5)
-                            .frame(minHeight: 44)
-                            .overlay(alignment: .bottom) {
-                                if isSelected {
-                                    if reduceMotion {
-                                        Capsule()
-                                            .fill(tabSelectionAccent)
-                                            .frame(height: 2.5)
-                                    } else {
-                                        Capsule()
-                                            .fill(tabSelectionAccent)
-                                            .frame(height: 2.5)
-                                            .matchedGeometryEffect(id: "dossierTabUnderline", in: tabNamespace)
-                                    }
-                                }
-                            }
-                            .modifier(TabWidthModifier(isScrollableAX: dynamicTypeSize.isAccessibilitySize))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    Text(tab.title).tag(tab)
                 }
             }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.top, 2)
+            .padding(.bottom, 6)
             .sensoryFeedback(.selection, trigger: activeTab)
-
-            if dynamicTypeSize.isAccessibilitySize {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    tabButtons
-                }
-            } else {
-                tabButtons
-            }
         }
         .padding(.horizontal, 18)
         .padding(.top, 8)
-        .padding(.bottom, 0)
+        .padding(.bottom, 4)
         .background {
             Group {
                 if reduceTransparency {
@@ -585,16 +549,17 @@ struct DeviceDossierView: View {
                 } else {
                     Rectangle()
                         .fill(.ultraThinMaterial)
-                        .overlay(DossierPalette.ink.opacity(colorScheme == .light ? 0.72 : 0.68))
+                        .overlay(DossierPalette.ink.opacity(colorScheme == .light ? 0.72 : 0.78))
                 }
             }
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(DossierPalette.hairline)
                     .frame(height: 1)
-                    .opacity(isScrolled ? 1 : 0.70)
             }
             .ignoresSafeArea(edges: .top)
+            .opacity(isScrolled ? 1 : 0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isScrolled)
         }
     }
 
@@ -729,6 +694,8 @@ struct DeviceDossierView: View {
                 : AnyLayout(HStackLayout(spacing: 8))
 
             actionLayout {
+                // Primary slab interaction (`buttons.md`): Flip leads with prominent fill,
+                // Customize stays elevated secondary, and rare Vault sits quietly.
                 Button {
                     withAnimation(reduceMotion ? nil : .spring(response: 0.65, dampingFraction: 0.78)) {
                         slabFlipped.toggle()
@@ -739,12 +706,11 @@ struct DeviceDossierView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(DossierPalette.primaryText)
-                        .padding(.horizontal, 14)
+                        .foregroundStyle(Theme.invertedText)
+                        .padding(.horizontal, 16)
                         .padding(.vertical, 9)
                         .frame(maxWidth: stackActions ? .infinity : nil, minHeight: 44)
-                        .background(Theme.card, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Theme.controlStroke, lineWidth: 1))
+                        .background(Theme.invertedFill, in: Capsule())
                         .shadow(color: Theme.cardShadow, radius: 6, y: 2)
                 }
                 .buttonStyle(DossierIconPressStyle())
@@ -763,7 +729,7 @@ struct DeviceDossierView: View {
                         .frame(maxWidth: stackActions ? .infinity : nil, minHeight: 44)
                         .background(Theme.card, in: Capsule())
                         .overlay(Capsule().strokeBorder(Theme.controlStroke, lineWidth: 1))
-                        .shadow(color: Theme.cardShadow, radius: 6, y: 2)
+                        .shadow(color: Theme.cardShadow.opacity(0.6), radius: 4, y: 1.5)
                 }
                 .buttonStyle(DossierIconPressStyle())
 
@@ -775,22 +741,21 @@ struct DeviceDossierView: View {
                             dossier.isRetired ? "Vaulted" : "Vault",
                             systemImage: dossier.isRetired ? "archivebox.fill" : "archivebox"
                         )
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(dossier.isRetired ? headerAccent : DossierPalette.primaryText)
+                        .foregroundStyle(dossier.isRetired ? headerAccent : Theme.secondaryText)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 9)
                         .frame(maxWidth: stackActions ? .infinity : nil, minHeight: 44)
-                        .background(Theme.card, in: Capsule())
+                        .background(Theme.surfaceFill, in: Capsule())
                         .overlay(
                             Capsule().strokeBorder(
-                                dossier.isRetired ? headerAccent.opacity(0.60) : Theme.controlStroke,
+                                dossier.isRetired ? headerAccent.opacity(0.55) : Theme.hairline,
                                 lineWidth: 1
                             )
                         )
-                        .shadow(color: Theme.cardShadow, radius: 6, y: 2)
                     }
                     .buttonStyle(DossierIconPressStyle())
                 }
@@ -1830,18 +1795,6 @@ struct MilestoneTimelineCard: View {
         case .longest, .bestDay: return Theme.trophyGold
         case .retired: return DossierPalette.dim
         case .upcoming, .minted, .tier, .hours: return accent
-        }
-    }
-}
-
-private struct TabWidthModifier: ViewModifier {
-    let isScrollableAX: Bool
-
-    func body(content: Content) -> some View {
-        if isScrollableAX {
-            content.fixedSize(horizontal: true, vertical: false)
-        } else {
-            content.frame(maxWidth: .infinity)
         }
     }
 }

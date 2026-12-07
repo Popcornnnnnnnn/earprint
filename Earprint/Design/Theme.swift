@@ -31,73 +31,113 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 }
 
 extension Color {
-    /// Dynamic Light/Dark color resolved cleanly against SwiftUI's environment trait collection.
-    static func adaptive(light: UIColor, dark: UIColor) -> Color {
+    /// Dynamic Light/Dark color resolved cleanly against SwiftUI's environment trait collection,
+    /// including Increased Contrast variants (`color.md › Best practices`).
+    static func adaptive(
+        light: UIColor,
+        dark: UIColor,
+        lightHighContrast: UIColor? = nil,
+        darkHighContrast: UIColor? = nil
+    ) -> Color {
         Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? dark : light
+            let highContrast = traits.accessibilityContrast == .high
+            if traits.userInterfaceStyle == .dark {
+                return highContrast ? (darkHighContrast ?? dark) : dark
+            } else {
+                return highContrast ? (lightHighContrast ?? light) : light
+            }
         })
     }
 }
 
+/// Shared tactile press feedback for custom Earprint buttons (`buttons.md › Best practices`).
+struct EarprintPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .opacity(configuration.isPressed ? 0.86 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+    }
+}
+
 enum Theme {
+    // Cool archival paper (Light: #ECEEF3) / anodized obsidian (Dark: #08090E)
+    // so elevated cards and 3D foil objects lift cleanly off the canvas.
     static let canvas = Color.adaptive(
-        light: UIColor(red: 0.938, green: 0.944, blue: 0.960, alpha: 1),
-        dark: UIColor(red: 0.035, green: 0.035, blue: 0.055, alpha: 1)
+        light: UIColor(red: 0.925, green: 0.933, blue: 0.953, alpha: 1),
+        dark: UIColor(red: 0.031, green: 0.035, blue: 0.055, alpha: 1),
+        lightHighContrast: UIColor(red: 0.894, green: 0.906, blue: 0.933, alpha: 1),
+        darkHighContrast: .black
     )
-    static let canvasElevated = Color.adaptive(
-        light: UIColor(red: 0.952, green: 0.957, blue: 0.970, alpha: 1),
-        dark: UIColor(red: 0.050, green: 0.050, blue: 0.070, alpha: 1)
-    )
+    static let canvasElevated = canvas
     static let background = LinearGradient(
-        colors: [canvas, canvasElevated],
+        colors: [canvas, canvas],
         startPoint: .top,
         endPoint: .bottom
     )
     static let card = Color.adaptive(
         light: .white,
-        dark: UIColor(red: 0.102, green: 0.106, blue: 0.140, alpha: 1)
+        dark: UIColor(red: 0.086, green: 0.094, blue: 0.133, alpha: 1),
+        darkHighContrast: UIColor(red: 0.110, green: 0.122, blue: 0.173, alpha: 1)
     )
     static let cardStroke = Color.adaptive(
-        light: UIColor.black.withAlphaComponent(0.085),
-        dark: UIColor.white.withAlphaComponent(0.105)
+        light: UIColor.black.withAlphaComponent(0.06),
+        dark: UIColor.white.withAlphaComponent(0.11),
+        lightHighContrast: UIColor.black.withAlphaComponent(0.28),
+        darkHighContrast: UIColor.white.withAlphaComponent(0.32)
     )
     static let cardShadow = Color.adaptive(
-        light: UIColor.black.withAlphaComponent(0.085),
-        dark: UIColor.black.withAlphaComponent(0.36)
+        light: UIColor.black.withAlphaComponent(0.065),
+        dark: UIColor.black.withAlphaComponent(0.38)
     )
     static let artworkWellLightTop = Color(red: 0.34, green: 0.38, blue: 0.45)
     static let artworkWellLightBottom = Color(red: 0.24, green: 0.27, blue: 0.34)
     static let primaryText = Color.adaptive(
-        light: UIColor(red: 0.075, green: 0.080, blue: 0.110, alpha: 1),
-        dark: .white
+        light: UIColor(red: 0.071, green: 0.075, blue: 0.106, alpha: 1),
+        dark: UIColor(red: 0.961, green: 0.969, blue: 0.980, alpha: 1),
+        lightHighContrast: .black,
+        darkHighContrast: .white
     )
+    // Solid semantic inks (>= 8.3:1 on card in Light & Dark) instead of alpha-black washes.
     static let secondaryText = Color.adaptive(
-        light: UIColor(red: 0.075, green: 0.080, blue: 0.110, alpha: 0.68),
-        dark: UIColor.white.withAlphaComponent(0.68)
+        light: UIColor(red: 0.290, green: 0.302, blue: 0.349, alpha: 1),
+        dark: UIColor(red: 0.682, green: 0.698, blue: 0.761, alpha: 1),
+        lightHighContrast: UIColor(red: 0.180, green: 0.188, blue: 0.227, alpha: 1),
+        darkHighContrast: UIColor(red: 0.831, green: 0.847, blue: 0.902, alpha: 1)
     )
     static let tertiaryText = Color.adaptive(
-        light: UIColor(red: 0.075, green: 0.080, blue: 0.110, alpha: 0.63),
-        dark: UIColor.white.withAlphaComponent(0.54)
+        light: UIColor(red: 0.361, green: 0.376, blue: 0.439, alpha: 1),
+        dark: UIColor(red: 0.557, green: 0.576, blue: 0.651, alpha: 1),
+        lightHighContrast: UIColor(red: 0.243, green: 0.255, blue: 0.314, alpha: 1),
+        darkHighContrast: UIColor(red: 0.737, green: 0.757, blue: 0.831, alpha: 1)
     )
     static let surfaceFill = Color.adaptive(
         light: UIColor.black.withAlphaComponent(0.05),
-        dark: UIColor.white.withAlphaComponent(0.07)
+        dark: UIColor.white.withAlphaComponent(0.07),
+        lightHighContrast: UIColor.black.withAlphaComponent(0.09),
+        darkHighContrast: UIColor.white.withAlphaComponent(0.13)
     )
     static let surfaceFillStrong = Color.adaptive(
-        light: UIColor.black.withAlphaComponent(0.09),
-        dark: UIColor.white.withAlphaComponent(0.12)
+        light: UIColor.black.withAlphaComponent(0.085),
+        dark: UIColor.white.withAlphaComponent(0.12),
+        lightHighContrast: UIColor.black.withAlphaComponent(0.14),
+        darkHighContrast: UIColor.white.withAlphaComponent(0.20)
     )
     static let hairline = Color.adaptive(
-        light: UIColor.black.withAlphaComponent(0.085),
-        dark: UIColor.white.withAlphaComponent(0.10)
+        light: UIColor.black.withAlphaComponent(0.08),
+        dark: UIColor.white.withAlphaComponent(0.10),
+        lightHighContrast: UIColor.black.withAlphaComponent(0.26),
+        darkHighContrast: UIColor.white.withAlphaComponent(0.28)
     )
     static let controlStroke = Color.adaptive(
-        light: UIColor.black.withAlphaComponent(0.13),
-        dark: UIColor.white.withAlphaComponent(0.16)
+        light: UIColor.black.withAlphaComponent(0.12),
+        dark: UIColor.white.withAlphaComponent(0.16),
+        lightHighContrast: UIColor.black.withAlphaComponent(0.32),
+        darkHighContrast: UIColor.white.withAlphaComponent(0.34)
     )
     static let detailBackdrop = Color.adaptive(
-        light: UIColor(red: 0.945, green: 0.950, blue: 0.965, alpha: 0.96),
-        dark: UIColor(red: 0.030, green: 0.030, blue: 0.050, alpha: 0.94)
+        light: UIColor(red: 0.925, green: 0.933, blue: 0.953, alpha: 0.92),
+        dark: UIColor(red: 0.031, green: 0.035, blue: 0.055, alpha: 0.90)
     )
     static let invertedFill = Color.adaptive(
         light: UIColor(red: 0.090, green: 0.095, blue: 0.125, alpha: 1),
@@ -230,17 +270,33 @@ struct ElevatedCardSurface: ViewModifier {
             .background(
                 shape.fill(Theme.card)
                     .shadow(
-                        color: isLight ? Theme.cardShadow : .black.opacity(0.24),
-                        radius: isLight ? 10 : 12,
-                        y: isLight ? 3.5 : 6
+                        color: isLight ? Theme.cardShadow : .black.opacity(0.28),
+                        radius: isLight ? 14 : 14,
+                        y: isLight ? 5 : 6
                     )
                     .shadow(
                         color: isLight ? Color.black.opacity(0.035) : .clear,
-                        radius: 1.5,
+                        radius: 2,
                         y: 1
                     )
             )
-            .overlay(shape.strokeBorder(strokeColor ?? Theme.cardStroke, lineWidth: 1))
+            .overlay {
+                if let strokeColor {
+                    shape.strokeBorder(strokeColor, lineWidth: 1)
+                } else if isLight {
+                    shape.strokeBorder(Theme.cardStroke, lineWidth: 1)
+                } else {
+                    // Top-lit machined rim in Dark Mode gives anodized panel depth.
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.16), .white.opacity(0.08), .white.opacity(0.04)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+                }
+            }
     }
 }
 

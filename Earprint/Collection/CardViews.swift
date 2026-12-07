@@ -271,17 +271,19 @@ struct FoilSurface: View {
             .blendMode(.overlay)
         }
 
-        // Subtle contrast veil so white typography stays legible over every gradient stop.
+        // Contrast veil calibrated so white typography clears >= 4.5:1 across
+        // bright upper/mid MeshGradient highlights (`accessibility.md › Vision`).
         LinearGradient(
             stops: rarity == .holo
                 ? [
-                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.11).opacity(0.18), location: 0.0),
-                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.11).opacity(0.26), location: 0.45),
-                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.11).opacity(0.38), location: 1.0)
+                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.11).opacity(0.24), location: 0.0),
+                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.11).opacity(0.32), location: 0.48),
+                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.11).opacity(0.46), location: 1.0)
                 ]
                 : [
-                    .init(color: .clear, location: 0.30),
-                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.09).opacity(0.38), location: 1.0)
+                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.09).opacity(0.10), location: 0.0),
+                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.09).opacity(0.22), location: 0.45),
+                    .init(color: Color(red: 0.03, green: 0.04, blue: 0.09).opacity(0.45), location: 1.0)
                 ],
             startPoint: .top,
             endPoint: .bottom
@@ -294,7 +296,7 @@ struct TierBadgePill: View {
     let title: LocalizedStringKey
     var ink: Color = .white
     var isHolo: Bool = false
-    var fontSize: CGFloat = 10.5
+    var fontSize: CGFloat = 11
     var tracking: CGFloat = 1.4
     var horizontalPadding: CGFloat = 9
     var verticalPadding: CGFloat = 4
@@ -410,13 +412,14 @@ struct CardSpecularBorder: View {
     }
 }
 
-/// Subtle LED-style green indicator shown quietly on a card when that pair is currently connected/worn.
+/// LED-style indicator with a contrasting halo ring so it stays visible over Light cards & bright foils.
 struct ActiveWearDot: View {
     var body: some View {
         Circle()
-            .fill(Color(red: 0.20, green: 0.84, blue: 0.44))
-            .frame(width: 7, height: 7)
-            .shadow(color: Color(red: 0.20, green: 0.84, blue: 0.44).opacity(0.65), radius: 3.5)
+            .fill(Color(red: 0.16, green: 0.78, blue: 0.40))
+            .frame(width: 8, height: 8)
+            .overlay(Circle().strokeBorder(Color.black.opacity(0.28), lineWidth: 1))
+            .shadow(color: Color(red: 0.16, green: 0.78, blue: 0.40).opacity(0.55), radius: 3.5)
             .accessibilityLabel("Currently connected")
     }
 }
@@ -476,9 +479,9 @@ private struct VaultedCardBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "archivebox.fill")
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(size: 10, weight: .bold))
             Text("VAULTED")
-                .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                .font(.system(size: 11, weight: .heavy, design: .rounded))
                 .tracking(0.8)
         }
         .lineLimit(1)
@@ -502,19 +505,24 @@ struct CardHorizontalFront: View {
     var retirement: DeviceRetirement? = nil
 
     @Environment(\.proAccess) private var proAccess
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SlabCustomizationStore.self) private var customizationStore: SlabCustomizationStore?
+    @ScaledMetric(relativeTo: .headline) private var modelSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .largeTitle) private var hoursSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .caption) private var metaSize: CGFloat = 12
 
     var body: some View {
         let foil = proFoil ?? (proAccess.isUnlocked(.foilShaders)
             ? (customizationStore ?? .shared).customization(for: card.id).proFoil : nil)
         let ink = foil?.ink ?? card.rarity.ink
+        let isAX = dynamicTypeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 TierBadgePill(
                     title: LocalizedStringKey(card.rarity.title),
                     ink: ink,
                     isHolo: foil == nil && card.rarity == .holo,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     tracking: 1.4
                 )
                 Spacer()
@@ -525,15 +533,19 @@ struct CardHorizontalFront: View {
                 }
             }
 
-            HStack(alignment: .bottom, spacing: 10) {
+            let contentLayout = isAX
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
+
+            contentLayout {
                 VStack(alignment: .leading, spacing: 0) {
-                    Spacer(minLength: 8)
+                    if !isAX { Spacer(minLength: 8) }
                     Text(card.model)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.system(size: min(modelSize, 24), weight: .bold))
                         .lineLimit(2)
 
                     Text(card.lifetimeMinutes.minutesText)
-                        .font(.system(size: 38, weight: .black, design: .rounded))
+                        .font(.system(size: min(hoursSize, 46), weight: .black, design: .rounded))
                         .monospacedDigit()
                         .minimumScaleFactor(0.75)
                         .lineLimit(1)
@@ -554,25 +566,35 @@ struct CardHorizontalFront: View {
                             Text("since \(card.firstMet)")
                         }
                     }
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .opacity(0.76)
-                    .lineLimit(1)
+                    .font(.system(size: min(metaSize, 17), weight: .semibold))
+                    .opacity(0.88)
+                    .lineLimit(isAX ? 2 : 1)
                     .minimumScaleFactor(0.75)
                     .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .offset(x: tilt.width * 2.5, y: tilt.height * 1.8)
 
-                HeadphoneArtwork(card: card, colorOption: colorOption, showsChargingCase: false)
-                    .frame(width: 120, height: 120)
-                    .offset(x: -tilt.width * 7, y: -tilt.height * 5)
+                ZStack(alignment: .bottom) {
+                    // Soft grounding contact shadow under the product render so white AirPods pop on bright foil.
+                    Ellipse()
+                        .fill(Color.black.opacity(0.28))
+                        .frame(width: 78, height: 14)
+                        .blur(radius: 8)
+                        .offset(y: 4)
+                        .accessibilityHidden(true)
+
+                    HeadphoneArtwork(card: card, colorOption: colorOption, showsChargingCase: false)
+                        .frame(width: 120, height: 120)
+                }
+                .offset(x: -tilt.width * 7, y: -tilt.height * 5)
             }
         }
         .foregroundStyle(ink)
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
-        .frame(height: 188)
+        .frame(minHeight: 188)
         .background(FoilSurface(rarity: card.rarity, tilt: tilt, proFoil: foil))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(

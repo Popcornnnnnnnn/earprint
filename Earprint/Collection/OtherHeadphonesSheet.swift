@@ -27,7 +27,7 @@ struct OtherHeadphonesSheet: View {
                     Text("These headphones are tracked in Rings. A dedicated 3D model is required for a Collection card.")
                 }
             }
-            .navigationTitle("Other headphones")
+            .navigationTitle("Other Headphones")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

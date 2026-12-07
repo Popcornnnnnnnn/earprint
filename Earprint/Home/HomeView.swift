@@ -234,6 +234,7 @@ struct HomeView: View {
         .foregroundStyle(Theme.primaryText)
         .sheet(isPresented: $showShare) {
             ShareSheet(summary: currentSummary, primaryCard: currentCard, colorOption: currentColor)
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showPairPicker) {
             let allMinutes = resolveSummary(for: nil).lifetimeMinutes
@@ -274,7 +275,12 @@ struct HomeView: View {
                                 && wrappedContent == nil && loadedWrappedRevision != wrappedInput.revision)
         }
         .sheet(isPresented: $showTiers) {
-            CardTiersView(ownedCards: cards, showsDoneButton: true)
+            // Wrap in NavigationStack so "Card Tiers" title & "Done" button render
+            // cleanly when opened from Rings (`accessibility.md › Mobility`).
+            NavigationStack {
+                CardTiersView(ownedCards: cards, showsDoneButton: true)
+            }
+            .presentationDragIndicator(.visible)
         }
         .onAppear {
             if router?.pendingWrapped == true {
@@ -512,7 +518,7 @@ struct HomeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(RingsControlPressStyle())
-                .accessibilityLabel("Share my Earprint")
+                .accessibilityLabel("Share Earprint")
             }
 
             if canSelectPair {

@@ -10,7 +10,8 @@ struct LiveActivityLockScreenView: View {
 
     var body: some View {
         let hasReading = state.decibels > 0
-        let color = hasReading ? Theme.levelColor(db: state.decibels) : Theme.quiet.color
+        // Live Activity sits on an always-dark tint/Dynamic Island surface (`live-activities.md`).
+        let color = hasReading ? Theme.levelColor(db: state.decibels, colorScheme: .dark) : Theme.quiet.color
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 ListeningBadge(symbol: attributes.deviceSymbol, color: color, size: 46)
@@ -62,7 +63,7 @@ struct DecibelReadout: View {
 
     var body: some View {
         let hasReading = decibels > 0
-        let color = hasReading ? Theme.levelColor(db: decibels) : WidgetPalette.secondary
+        let color = hasReading ? Theme.levelColor(db: decibels, colorScheme: .dark) : WidgetPalette.secondary
         VStack(alignment: .trailing, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 if hasReading {
@@ -92,7 +93,7 @@ struct RestCountdown: View {
     var staticProgress: Double? = nil
 
     var body: some View {
-        let color = state.decibels > 0 ? Theme.levelColor(db: state.decibels) : Theme.quiet.color
+        let color = state.decibels > 0 ? Theme.levelColor(db: state.decibels, colorScheme: .dark) : Theme.quiet.color
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
                 Image(systemName: "cup.and.saucer.fill")
@@ -136,7 +137,7 @@ struct IslandCompactLeading: View {
     var body: some View {
         Image(systemName: attributes.deviceSymbol)
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(Theme.levelColor(db: state.decibels))
+            .foregroundStyle(state.decibels > 0 ? Theme.levelColor(db: state.decibels, colorScheme: .dark) : Theme.quiet.color)
     }
 }
 
@@ -150,7 +151,7 @@ struct IslandCompactTrailing: View {
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .multilineTextAlignment(.trailing)
-            .foregroundStyle(Theme.levelColor(db: state.decibels))
+            .foregroundStyle(state.decibels > 0 ? Theme.levelColor(db: state.decibels, colorScheme: .dark) : Theme.quiet.color)
             .frame(minWidth: 44, maxWidth: 68, alignment: .trailing)
     }
 }
