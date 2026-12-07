@@ -226,7 +226,7 @@ struct CustomizeSlabSheet: View {
                         withAnimation(.snappy(duration: 0.2)) {
                             priceInput = ""
                             hasPurchaseDate = false
-                            purchaseDateDraft = dossier.firstWear ?? Date()
+                            purchaseDateDraft = min(dossier.firstWear ?? Date(), Date())
                         }
                     }
                     .font(.caption.weight(.bold))

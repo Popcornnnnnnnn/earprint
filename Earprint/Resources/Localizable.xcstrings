@@ -11348,6 +11348,16 @@
           }
         }
       }
+    },
+    "Title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
