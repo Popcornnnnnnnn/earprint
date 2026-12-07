@@ -46,10 +46,6 @@ struct CardCustomization: Codable, Equatable, Hashable, Sendable {
         self.purchaseDate = try container.decodeIfPresent(Date.self, forKey: .purchaseDate)
     }
 
-    var hasPurchaseMetadata: Bool {
-        sanitized.purchasePrice != nil || sanitized.purchaseDate != nil
-    }
-
     var sanitized: Self {
         let cleanPrice = Self.cleanPrice(purchasePrice)
         let cleanCurrency = cleanPrice != nil ? Self.cleanCurrencyCode(purchaseCurrencyCode) : nil
@@ -89,8 +85,12 @@ struct CardCustomization: Codable, Equatable, Hashable, Sendable {
         return normalized
     }
 
+    private static let earliestValidPurchaseDate = Date(timeIntervalSince1970: 946_684_800) // 2000-01-01T00:00:00Z
+
     private static func cleanDate(_ date: Date?) -> Date? {
         guard let date, date.timeIntervalSince1970.isFinite else { return nil }
+        let ceiling = Date().addingTimeInterval(86_400)
+        guard date >= earliestValidPurchaseDate, date <= ceiling else { return nil }
         return date
     }
 }
@@ -140,9 +140,37 @@ final class SlabCustomizationStore {
         }
     }
 
+    /// Updates or clears customization for a card and cleans up any legacy `aliasIDs` entries
+    /// so merged cards never resurrect cleared metadata.
+    func update(for card: HeadphoneCard, customization: CardCustomization) {
+        let value = customization.sanitized
+        if value == CardCustomization() {
+            reset(for: card)
+        } else {
+            entries[card.id] = value
+            for alias in card.aliasIDs where alias != card.id {
+                entries.removeValue(forKey: alias)
+            }
+            persist()
+        }
+    }
+
     func reset(cardID: String) {
         guard entries.removeValue(forKey: cardID) != nil else { return }
         persist()
+    }
+
+    /// Removes customization stored under `card.id` and any merged `aliasIDs`.
+    func reset(for card: HeadphoneCard) {
+        var removed = entries.removeValue(forKey: card.id) != nil
+        for alias in card.aliasIDs {
+            if entries.removeValue(forKey: alias) != nil {
+                removed = true
+            }
+        }
+        if removed {
+            persist()
+        }
     }
 
     private func persist() {

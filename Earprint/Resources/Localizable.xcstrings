@@ -11219,16 +11219,6 @@
         }
       }
     },
-    "Purchase & cost": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "购入与成本"
-          }
-        }
-      }
-    },
     "Clear": {
       "localizations": {
         "zh-Hans": {
@@ -11345,6 +11335,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "累计"
+          }
+        }
+      }
+    },
+    "Purchase & Cost": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购入与成本"
           }
         }
       }

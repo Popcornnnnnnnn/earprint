@@ -25,11 +25,18 @@ struct CustomizeSlabSheet: View {
     }
 
     private var effectiveCurrencyCode: String {
-        currencyCode.isEmpty ? PurchaseCostMetrics.defaultCurrencyCode(for: resolvedLanguage.locale) : currencyCode
+        currencyCode.isEmpty ? PurchaseCostMetrics.defaultCurrencyCode(for: locale) : currencyCode
     }
 
     private var parsedPrice: Double? {
-        PurchaseCostMetrics.parsePrice(priceInput, locale: resolvedLanguage.locale)
+        PurchaseCostMetrics.parsePrice(priceInput, locale: locale)
+    }
+
+    /// WCAG 1.4.11 >= 3:1 interactive input boundary stroke against `DossierPalette.panel`.
+    private var inputControlBorder: Color {
+        colorScheme == .light
+            ? Color(red: 0.54, green: 0.56, blue: 0.62)
+            : Color(red: 0.39, green: 0.41, blue: 0.48)
     }
 
     private var hasInvalidPriceInput: Bool {
@@ -86,9 +93,9 @@ struct CustomizeSlabSheet: View {
                                         withAnimation(.snappy(duration: 0.2)) {
                                             draft = CardCustomization()
                                             priceInput = ""
-                                            currencyCode = PurchaseCostMetrics.defaultCurrencyCode(for: resolvedLanguage.locale)
+                                            currencyCode = PurchaseCostMetrics.defaultCurrencyCode(for: locale)
                                             hasPurchaseDate = false
-                                            purchaseDateDraft = dossier.firstWear ?? Date()
+                                            purchaseDateDraft = min(dossier.firstWear ?? Date(), Date())
                                         }
                                     }
                                     .font(.caption.weight(.bold))
@@ -161,17 +168,28 @@ struct CustomizeSlabSheet: View {
             .onAppear {
                 guard original == nil else { return }
                 let stored = store.customization(for: card)
-                original = stored
-                draft = stored
-                priceInput = PurchaseCostMetrics.formatEditablePrice(stored.purchasePrice)
-                currencyCode = stored.purchaseCurrencyCode
-                    ?? PurchaseCostMetrics.defaultCurrencyCode(for: resolvedLanguage.locale)
-                if let savedDate = stored.purchaseDate {
+                // Mirror share-sheet entitlement behavior so lapsed-Pro users do not see
+                // locked Pro fields pre-selected or re-persisted under a merged card ID.
+                let effectiveStored = CardCustomization(
+                    proFoil: proAccess.isUnlocked(.foilShaders) ? stored.proFoil : nil,
+                    engravedTitle: proAccess.isUnlocked(.slabEngraving) ? stored.engravedTitle : "",
+                    customSerial: proAccess.isUnlocked(.slabEngraving) ? stored.customSerial : "",
+                    purchasePrice: stored.purchasePrice,
+                    purchaseCurrencyCode: stored.purchaseCurrencyCode,
+                    purchaseDate: stored.purchaseDate
+                ).sanitized
+                original = effectiveStored
+                draft = effectiveStored
+                priceInput = PurchaseCostMetrics.formatEditablePrice(effectiveStored.purchasePrice, locale: locale)
+                currencyCode = effectiveStored.purchaseCurrencyCode
+                    ?? PurchaseCostMetrics.defaultCurrencyCode(for: locale)
+                let now = Date()
+                if let savedDate = effectiveStored.purchaseDate {
                     hasPurchaseDate = true
-                    purchaseDateDraft = savedDate
+                    purchaseDateDraft = min(savedDate, now)
                 } else {
                     hasPurchaseDate = false
-                    purchaseDateDraft = dossier.firstWear ?? Date()
+                    purchaseDateDraft = min(dossier.firstWear ?? now, now)
                 }
             }
             .sheet(item: $paywallFeature) { feature in
@@ -200,7 +218,7 @@ struct CustomizeSlabSheet: View {
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: resolvedLanguage.text("Purchase & cost"))
+                Text(verbatim: resolvedLanguage.text("Purchase & Cost"))
                     .font(.headline)
                 Spacer()
                 if hasAnyPurchaseInput {
@@ -253,7 +271,7 @@ struct CustomizeSlabSheet: View {
                             .background(DossierPalette.surfaceFill, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                    .strokeBorder(DossierPalette.hairline, lineWidth: 1)
+                                    .strokeBorder(inputControlBorder, lineWidth: 1.2)
                             )
                         }
                         .accessibilityLabel(resolvedLanguage.text("Currency"))
@@ -266,7 +284,7 @@ struct CustomizeSlabSheet: View {
                             .background(DossierPalette.panel, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                    .strokeBorder(hasInvalidPriceInput ? Theme.loudText : DossierPalette.hairline, lineWidth: 1)
+                                    .strokeBorder(hasInvalidPriceInput ? Theme.loudText : inputControlBorder, lineWidth: 1.2)
                             )
                     }
 
@@ -329,7 +347,8 @@ struct CustomizeSlabSheet: View {
                             )
                             .datePickerStyle(.compact)
                             .labelsHidden()
-                            .environment(\.locale, displayLocale)
+                            .fixedSize()
+                            .environment(\.locale, locale)
                         }
                     }
                 }
@@ -400,17 +419,30 @@ struct CustomizeSlabSheet: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    static func requiredPaywallFeature(
+        original: CardCustomization,
+        updated: CardCustomization,
+        proAccess: ProAccessSnapshot
+    ) -> ProFeature? {
+        let value = updated.sanitized
+        let changesFoil = value.proFoil != nil && value.proFoil != original.proFoil
+        let changesEngraving = (!value.engravedTitle.isEmpty && value.engravedTitle != original.engravedTitle)
+            || (!value.customSerial.isEmpty && value.customSerial != original.customSerial)
+        if changesFoil && !proAccess.isUnlocked(.foilShaders) {
+            return .foilShaders
+        }
+        if changesEngraving && !proAccess.isUnlocked(.slabEngraving) {
+            return .slabEngraving
+        }
+        return nil
+    }
+
     private func save() {
         guard !hasInvalidPriceInput else { return }
         let value = liveDraftWithPurchase.sanitized
         let original = original ?? CardCustomization()
-        let changesFoil = value.proFoil != nil && value.proFoil != original.proFoil
-        let changesEngraving = (!value.engravedTitle.isEmpty && value.engravedTitle != original.engravedTitle)
-            || (!value.customSerial.isEmpty && value.customSerial != original.customSerial)
         // Purchase price and purchase date are free core features — never gated behind Pro.
-        if (changesFoil && !proAccess.isUnlocked(.foilShaders))
-            || (changesEngraving && !proAccess.isUnlocked(.slabEngraving)) {
-            let feature: ProFeature = (changesFoil && !proAccess.isUnlocked(.foilShaders)) ? .foilShaders : .slabEngraving
+        if let feature = Self.requiredPaywallFeature(original: original, updated: value, proAccess: proAccess) {
             if proStore != nil {
                 paywallFeature = feature
             } else {
@@ -418,7 +450,7 @@ struct CustomizeSlabSheet: View {
             }
             return
         }
-        store.update(cardID: card.id, customization: value)
+        store.update(for: card, customization: value)
         dismiss()
     }
 }

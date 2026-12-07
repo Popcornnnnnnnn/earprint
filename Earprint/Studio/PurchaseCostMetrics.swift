@@ -5,8 +5,6 @@ struct PurchaseCostSnapshot: Equatable, Sendable {
     let purchasePrice: Double
     let currencyCode: String
     let purchaseDate: Date?
-    /// Effective start date for cost-per-day calculation (`purchaseDate` if set, otherwise `firstWear`).
-    let ownershipStartDate: Date?
     /// Inclusive calendar days owned up to `referenceDate` (frozen at retirement when vaulted).
     let daysOwned: Int?
     let lifetimeMinutes: Double
@@ -39,13 +37,27 @@ enum PurchaseCostMetrics {
         "USD", "CNY", "EUR", "GBP", "JPY", "SGD", "HKD", "TWD", "CAD", "AUD", "KRW", "CHF"
     ]
 
-    static func defaultCurrencyCode(for locale: Locale = .current) -> String {
-        if let code = locale.currency?.identifier.uppercased(),
-           code.count == 3,
-           code.unicodeScalars.allSatisfy({ $0.value >= 65 && $0.value <= 90 }) {
+    static func defaultCurrencyCode(for locale: Locale = .current, systemLocale: Locale = .current) -> String {
+        if let code = validISOCurrencyCode(locale.currency?.identifier) {
             return code
         }
+        if locale.identifier.lowercased().hasPrefix("zh") {
+            return "CNY"
+        }
+        if let systemCode = validISOCurrencyCode(systemLocale.currency?.identifier) {
+            return systemCode
+        }
         return "USD"
+    }
+
+    private static func validISOCurrencyCode(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let upper = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard upper.count == 3,
+              upper.unicodeScalars.allSatisfy({ $0.value >= 65 && $0.value <= 90 }) else {
+            return nil
+        }
+        return upper
     }
 
     static func selectableCurrencyCodes(for locale: Locale = .current, including currentCode: String? = nil) -> [String] {
@@ -99,7 +111,6 @@ enum PurchaseCostMetrics {
             purchasePrice: price,
             currencyCode: currency,
             purchaseDate: clean.purchaseDate,
-            ownershipStartDate: start,
             daysOwned: daysOwned,
             lifetimeMinutes: dossier.lifetimeMinutes,
             period: period,
@@ -135,6 +146,7 @@ enum PurchaseCostMetrics {
         let normalized: String
         let dotCount = filtered.filter { $0 == "." }.count
         let commaCount = filtered.filter { $0 == "," }.count
+        let prefersCommaDecimal = locale.decimalSeparator == ","
 
         if dotCount > 0 && commaCount > 0 {
             // Both separators present: whichever appears last is the decimal separator.
@@ -150,38 +162,57 @@ enum PurchaseCostMetrics {
         } else if commaCount == 1 && dotCount == 0 {
             let parts = filtered.split(separator: ",", omittingEmptySubsequences: false)
             if parts.count == 2, parts[1].count <= 2 {
-                // e.g. "249,50" (European decimal comma)
+                // e.g. "249,50" (decimal comma)
                 normalized = filtered.replacingOccurrences(of: ",", with: ".")
-            } else if parts.count == 2, parts[1].count == 3, locale.decimalSeparator != "," {
-                // e.g. "1,899" (thousands separator)
+            } else if parts.count == 2, parts[1].count == 3, !prefersCommaDecimal {
+                // e.g. "1,899" in dot-decimal locales
                 normalized = filtered.replacingOccurrences(of: ",", with: "")
-            } else {
+            } else if prefersCommaDecimal {
                 normalized = filtered.replacingOccurrences(of: ",", with: ".")
+            } else {
+                return nil
+            }
+        } else if dotCount == 1 && commaCount == 0 {
+            let parts = filtered.split(separator: ".", omittingEmptySubsequences: false)
+            if parts.count == 2, parts[1].count == 3, prefersCommaDecimal {
+                // e.g. "1.899" in comma-decimal locales (thousands separator)
+                normalized = filtered.replacingOccurrences(of: ".", with: "")
+            } else {
+                normalized = filtered
             }
         } else if commaCount > 1 && dotCount == 0 {
             normalized = filtered.replacingOccurrences(of: ",", with: "")
-        } else if dotCount > 1 {
-            return nil
+        } else if dotCount > 1 && commaCount == 0 {
+            if prefersCommaDecimal {
+                normalized = filtered.replacingOccurrences(of: ".", with: "")
+            } else {
+                return nil
+            }
         } else {
             normalized = filtered
         }
 
         guard let parsed = Double(normalized),
               parsed.isFinite,
-              parsed > 0 else {
+              parsed > 0,
+              parsed <= CardCustomization.maxPurchasePrice else {
             return nil
         }
-        let clamped = min(parsed, CardCustomization.maxPurchasePrice)
-        let rounded = (clamped * 100).rounded() / 100
+        let rounded = (parsed * 100).rounded() / 100
         return rounded > 0 ? rounded : nil
     }
 
-    static func formatEditablePrice(_ price: Double?) -> String {
+    static func formatEditablePrice(_ price: Double?, locale: Locale = .current) -> String {
         guard let price, price.isFinite, price > 0 else { return "" }
-        if price.truncatingRemainder(dividingBy: 1) == 0 {
-            return String(format: "%.0f", price)
-        }
-        return String(format: "%.2f", price)
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = locale
+        formatter.usesGroupingSeparator = false
+        let isWhole = abs(price - price.rounded()) < 0.005
+        formatter.minimumFractionDigits = isWhole ? 0 : 2
+        formatter.maximumFractionDigits = isWhole ? 0 : 2
+        return formatter.string(from: NSNumber(value: price))
+            ?? (isWhole ? String(format: "%.0f", price) : String(format: "%.2f", price))
     }
 
     /// Formats an amount in the saved currency using the given display locale.

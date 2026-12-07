@@ -113,11 +113,94 @@ final class PurchaseCostTests: XCTestCase {
         let mergedCard = makeCard(id: "merged-id", aliasIDs: ["old-id"])
         XCTAssertEqual(reloaded.customization(for: mergedCard).purchasePrice, 249.99)
 
-        // Clearing back to default removes the entry cleanly.
-        reloaded.update(cardID: "old-id", customization: CardCustomization())
+        // Updating merged card migrates entry to canonical ID and removes stale alias entry.
+        reloaded.update(
+            for: mergedCard,
+            customization: CardCustomization(purchasePrice: 199, purchaseCurrencyCode: "USD", purchaseDate: purchaseDay)
+        )
+        let afterUpdate = SlabCustomizationStore(defaults: defaults)
+        XCTAssertEqual(afterUpdate.customization(for: mergedCard).purchasePrice, 199)
+        XCTAssertEqual(afterUpdate.customization(for: "old-id"), CardCustomization())
+
+        // Clearing via merged card removes BOTH canonical and alias-inherited entries (never resurrects!).
+        afterUpdate.update(
+            cardID: "old-id",
+            customization: CardCustomization(purchasePrice: 299, purchaseCurrencyCode: "USD")
+        )
+        afterUpdate.reset(cardID: "merged-id")
+        XCTAssertEqual(afterUpdate.customization(for: mergedCard).purchasePrice, 299)
+        afterUpdate.update(for: mergedCard, customization: CardCustomization())
         let cleared = SlabCustomizationStore(defaults: defaults)
+        XCTAssertEqual(cleared.customization(for: mergedCard), CardCustomization())
         XCTAssertEqual(cleared.customization(for: "old-id"), CardCustomization())
-        XCTAssertFalse(cleared.customization(for: "old-id").hasPurchaseMetadata)
+    }
+
+    func testNonProUserCanSaveEditAndClearPurchaseMetadataWithoutPaywall() {
+        let free = ProAccessSnapshot.free
+        let empty = CardCustomization()
+        let withPurchase = CardCustomization(
+            purchasePrice: 249,
+            purchaseCurrencyCode: "USD",
+            purchaseDate: makeDate(2025, 3, 12)
+        )
+        let editedPurchase = CardCustomization(
+            purchasePrice: 199,
+            purchaseCurrencyCode: "EUR",
+            purchaseDate: makeDate(2025, 4, 1)
+        )
+
+        // Adding, editing, and clearing purchase metadata must NEVER trigger a Pro paywall.
+        XCTAssertNil(CustomizeSlabSheet.requiredPaywallFeature(original: empty, updated: withPurchase, proAccess: free))
+        XCTAssertNil(CustomizeSlabSheet.requiredPaywallFeature(original: withPurchase, updated: editedPurchase, proAccess: free))
+        XCTAssertNil(CustomizeSlabSheet.requiredPaywallFeature(original: editedPurchase, updated: empty, proAccess: free))
+
+        // Pro foil / engraving edits still gate cleanly for non-Pro users.
+        var withFoil = withPurchase
+        withFoil.proFoil = .goldBullion
+        XCTAssertEqual(CustomizeSlabSheet.requiredPaywallFeature(original: withPurchase, updated: withFoil, proAccess: free), .foilShaders)
+
+        var withEngraving = withPurchase
+        withEngraving.engravedTitle = "Studio"
+        XCTAssertEqual(CustomizeSlabSheet.requiredPaywallFeature(original: withPurchase, updated: withEngraving, proAccess: free), .slabEngraving)
+    }
+
+    func testCurrencyDefaultsFormattingAndEditableRoundTrip() {
+        // Regionless zh-Hans maps to CNY; explicit regional locales use their own currency.
+        XCTAssertEqual(
+            PurchaseCostMetrics.defaultCurrencyCode(for: Locale(identifier: "zh-Hans"), systemLocale: Locale(identifier: "en_US")),
+            "CNY"
+        )
+        XCTAssertEqual(
+            PurchaseCostMetrics.defaultCurrencyCode(for: Locale(identifier: "en_SG"), systemLocale: Locale(identifier: "en_US")),
+            "SGD"
+        )
+        XCTAssertEqual(
+            PurchaseCostMetrics.defaultCurrencyCode(for: Locale(identifier: "en_US"), systemLocale: Locale(identifier: "en_US")),
+            "USD"
+        )
+
+        let codes = PurchaseCostMetrics.selectableCurrencyCodes(for: Locale(identifier: "zh-Hans"), including: "EUR")
+        XCTAssertEqual(codes.first, "EUR")
+        XCTAssertEqual(codes.dropFirst().first, "CNY")
+        XCTAssertEqual(Set(codes).count, codes.count)
+
+        // Zero-decimal currency (JPY) and compactWhole formatting
+        let jpy = PurchaseCostMetrics.formatCurrency(39800, currencyCode: "JPY", locale: Locale(identifier: "ja_JP"), compactWhole: true)
+        XCTAssertTrue(jpy.contains("39,800") && !jpy.contains("."), "Unexpected JPY format: \(jpy)")
+
+        let usdCompact = PurchaseCostMetrics.formatCurrency(249.0, currencyCode: "USD", locale: Locale(identifier: "en_US"), compactWhole: true)
+        XCTAssertEqual(usdCompact, "$249")
+        let usdRate = PurchaseCostMetrics.formatCurrency(0.62, currencyCode: "USD", locale: Locale(identifier: "en_US"))
+        XCTAssertEqual(usdRate, "$0.62")
+
+        // Locale-aware editable price round-trip (EN dot vs DE comma)
+        let enUS = Locale(identifier: "en_US")
+        let deDE = Locale(identifier: "de_DE")
+        XCTAssertEqual(PurchaseCostMetrics.formatEditablePrice(249.0, locale: enUS), "249")
+        XCTAssertEqual(PurchaseCostMetrics.formatEditablePrice(249.5, locale: enUS), "249.50")
+        let deEditable = PurchaseCostMetrics.formatEditablePrice(249.5, locale: deDE)
+        XCTAssertEqual(deEditable, "249,50")
+        XCTAssertEqual(PurchaseCostMetrics.parsePrice(deEditable, locale: deDE), 249.5)
     }
 
     // MARK: - Sanitization & Parsing
@@ -138,13 +221,24 @@ final class PurchaseCostTests: XCTestCase {
         XCTAssertNil(CardCustomization(purchasePrice: 100, purchaseCurrencyCode: "123").sanitized.purchaseCurrencyCode)
         XCTAssertNil(CardCustomization(purchasePrice: 100, purchaseCurrencyCode: "$US").sanitized.purchaseCurrencyCode)
 
+        // Date range sanitization rejects pre-2000 and far-future dates while keeping valid dates
+        let tooOld = makeDate(1995, 1, 1)
+        let farFuture = Date().addingTimeInterval(365 * 86_400)
+        let validPast = makeDate(2025, 3, 12)
+        XCTAssertNil(CardCustomization(purchaseDate: tooOld).sanitized.purchaseDate)
+        XCTAssertNil(CardCustomization(purchaseDate: farFuture).sanitized.purchaseDate)
+        XCTAssertEqual(CardCustomization(purchaseDate: validPast).sanitized.purchaseDate, validPast)
+
         // Price parser edge cases
         let enUS = Locale(identifier: "en_US")
+        let deDE = Locale(identifier: "de_DE")
         XCTAssertEqual(PurchaseCostMetrics.parsePrice("249", locale: enUS), 249.0)
         XCTAssertEqual(PurchaseCostMetrics.parsePrice("249.99", locale: enUS), 249.99)
         XCTAssertEqual(PurchaseCostMetrics.parsePrice("$1,899", locale: enUS), 1899.0)
         XCTAssertEqual(PurchaseCostMetrics.parsePrice("¥1,899.50", locale: enUS), 1899.5)
-        XCTAssertEqual(PurchaseCostMetrics.parsePrice("249,50", locale: Locale(identifier: "de_DE")), 249.5)
+        XCTAssertEqual(PurchaseCostMetrics.parsePrice("249,50", locale: deDE), 249.5)
+        XCTAssertEqual(PurchaseCostMetrics.parsePrice("1.899", locale: deDE), 1899.0)
+        XCTAssertNil(PurchaseCostMetrics.parsePrice("9999999", locale: enUS)) // Over maxPurchasePrice rejected with UI feedback
         XCTAssertNil(PurchaseCostMetrics.parsePrice("", locale: enUS))
         XCTAssertNil(PurchaseCostMetrics.parsePrice("0", locale: enUS))
         XCTAssertNil(PurchaseCostMetrics.parsePrice("-50", locale: enUS))
