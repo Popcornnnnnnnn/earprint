@@ -126,6 +126,15 @@
 
 ## 构建与测试
 
+普通用户建议直接从 [App Store](https://apps.apple.com/app/id6837883616) 免费下载 **Earprint**。想从源码构建、跑测试或二次定制？直接把下面这段话发给 **Claude Code、Codex、Cursor 或任意编程 Agent**：
+
+```text
+拉取 https://github.com/Popcornnnnnnnn/earprint 并在我的 Mac 上配置 Xcode 构建环境。按 README.zh-CN.md 执行：检查 XcodeGen 与 Xcode 16+，在可用的 iOS 模拟器上跑通 `xcodebuild test`，只在需要为我的真机配置签名时停下来问我。
+```
+
+<details>
+<summary><strong>手动 XcodeGen、模拟器测试与调试参数（供 Agent 或贡献者参考）</strong></summary>
+
 需要 Xcode 16+（iOS 18+ SDK）与 [XcodeGen](https://github.com/yonaskolb/XcodeGen)。
 
 ```sh
@@ -164,6 +173,8 @@ plutil -p build/Build/Products/Release-iphoneos/Earprint.app/Info.plist \
 - [主屏与锁屏小组件](docs/WIDGETS.md)
 - [iPhone Duo 折叠形态适配](docs/IPHONE_DUO.md)
 - [真机验收清单（Issue #2）](https://github.com/Popcornnnnnnnn/earprint/issues/2)
+
+</details>
 
 ---
 

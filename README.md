@@ -126,6 +126,15 @@ Supported AirPods and Beats pairs become real-time **RealityKit** trading cards 
 
 ## Build & Test
 
+Most users should grab **Earprint** free on the [App Store](https://apps.apple.com/app/id6837883616). Want to build, test, or customize it from source? Send this to **Claude Code, Codex, Cursor, or any coding agent**:
+
+```text
+Clone https://github.com/Popcornnnnnnnn/earprint and set up an Xcode build on my Mac. Follow its README: verify XcodeGen and Xcode 16+, run `xcodebuild test` on an available iOS Simulator, and pause only if I want to configure signing for my own iPhone.
+```
+
+<details>
+<summary><strong>Manual XcodeGen, simulator tests &amp; debug arguments (for agents or contributors)</strong></summary>
+
 Requires Xcode 16+ (iOS 18+ SDK) and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
@@ -164,6 +173,8 @@ plutil -p build/Build/Products/Release-iphoneos/Earprint.app/Info.plist \
 - [Home & Lock Screen Widgets](docs/WIDGETS.md)
 - [iPhone Duo Foldable Adaptation](docs/IPHONE_DUO.md)
 - [Physical Device Acceptance Checklist (Issue #2)](https://github.com/Popcornnnnnnnn/earprint/issues/2)
+
+</details>
 
 ---
 
