@@ -284,11 +284,14 @@ struct DossierShareSheet: View {
     }
 
     private var effectiveCustomization: CardCustomization {
-        let saved = (customizationStore ?? .shared).customization(for: card.id)
+        let saved = (customizationStore ?? .shared).customization(for: card)
         return CardCustomization(
             proFoil: proAccess.isUnlocked(.foilShaders) ? saved.proFoil : nil,
             engravedTitle: proAccess.isUnlocked(.slabEngraving) ? saved.engravedTitle : "",
-            customSerial: proAccess.isUnlocked(.slabEngraving) ? saved.customSerial : ""
+            customSerial: proAccess.isUnlocked(.slabEngraving) ? saved.customSerial : "",
+            purchasePrice: saved.purchasePrice,
+            purchaseCurrencyCode: saved.purchaseCurrencyCode,
+            purchaseDate: saved.purchaseDate
         ).sanitized
     }
 
@@ -354,7 +357,11 @@ struct DossierShareSheet: View {
             }
         }
         .sheet(isPresented: $showCustomize) {
-            DossierShareCustomizeSheet(format: format, options: $options)
+            DossierShareCustomizeSheet(
+                format: format,
+                hasPurchasePrice: effectiveCustomization.purchasePrice != nil,
+                options: $options
+            )
                 .presentationDetents([.medium, .large])
                 .environment(\.locale, locale)
                 .preferredColorScheme(envColorScheme)
@@ -687,6 +694,7 @@ struct DossierShareSheet: View {
 
 private struct DossierShareCustomizeSheet: View {
     let format: DossierShareFormat
+    var hasPurchasePrice: Bool = false
     @Binding var options: DossierShareOptions
 
     @Environment(\.dismiss) private var dismiss
@@ -775,6 +783,9 @@ private struct DossierShareCustomizeSheet: View {
 
         Section("Footer") {
             Toggle("Tier & hearing summary", isOn: $options.simple.showTierSummary)
+            if hasPurchasePrice {
+                Toggle("Cost per hour", isOn: $options.simple.showCostPerHour)
+            }
         }
     }
 
@@ -794,6 +805,9 @@ private struct DossierShareCustomizeSheet: View {
             Toggle("Ear Grade", isOn: $options.long.showGrade)
             Toggle("Hardware ID", isOn: $options.long.showHardwareID)
             Toggle("First wear", isOn: $options.long.showFirstWear)
+            if hasPurchasePrice {
+                Toggle("Cost per hour", isOn: $options.long.showCostPerHour)
+            }
         } header: {
             Text("Details across pages")
         }
@@ -883,6 +897,17 @@ private struct DossierSharePosterCanvas {
 
     private var displayCard: HeadphoneCard { dossier.cardSnapshot(from: card) }
     private var displayRarity: Rarity { dossier.rarity }
+    private var resolvedLanguage: AppLanguage {
+        AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
+    }
+    private var costSnapshot: PurchaseCostSnapshot? {
+        PurchaseCostMetrics.snapshot(
+            customization: customization,
+            dossier: dossier,
+            period: period,
+            fallbackLocale: resolvedLanguage.locale
+        )
+    }
 
     private struct MetricTileItem: Identifiable {
         let id: String
@@ -1093,6 +1118,42 @@ private struct DossierSharePosterCanvas {
                                     .foregroundStyle(DossierPalette.primaryText.opacity(0.82))
                                     .lineLimit(2)
                             }
+                            if s.showCostPerHour, let cost = costSnapshot, let perHour = cost.lifetimeCostPerHour {
+                                let perHourText = PurchaseCostMetrics.formatCurrency(
+                                    perHour,
+                                    currencyCode: cost.currencyCode,
+                                    locale: resolvedLanguage.locale
+                                )
+                                let perDayText = cost.costPerDayOwned.map {
+                                    PurchaseCostMetrics.formatCurrency(
+                                        $0,
+                                        currencyCode: cost.currencyCode,
+                                        locale: resolvedLanguage.locale
+                                    )
+                                }
+                                HStack(spacing: 6) {
+                                    Image(systemName: "chart.line.downtrend.xyaxis")
+                                        .font(.system(size: 10, weight: .bold))
+                                        .foregroundStyle(accent)
+                                    if let perDayText {
+                                        Text(verbatim: resolvedLanguage.text("%1$@ / hr · %2$@ / day", perHourText, perDayText))
+                                    } else {
+                                        Text(verbatim: resolvedLanguage.text("%@ / hr", perHourText))
+                                    }
+                                    Spacer(minLength: 4)
+                                    Text(verbatim: PurchaseCostMetrics.formatCurrency(
+                                        cost.purchasePrice,
+                                        currencyCode: cost.currencyCode,
+                                        locale: resolvedLanguage.locale,
+                                        compactWhole: true
+                                    ))
+                                    .foregroundStyle(DossierPalette.dim)
+                                }
+                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .foregroundStyle(accent)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            }
                             HStack {
                                 Label(LocalizedStringKey(retirement.reason.title), systemImage: retirement.reason.symbol)
                                 Spacer()
@@ -1135,11 +1196,28 @@ private struct DossierSharePosterCanvas {
                                 }
                             }
                             .frame(height: 6)
-                            HStack {
+                            HStack(spacing: 8) {
                                 Label("\(Int((dossier.nightShare * 100).rounded()))% late night", systemImage: "moon.stars.fill")
-                                Spacer()
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                if s.showCostPerHour, let cost = costSnapshot, let perHour = cost.lifetimeCostPerHour {
+                                    let perHourText = PurchaseCostMetrics.formatCurrency(
+                                        perHour,
+                                        currencyCode: cost.currencyCode,
+                                        locale: resolvedLanguage.locale
+                                    )
+                                    Spacer(minLength: 4)
+                                    Text(verbatim: resolvedLanguage.text("%@ / hr", perHourText))
+                                        .font(.caption2.weight(.bold).monospacedDigit())
+                                        .foregroundStyle(accent)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
+                                }
+                                Spacer(minLength: 4)
                                 if s.showGrade {
                                     Label(LocalizedStringKey(dossier.grade.label), systemImage: "checkmark.seal.fill")
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
                                 }
                             }
                             .font(.caption2.weight(.medium))
@@ -1340,8 +1418,21 @@ private struct DossierSharePosterCanvas {
                             Rectangle().fill(DossierPalette.hairline).frame(width: 1, height: 26)
                             quickStatTile("RETIRED", retirement.formattedRetiredDate)
                         }
-                        Rectangle().fill(DossierPalette.hairline).frame(width: 1, height: 26)
-                        quickStatTile("RECORD DAYS", "\(dossier.recordDays)")
+                        if l.showCostPerHour, let cost = costSnapshot, let perHour = cost.lifetimeCostPerHour {
+                            Rectangle().fill(DossierPalette.hairline).frame(width: 1, height: 26)
+                            quickStatTile(
+                                "COST / HR",
+                                PurchaseCostMetrics.formatCurrency(
+                                    perHour,
+                                    currencyCode: cost.currencyCode,
+                                    locale: resolvedLanguage.locale
+                                ),
+                                accent: DossierContrast.accentColor(rarity: rarity, proFoil: nil, colorScheme: posterScheme)
+                            )
+                        } else {
+                            Rectangle().fill(DossierPalette.hairline).frame(width: 1, height: 26)
+                            quickStatTile("RECORD DAYS", "\(dossier.recordDays)")
+                        }
                     }
                     .padding(.vertical, 10)
                     .background(DossierPalette.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -1408,6 +1499,18 @@ private struct DossierSharePosterCanvas {
                             quickStatTile("DAILY AVG", stats.dailyAverage.minutesText)
                         } else {
                             quickStatTile("WEARS", "\(stats.sessionCount)")
+                        }
+                        if l.showCostPerHour, let cost = costSnapshot, let periodPerHour = cost.periodCostPerHour {
+                            Rectangle().fill(DossierPalette.hairline).frame(width: 1, height: 24)
+                            quickStatTile(
+                                "COST / HR",
+                                PurchaseCostMetrics.formatCurrency(
+                                    periodPerHour,
+                                    currencyCode: cost.currencyCode,
+                                    locale: resolvedLanguage.locale
+                                ),
+                                accent: DossierContrast.accentColor(rarity: rarity, proFoil: nil, colorScheme: posterScheme)
+                            )
                         }
                     }
                     .padding(.vertical, 8)

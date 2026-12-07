@@ -11108,6 +11108,246 @@
           }
         }
       }
+    },
+    "Cost & Value": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成本与价值"
+          }
+        }
+      }
+    },
+    "Bought %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购于 %@"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        }
+      }
+    },
+    "Edit purchase details": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑购入信息"
+          }
+        }
+      }
+    },
+    "Cost / hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小时成本"
+          }
+        }
+      }
+    },
+    "Cost / day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日成本"
+          }
+        }
+      }
+    },
+    "Purchase price": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购入价格"
+          }
+        }
+      }
+    },
+    "%lldd career": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服役 %lld 天"
+          }
+        }
+      }
+    },
+    "%lldd owned": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持有 %lld 天"
+          }
+        }
+      }
+    },
+    "/ hr": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ 小时"
+          }
+        }
+      }
+    },
+    "Cost / hour · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小时成本 · %@"
+          }
+        }
+      }
+    },
+    "Purchase & cost": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购入与成本"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
+    "Currency": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "币种"
+          }
+        }
+      }
+    },
+    "e.g. 249": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如 1899"
+          }
+        }
+      }
+    },
+    "Enter a positive amount to calculate cost per hour.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入大于 0 的金额以计算每小时成本。"
+          }
+        }
+      }
+    },
+    "%1$@ / hr · %2$@ / day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / 小时 · %2$@ / 天"
+          }
+        }
+      }
+    },
+    "%@ / hr": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 小时"
+          }
+        }
+      }
+    },
+    "Cost per hour appears once listening is recorded.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录聆听时长后将显示每小时成本。"
+          }
+        }
+      }
+    },
+    "Purchase date": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购入日期"
+          }
+        }
+      }
+    },
+    "Stored on this device only. Used to calculate cost per listening hour and cost per day owned.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅保存在本机，用于计算每小时聆听成本与每日持有成本。"
+          }
+        }
+      }
+    },
+    "Cost per hour": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小时成本"
+          }
+        }
+      }
+    },
+    "COST / HR": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小时成本"
+          }
+        }
+      }
+    },
+    "All-time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累计"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

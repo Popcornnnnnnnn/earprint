@@ -80,6 +80,7 @@ struct DeviceDossierView: View {
     @Environment(\.locale) private var locale
     @Environment(DeviceColorStore.self) private var colorStore: DeviceColorStore?
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
+    @Environment(SlabCustomizationStore.self) private var customizationStore: SlabCustomizationStore?
 
     @ScaledMetric(relativeTo: .title3) private var careerStatSize: CGFloat = 24
     @State private var currentDossier: DeviceDossier
@@ -294,6 +295,17 @@ struct DeviceDossierView: View {
         .frame(maxWidth: .infinity)
     }
 
+    private var purchaseCostSnapshot: PurchaseCostSnapshot? {
+        let saved = (customizationStore ?? .shared).customization(for: card)
+        let resolvedLanguage = AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
+        return PurchaseCostMetrics.snapshot(
+            customization: saved,
+            dossier: dossier,
+            period: period,
+            fallbackLocale: resolvedLanguage.locale
+        )
+    }
+
     private var overviewContent: some View {
         let unlocked = dossier.milestones.filter { !$0.isFuture }.count
         return VStack(spacing: 18) {
@@ -302,6 +314,15 @@ struct DeviceDossierView: View {
                 .id("slab")
             careerSummaryCard
                 .id("career")
+            if let costSnapshot = purchaseCostSnapshot {
+                DossierPurchaseValueCard(
+                    snapshot: costSnapshot,
+                    accent: headerAccent,
+                    calendar: dossier.calendar,
+                    onEdit: { showSlabStudio = true }
+                )
+                .id("cost")
+            }
             MilestoneTimelineCard(
                 milestones: dossier.milestones,
                 rarity: rarity,
@@ -321,6 +342,13 @@ struct DeviceDossierView: View {
                 period: $period,
                 rarity: rarity
             )
+            if let costSnapshot = purchaseCostSnapshot {
+                ActivityPeriodCostStrip(
+                    snapshot: costSnapshot,
+                    accent: headerAccent
+                )
+                .id("periodCost")
+            }
             ActivityListeningCard(
                 stats: stats,
                 rarity: rarity,
