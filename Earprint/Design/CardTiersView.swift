@@ -62,12 +62,33 @@ struct CardTierBinderSummary: Equatable {
 struct CardTiersView: View {
     var ownedCards: [HeadphoneCard] = []
     var showsDoneButton = false
+    var isSampleData = false
+    var librarySyncToken: Date? = nil
+    var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
+    var preloadedDossiers: [String: DeviceDossier]? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.locale) private var locale
+    @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
     @State private var inspectedTier: Rarity?
     @State private var selectedCardID: String? = nil
+    @State private var sealEvaluationsByCardID: [String: [CollectorSealEvaluation]] = [:]
+    @State private var cachedSealSummaries: [CollectorSealBinderSummary] = []
+
+    private struct SealsCacheKey: Hashable {
+        let isSampleData: Bool
+        let librarySyncToken: TimeInterval
+        let dayStart: TimeInterval
+        let cardFingerprints: [CardFingerprint]
+    }
+
+    private struct CardFingerprint: Hashable {
+        let id: String
+        let sessions: Int
+        let lifetimeMinutes: Int
+        let retiredAt: TimeInterval
+    }
 
     private let columns = [
         GridItem(.flexible(), spacing: 10),
@@ -123,6 +144,14 @@ struct CardTiersView: View {
                         binderCard(summary, selectedTier: selectedTier)
                     }
                 }
+
+                if !displayedSealSummaries.isEmpty {
+                    BinderCollectorSealsSection(
+                        summaries: displayedSealSummaries,
+                        accent: DossierContrast.accentColor(rarity: selectedTier, proFoil: nil, colorScheme: colorScheme)
+                    )
+                    .padding(.top, 8)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -144,12 +173,81 @@ struct CardTiersView: View {
             if inspectedTier == nil {
                 inspectedTier = topCard?.rarity ?? .bronze
             }
+            refreshSealEvaluations()
+        }
+        .onChange(of: sealsCacheKey) { _, _ in
+            refreshSealEvaluations()
         }
         .onChange(of: selectedCardID) { _, _ in
             if let top = scopedCards.max(by: { $0.lifetimeMinutes < $1.lifetimeMinutes }) {
                 inspectedTier = top.rarity
             }
+            recomputeSealSummaries()
         }
+    }
+
+    private var displayedSealSummaries: [CollectorSealBinderSummary] {
+        if !cachedSealSummaries.isEmpty { return cachedSealSummaries }
+        guard let preloadedDossiers, !preloadedDossiers.isEmpty else { return [] }
+        return CollectorSealEvaluator.evaluateCollection(
+            cards: ownedCards,
+            dossiersByCardID: preloadedDossiers,
+            selectedCardID: selectedCard?.id
+        )
+    }
+
+    private var sealsCacheKey: SealsCacheKey {
+        SealsCacheKey(
+            isSampleData: isSampleData,
+            librarySyncToken: librarySyncToken?.timeIntervalSince1970 ?? 0,
+            dayStart: Calendar.current.startOfDay(for: Date()).timeIntervalSince1970,
+            cardFingerprints: ownedCards.map { card in
+                CardFingerprint(
+                    id: card.id,
+                    sessions: card.sessions,
+                    lifetimeMinutes: Int(card.lifetimeMinutes.rounded()),
+                    retiredAt: lifecycleStore?.retirement(for: card)?.retiredAt.timeIntervalSince1970 ?? 0
+                )
+            }
+        )
+    }
+
+    private func refreshSealEvaluations() {
+        if let preloadedDossiers {
+            sealEvaluationsByCardID = preloadedDossiers.mapValues(\.collectorSeals)
+            recomputeSealSummaries()
+            return
+        }
+        var map: [String: [CollectorSealEvaluation]] = [:]
+        map.reserveCapacity(ownedCards.count)
+        for card in ownedCards {
+            let retirement = lifecycleStore?.retirement(for: card)
+            if let dossier = dossierForCard?(card, retirement) {
+                map[card.id] = dossier.collectorSeals
+            } else if isSampleData {
+                let sample = DossierSampleCache.dossier(
+                    for: card,
+                    isDemo: false,
+                    referenceDate: DossierSample.referenceNow,
+                    retirement: retirement
+                )
+                map[card.id] = sample.collectorSeals
+            }
+        }
+        sealEvaluationsByCardID = map
+        recomputeSealSummaries()
+    }
+
+    private func recomputeSealSummaries() {
+        guard !sealEvaluationsByCardID.isEmpty else {
+            cachedSealSummaries = []
+            return
+        }
+        cachedSealSummaries = CollectorSealEvaluator.evaluateCollection(
+            cards: ownedCards,
+            evaluationsByCardID: sealEvaluationsByCardID,
+            selectedCardID: selectedCard?.id
+        )
     }
 
     // MARK: - Device Filter Bar

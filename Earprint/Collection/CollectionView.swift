@@ -360,7 +360,13 @@ struct CollectionView: View {
         }
         .sheet(isPresented: $showCardTiers) {
             NavigationStack {
-                CardTiersView(ownedCards: cards, showsDoneButton: true)
+                CardTiersView(
+                    ownedCards: cards,
+                    showsDoneButton: true,
+                    isSampleData: isSampleData,
+                    librarySyncToken: librarySyncToken,
+                    dossierForCard: dossierForCard
+                )
             }
             .presentationDragIndicator(.visible)
         }
@@ -406,6 +412,9 @@ struct CollectionView: View {
                 ownedCards: cards,
                 archiveCards: archiveCards,
                 hiddenGenericCards: hiddenGenericCards,
+                isSampleData: isSampleData,
+                librarySyncToken: librarySyncToken,
+                dossierForCard: dossierForCard,
                 openIconPicker: openIconPicker,
                 onConnectHealth: onConnectHealth,
                 onPreviewFirstLaunch: onPreviewFirstLaunch
