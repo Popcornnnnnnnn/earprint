@@ -54,6 +54,8 @@ struct CollectionView: View {
     var statusMessage: LocalizedStringKey? = nil
     var isLoading: Bool = false
     var isActiveTab: Bool = true
+    var hasAppModalPresented: Bool = false
+    var hasCompletedHealthSync: Bool = true
     var librarySyncToken: Date? = nil
     var lineageDevices: [DeviceSummary] = []
     var pairRecords: [String: PairListeningRecord] = [:]
@@ -72,10 +74,15 @@ struct CollectionView: View {
     @State private var dossierCardID: PresentedCardID?
     @State private var retireSheetCardID: PresentedCardID?
     @State private var pairGroupingCardID: PresentedCardID?
+    private struct CelebrationBatch: Identifiable {
+        let id = UUID()
+        let items: [CardCelebration]
+    }
+
     @State private var showLineage = false
     @State private var showComparison = false
     @State private var showGenericCards = false
-    @State private var presentedCelebration: CardCelebration?
+    @State private var presentedCelebrationBatch: CelebrationBatch?
     @State private var pendingInspectCelebrationCardID: String?
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
@@ -154,7 +161,7 @@ struct CollectionView: View {
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
             && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison && !showGenericCards
-            && presentedCelebration == nil && pairGroupingCardID == nil && !previewActive
+            && presentedCelebrationBatch == nil && pairGroupingCardID == nil && !previewActive
     }
 
     var body: some View {
@@ -405,27 +412,20 @@ struct CollectionView: View {
             )
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: $presentedCelebration, onDismiss: handleCelebrationDismissed) { celebration in
-            if let liveCard = resolveCard(id: celebration.cardID) {
-                let total = max(1, celebrationStore?.pendingCelebrations.count ?? 1)
-                CardCelebrationSheet(
-                    celebration: celebration,
-                    card: displayCard(for: liveCard),
-                    queueIndex: 1,
-                    queueTotal: total,
-                    colorOption: colorStore?.selectedColor(for: liveCard),
-                    onInspectCard: {
-                        pendingInspectCelebrationCardID = liveCard.id
-                        presentedCelebration = nil
-                    },
-                    onDismiss: {
-                        presentedCelebration = nil
-                    }
-                )
-                .presentationDragIndicator(.visible)
-            } else {
-                Color.clear.onAppear { presentedCelebration = nil }
-            }
+        .sheet(item: $presentedCelebrationBatch, onDismiss: handleCelebrationDismissed) { batch in
+            CardCelebrationSheet(
+                celebrations: batch.items,
+                cardForID: { resolveCard(id: $0).map(displayCard(for:)) },
+                colorForCard: { colorStore?.selectedColor(for: $0) },
+                onInspectCard: { cardID in
+                    pendingInspectCelebrationCardID = cardID
+                    presentedCelebrationBatch = nil
+                },
+                onDismiss: {
+                    presentedCelebrationBatch = nil
+                }
+            )
+            .presentationDragIndicator(.visible)
         }
         .task(id: cards.first?.modelAssetName) {
             guard let asset = cards.first?.modelAssetName else { return }
@@ -440,8 +440,14 @@ struct CollectionView: View {
         }
         .onChange(of: router?.pendingCardID) { _, _ in openPendingCard() }
         .onChange(of: librarySyncToken) { _, _ in reconcileCelebrations() }
+        .onChange(of: hasCompletedHealthSync) { _, completed in
+            if completed { reconcileCelebrations() }
+        }
         .onChange(of: isLoading) { _, loading in
             if !loading { reconcileCelebrations() }
+        }
+        .onChange(of: canPresentCelebration) { _, canPresent in
+            if canPresent { presentPendingCelebrationsIfPossible() }
         }
         .onChange(of: cards.map(\.id)) { _, _ in openPendingCard() }
         .onChange(of: isLoading) { _, _ in openPendingCard() }
@@ -465,10 +471,10 @@ struct CollectionView: View {
         #else
         let previewActive = false
         #endif
-        return isActiveTab && selected == nil && dossierCardID == nil
+        return isActiveTab && !hasAppModalPresented && selected == nil && dossierCardID == nil
             && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison
             && !showGenericCards && retireSheetCardID == nil && pairGroupingCardID == nil
-            && presentedCelebration == nil && !previewActive
+            && presentedCelebrationBatch == nil && !previewActive
     }
 
     private func reconcileCelebrations() {
@@ -477,15 +483,21 @@ struct CollectionView: View {
             cards: cards,
             isSampleData: isSampleData,
             isLoading: isLoading,
+            hasCompletedSync: hasCompletedHealthSync,
             retiredCardIDs: Set(retiredCards.map(\.id))
         )
-        if canPresentCelebration, let next = celebrationStore.currentCelebration {
-            presentedCelebration = next
+        presentPendingCelebrationsIfPossible()
+    }
+
+    private func presentPendingCelebrationsIfPossible() {
+        guard canPresentCelebration, let celebrationStore else { return }
+        let batch = celebrationStore.dequeuePendingBatch()
+        if !batch.isEmpty {
+            presentedCelebrationBatch = CelebrationBatch(items: batch)
         }
     }
 
     private func handleCelebrationDismissed() {
-        celebrationStore?.dismissCurrent()
         if let inspectID = pendingInspectCelebrationCardID {
             pendingInspectCelebrationCardID = nil
             if let card = resolveCard(id: inspectID) {
@@ -493,11 +505,7 @@ struct CollectionView: View {
             }
             return
         }
-        if let next = celebrationStore?.currentCelebration, canPresentCelebration {
-            Task { @MainActor in
-                presentedCelebration = next
-            }
-        }
+        presentPendingCelebrationsIfPossible()
     }
 
     private var header: some View {

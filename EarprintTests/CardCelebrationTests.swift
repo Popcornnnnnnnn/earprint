@@ -44,30 +44,30 @@ final class CardCelebrationTests: XCTestCase {
         )
     }
 
-    func testInitialSyncEstablishesBaselineSilently() throws {
+    func testInitialSyncEstablishesBaselineSilentlyIncludingEmptyArchive() throws {
         let (store, suite) = try makeStore()
         defer { cleanup(suite: suite) }
 
         let initialCards = [
-            makeCard(id: "pro", hours: 180), // sapphire
-            makeCard(id: "max", nickname: "AirPods Max", model: "AirPods Max", hours: 40, modelKey: .airpodsMax), // silver
+            makeCard(id: "pro", hours: 180),
+            makeCard(id: "max", nickname: "AirPods Max", model: "AirPods Max", hours: 40, modelKey: .airpodsMax),
         ]
 
-        // Sample data and loading state never seed baseline.
+        // Sample data, loading state, or uncompleted initial sync never seed baseline.
         store.reconcile(cards: initialCards, isSampleData: true)
-        XCTAssertFalse(store.hasBaseline)
-        XCTAssertTrue(store.pendingCelebrations.isEmpty)
-
         store.reconcile(cards: initialCards, isSampleData: false, isLoading: true)
+        store.reconcile(cards: initialCards, isSampleData: false, isLoading: false, hasCompletedSync: false)
         XCTAssertFalse(store.hasBaseline)
         XCTAssertTrue(store.pendingCelebrations.isEmpty)
 
-        // First real completed sync seeds silently.
-        store.reconcile(cards: initialCards, isSampleData: false, isLoading: false)
+        // First real completed sync with 0 cards seeds an empty baseline so the first-ever card celebrates later.
+        store.reconcile(cards: [], isSampleData: false, isLoading: false, hasCompletedSync: true)
         XCTAssertTrue(store.hasBaseline)
         XCTAssertTrue(store.pendingCelebrations.isEmpty)
-        XCTAssertEqual(store.highestSeenTier(for: initialCards[0]), .sapphire)
-        XCTAssertEqual(store.highestSeenTier(for: initialCards[1]), .silver)
+
+        store.reconcile(cards: [makeCard(id: "first", hours: 1)], isSampleData: false, hasCompletedSync: true)
+        XCTAssertEqual(store.pendingCelebrations.count, 1)
+        XCTAssertEqual(store.currentCelebration?.kind, .minted)
     }
 
     func testSubsequentSyncDetectsTierPromotionAndNewMintWithoutDuplicates() throws {
@@ -78,47 +78,71 @@ final class CardCelebrationTests: XCTestCase {
         store.reconcile(cards: baseline, isSampleData: false)
         XCTAssertTrue(store.pendingCelebrations.isEmpty)
 
-        // Growth crosses 120h -> sapphire promotion, plus a brand-new card minted.
         let grown = [
             makeCard(id: "pro", hours: 121),
             makeCard(id: "buds", nickname: "Beats Fit Pro", model: "Beats Fit Pro", hours: 3, modelKey: .beatsEarbuds),
         ]
         store.reconcile(cards: grown, isSampleData: false)
         XCTAssertEqual(store.pendingCelebrations.count, 2)
-        // Higher target tier surfaces first.
         XCTAssertEqual(store.currentCelebration?.cardID, "pro")
         XCTAssertEqual(store.currentCelebration?.kind, .tierUp(from: .silver, to: .sapphire))
 
-        // Reconciling again with identical cards never duplicates queued celebrations.
+        // Identical reconcile never duplicates.
         store.reconcile(cards: grown, isSampleData: false)
         XCTAssertEqual(store.pendingCelebrations.count, 2)
 
-        store.dismissCurrent()
-        XCTAssertEqual(store.currentCelebration?.cardID, "buds")
-        XCTAssertEqual(store.currentCelebration?.kind, .minted)
+        let batch = store.dequeuePendingBatch()
+        XCTAssertEqual(batch.count, 2)
+        XCTAssertTrue(store.pendingCelebrations.isEmpty)
 
-        store.dismissCurrent()
-        XCTAssertNil(store.currentCelebration)
-
-        // Reloading from persistence retains highest-seen tiers and does not re-trigger.
+        // Reloading from persistence does not re-trigger.
         let reloaded = CardCelebrationStore(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)), storageKey: "test.state")
         reloaded.reconcile(cards: grown, isSampleData: false)
         XCTAssertTrue(reloaded.pendingCelebrations.isEmpty)
     }
 
-    func testAliasResolutionPreventsFalseMintAfterPairMergeAndSkipsRetired() throws {
+    func testPairMergeDoesNotManufactureTierUpAndSplitAllowsFuturePromotion() throws {
         let (store, suite) = try makeStore()
         defer { cleanup(suite: suite) }
 
-        let original = makeCard(id: "old-id", hours: 50) // silver
-        store.reconcile(cards: [original], isSampleData: false)
-
-        // Card primary ID changed after merge, carrying `old-id` as alias at same tier -> no false mint.
-        let merged = makeCard(id: "new-id", hours: 55, aliasIDs: ["old-id"])
-        let retired = makeCard(id: "vaulted", nickname: "Old Pair", hours: 500)
-        store.reconcile(cards: [merged, retired], isSampleData: false, retiredCardIDs: ["vaulted"])
+        // Two separate silver cards (80h each).
+        let cardA = makeCard(id: "a", hours: 80)
+        let cardB = makeCard(id: "b", hours: 80)
+        store.reconcile(cards: [cardA, cardB], isSampleData: false)
         XCTAssertTrue(store.pendingCelebrations.isEmpty)
-        XCTAssertEqual(store.highestSeenTier(for: merged), .silver)
+
+        // Merging A + B sums hours to 160h (sapphire), but membership merged -> must NOT fire false tier-up.
+        let merged = makeCard(id: "a", hours: 160, aliasIDs: ["b"])
+        store.reconcile(cards: [merged], isSampleData: false)
+        XCTAssertTrue(store.pendingCelebrations.isEmpty)
+        XCTAssertEqual(store.highestSeenTier(for: merged), .sapphire)
+
+        // Splitting back to A (80h, silver) lowers A's high-water mark so future real growth to 125h can celebrate.
+        store.reconcile(cards: [cardA, cardB], isSampleData: false)
+        XCTAssertTrue(store.pendingCelebrations.isEmpty)
+        XCTAssertEqual(store.highestSeenTier(for: cardA), .silver)
+
+        let genuinelyGrownA = makeCard(id: "a", hours: 125)
+        store.reconcile(cards: [genuinelyGrownA, cardB], isSampleData: false)
+        XCTAssertEqual(store.pendingCelebrations.count, 1)
+        XCTAssertEqual(store.currentCelebration?.kind, .tierUp(from: .silver, to: .sapphire))
+    }
+
+    func testRetiredCardTierUpAndMintAreSuppressed() throws {
+        let (store, suite) = try makeStore()
+        defer { cleanup(suite: suite) }
+
+        let vaulted = makeCard(id: "vaulted", nickname: "Old Pair", hours: 115)
+        store.reconcile(cards: [vaulted], isSampleData: false)
+
+        let promotedRetired = makeCard(id: "vaulted", nickname: "Old Pair", hours: 130)
+        let newRetired = makeCard(id: "vaulted-2", nickname: "Older Pair", hours: 10)
+        store.reconcile(
+            cards: [promotedRetired, newRetired],
+            isSampleData: false,
+            retiredCardIDs: ["vaulted", "vaulted-2"]
+        )
+        XCTAssertTrue(store.pendingCelebrations.isEmpty)
     }
 
     func testRendersTierUpAndMintCelebrationSheets() throws {
@@ -127,13 +151,18 @@ final class CardCelebrationTests: XCTestCase {
                 guard !val.isEmpty, val != "0" else { return nil }
                 return val == "1" ? FileManager.default.temporaryDirectory : URL(fileURLWithPath: val)
             }
-        let card = makeCard(id: "pro", nickname: "AirPods Pro 2", model: "AirPods Pro 2 · USB-C", hours: 402.5)
-        let tierUp = CardCelebration.tierUp(card: card, from: .sapphire, to: .platinum)
+        let proCard = makeCard(id: "pro", nickname: "AirPods Pro 2", model: "AirPods Pro 2 · USB-C", hours: 402.5)
+        let budsCard = makeCard(id: "buds", nickname: "Beats Fit Pro", model: "Beats Fit Pro", hours: 2.5, modelKey: .beatsEarbuds)
+        let tierUp = CardCelebration.tierUp(card: proCard, from: .sapphire, to: .platinum)
+        let minted = CardCelebration.minted(card: budsCard)
+        let batch = [tierUp, minted]
+        let cardsByID = [proCard.id: proCard, budsCard.id: budsCard]
 
-        let configs: [(name: String, style: UIUserInterfaceStyle, locale: Locale)] = [
-            ("light", .light, Locale(identifier: "en")),
-            ("dark", .dark, Locale(identifier: "en")),
-            ("zh", .light, Locale(identifier: "zh-Hans")),
+        let configs: [(name: String, items: [CardCelebration], style: UIUserInterfaceStyle, locale: Locale)] = [
+            ("light", batch, .light, Locale(identifier: "en")),
+            ("dark", batch, .dark, Locale(identifier: "en")),
+            ("zh", batch, .light, Locale(identifier: "zh-Hans")),
+            ("mint", [minted], .light, Locale(identifier: "en")),
         ]
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let previousKeyWindow = scene?.windows.first(where: \.isKeyWindow)
@@ -141,11 +170,9 @@ final class CardCelebrationTests: XCTestCase {
 
         for cfg in configs {
             let root = CardCelebrationSheet(
-                celebration: tierUp,
-                card: card,
-                queueIndex: 1,
-                queueTotal: 2,
-                onInspectCard: {},
+                celebrations: cfg.items,
+                cardForID: { cardsByID[$0] },
+                onInspectCard: { _ in },
                 onDismiss: {}
             )
             .environment(\.locale, cfg.locale)
@@ -173,15 +200,28 @@ final class CardCelebrationTests: XCTestCase {
             window.windowScene = nil
 
             XCTAssertGreaterThan(image.size.width, 300)
-            if cfg.name == "light", let cgImage = image.cgImage {
+            if let cgImage = image.cgImage, cfg.name == "light" || cfg.name == "zh" || cfg.name == "mint" {
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
+                request.recognitionLanguages = cfg.name == "zh" ? ["zh-Hans", "en-US"] : ["en-US"]
                 try VNImageRequestHandler(cgImage: cgImage).perform([request])
                 let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
                 let joined = lines.joined(separator: " ")
-                XCTAssertTrue(joined.contains("TIER UP"), "Expected TIER UP eyebrow, got: \(lines)")
-                XCTAssertTrue(joined.contains("400h+"), "Expected 400h+ milestone threshold, got: \(lines)")
-                XCTAssertTrue(joined.contains("View Card"), "Expected View Card CTA, got: \(lines)")
+                switch cfg.name {
+                case "light":
+                    XCTAssertTrue(joined.contains("TIER UP"), "Expected TIER UP, got: \(lines)")
+                    XCTAssertTrue(joined.contains("DEEP COBALT"), "Expected DEEP COBALT pill, got: \(lines)")
+                    XCTAssertTrue(joined.contains("View Card"), "Expected View Card CTA, got: \(lines)")
+                case "zh":
+                    XCTAssertTrue(joined.contains("稀有度晋升"), "Expected zh-Hans eyebrow, got: \(lines)")
+                    XCTAssertTrue(joined.contains("晋升至深钴蓝"), "Expected tight zh-Hans headline, got: \(lines)")
+                    XCTAssertTrue(joined.contains("查看卡片"), "Expected zh-Hans CTA, got: \(lines)")
+                case "mint":
+                    XCTAssertTrue(joined.contains("New Card Minted"), "Expected mint headline, got: \(lines)")
+                    XCTAssertTrue(joined.contains("Starting tier"), "Expected mint summary row, got: \(lines)")
+                default:
+                    break
+                }
             }
             if let exportDir, let data = image.pngData() {
                 try data.write(to: exportDir.appendingPathComponent("earprint-celebration-\(cfg.name).png"))

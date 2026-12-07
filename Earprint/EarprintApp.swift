@@ -60,6 +60,8 @@ struct EarprintApp: App {
                         statusMessage: library.statusMessage,
                         isLoading: library.isLoading,
                         isActiveTab: router.tab == .collection,
+                        hasAppModalPresented: library.needsHealthOnboarding || paywallPrompt != nil,
+                        hasCompletedHealthSync: library.lastSyncDate != nil || library.state == .empty,
                         librarySyncToken: library.snapshot?.generatedAt,
                         lineageDevices: library.snapshot?.devices ?? [],
                         pairRecords: library.snapshot?.pairRecords ?? [:],

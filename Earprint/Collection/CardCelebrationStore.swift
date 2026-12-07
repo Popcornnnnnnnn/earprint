@@ -35,14 +35,15 @@ struct CardCelebration: Identifiable, Equatable, Hashable, Sendable {
     }
 }
 
-/// Persists highest-seen card rarities locally so initial HealthKit sync seeds silently
-/// while subsequent card discoveries and tier promotions surface a dismissible reveal.
+/// Persists highest-seen card rarities and membership sets locally so initial HealthKit syncs
+/// and manual pair merges stay quiet while genuine listening growth triggers a dismissible reveal.
 @MainActor
 @Observable
 final class CardCelebrationStore {
     private struct PersistedState: Codable, Equatable {
         var hasBaseline: Bool = false
         var highestSeenTierByCardID: [String: Rarity] = [:]
+        var membershipByCardID: [String: [String]] = [:]
     }
 
     static let defaultStorageKey = "earprint.cardCelebrationState"
@@ -68,19 +69,20 @@ final class CardCelebrationStore {
     }
 
     /// Reconciles live Collection cards against persisted highest-seen tiers.
-    /// - Initial non-sample sync establishes baseline tiers silently without queuing reveals.
-    /// - Subsequent syncs queue `.minted` for newly discovered cards and `.tierUp` when a card reaches a higher tier.
+    /// - First completed real sync establishes the baseline silently (including when 0 cards exist yet, so the user's very first card later celebrates).
+    /// - Subsequent syncs queue `.minted` for newly discovered cards and `.tierUp` for genuine listening promotions, suppressing merge-driven jumps and retired cards.
     func reconcile(
         cards: [HeadphoneCard],
         isSampleData: Bool,
         isLoading: Bool = false,
+        hasCompletedSync: Bool = true,
         retiredCardIDs: Set<String> = []
     ) {
-        guard !isSampleData, !isLoading, !cards.isEmpty else { return }
+        guard !isSampleData, !isLoading, hasCompletedSync else { return }
 
         if !state.hasBaseline {
             for card in cards {
-                recordTier(card.rarity, for: card)
+                recordCard(card, tier: card.rarity)
             }
             state.hasBaseline = true
             persist()
@@ -91,21 +93,34 @@ final class CardCelebrationStore {
         var newlyQueued: [CardCelebration] = []
 
         for card in cards {
-            let previous = highestSeenTier(for: card)
+            let currentMembers = Self.members(of: card)
+            let previousTier = highestSeenTier(for: card)
+            let membershipChanged = Self.membershipTransition(
+                currentMembers: currentMembers,
+                storedMemberships: state.membershipByCardID,
+                knownTiers: state.highestSeenTierByCardID
+            )
             let isRetired = retiredCardIDs.contains(card.id)
-            if let previous {
-                if Self.rank(of: card.rarity) > Self.rank(of: previous) {
-                    if !isRetired {
-                        let celebration = CardCelebration.tierUp(card: card, from: previous, to: card.rarity)
+
+            if let previousTier {
+                let currentRank = Self.rank(of: card.rarity)
+                let previousRank = Self.rank(of: previousTier)
+                if currentRank > previousRank {
+                    // Genuine growth only when card membership did not just merge or expand.
+                    if !isRetired && !membershipChanged.mergedOrExpanded {
+                        let celebration = CardCelebration.tierUp(card: card, from: previousTier, to: card.rarity)
                         if !pendingCelebrations.contains(where: { $0.id == celebration.id }) {
                             newlyQueued.append(celebration)
                         }
                     }
-                    recordTier(card.rarity, for: card)
+                    recordCard(card, tier: card.rarity, allowDowngrade: false)
                     didChangeState = true
-                } else if state.highestSeenTierByCardID[card.id] == nil {
-                    // Preserve alias-resolved tier on the card's primary ID after merges/renames.
-                    recordTier(previous, for: card)
+                } else if membershipChanged.shrank && currentRank < previousRank {
+                    // After a manual split reduces hours on a card, allow future legitimate growth to re-trigger.
+                    recordCard(card, tier: card.rarity, allowDowngrade: true)
+                    didChangeState = true
+                } else if state.highestSeenTierByCardID[card.id] == nil || state.membershipByCardID[card.id] != Array(currentMembers).sorted() {
+                    recordCard(card, tier: previousTier, allowDowngrade: false)
                     didChangeState = true
                 }
             } else {
@@ -115,7 +130,7 @@ final class CardCelebrationStore {
                         newlyQueued.append(celebration)
                     }
                 }
-                recordTier(card.rarity, for: card)
+                recordCard(card, tier: card.rarity, allowDowngrade: false)
                 didChangeState = true
             }
         }
@@ -124,7 +139,6 @@ final class CardCelebrationStore {
             persist()
         }
         if !newlyQueued.isEmpty {
-            // Surface tier promotions ahead of fresh bronze mints so milestones feel prominent.
             let prioritized = newlyQueued.sorted { lhs, rhs in
                 let lRank = Self.rank(of: lhs.targetRarity)
                 let rRank = Self.rank(of: rhs.targetRarity)
@@ -135,18 +149,16 @@ final class CardCelebrationStore {
         }
     }
 
-    func dismissCurrent() {
-        guard !pendingCelebrations.isEmpty else { return }
-        pendingCelebrations.removeFirst()
-    }
-
-    func dismissAll() {
+    /// Atomically drains the currently queued celebrations into a single presentation batch.
+    func dequeuePendingBatch() -> [CardCelebration] {
+        guard !pendingCelebrations.isEmpty else { return [] }
+        let batch = pendingCelebrations
         pendingCelebrations.removeAll()
+        return batch
     }
 
     func highestSeenTier(for card: HeadphoneCard) -> Rarity? {
-        let keys = [card.id] + card.aliasIDs
-        return keys
+        Self.members(of: card)
             .compactMap { state.highestSeenTierByCardID[$0] }
             .max { Self.rank(of: $0) < Self.rank(of: $1) }
     }
@@ -155,14 +167,44 @@ final class CardCelebrationStore {
         Rarity.allAscending.firstIndex(of: rarity) ?? 0
     }
 
-    private func recordTier(_ rarity: Rarity, for card: HeadphoneCard) {
-        let keys = [card.id] + card.aliasIDs
-        for key in keys {
-            if let existing = state.highestSeenTierByCardID[key],
-               Self.rank(of: existing) >= Self.rank(of: rarity) {
+    private static func members(of card: HeadphoneCard) -> Set<String> {
+        Set([card.id] + card.aliasIDs)
+    }
+
+    private static func membershipTransition(
+        currentMembers: Set<String>,
+        storedMemberships: [String: [String]],
+        knownTiers: [String: Rarity]
+    ) -> (mergedOrExpanded: Bool, shrank: Bool) {
+        var priorGroups: Set<[String]> = []
+        var sawUnknownMember = false
+        for key in currentMembers {
+            if let recorded = storedMemberships[key] {
+                priorGroups.insert(recorded)
+            } else if knownTiers[key] != nil {
+                priorGroups.insert([key])
+            } else {
+                sawUnknownMember = true
+            }
+        }
+        guard !priorGroups.isEmpty else { return (false, false) }
+        // Merging two previously separate cards produces >1 prior group; absorbing a brand-new alias adds an unknown member.
+        let mergedOrExpanded = priorGroups.count > 1 || sawUnknownMember
+        let priorUnion = priorGroups.reduce(into: Set<String>()) { $0.formUnion($1) }
+        let shrank = !priorUnion.isSubset(of: currentMembers)
+        return (mergedOrExpanded, shrank)
+    }
+
+    private func recordCard(_ card: HeadphoneCard, tier: Rarity, allowDowngrade: Bool = false) {
+        let members = Array(Self.members(of: card)).sorted()
+        for key in members {
+            state.membershipByCardID[key] = members
+            if !allowDowngrade,
+               let existing = state.highestSeenTierByCardID[key],
+               Self.rank(of: existing) >= Self.rank(of: tier) {
                 continue
             }
-            state.highestSeenTierByCardID[key] = rarity
+            state.highestSeenTierByCardID[key] = tier
         }
     }
 

@@ -10754,7 +10754,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "晋升至 %@"
+            "value": "晋升至%@"
           }
         }
       }
@@ -10794,7 +10794,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 突破 %2$lld 小时，已进阶为 %3$@ 闪卡。"
+            "value": "%1$@ 突破 %2$lld 小时，进阶为%3$@闪卡。"
           }
         }
       }
@@ -10854,7 +10854,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 小时+"
+            "value": "%lld小时+"
           }
         }
       }
@@ -10864,7 +10864,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "0 小时+"
+            "value": "0小时+"
           }
         }
       }
