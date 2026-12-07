@@ -54,6 +54,8 @@ struct CollectionView: View {
     var statusMessage: LocalizedStringKey? = nil
     var isLoading: Bool = false
     var isActiveTab: Bool = true
+    var hasAppModalPresented: Bool = false
+    var hasCompletedHealthSync: Bool = true
     var librarySyncToken: Date? = nil
     var lineageDevices: [DeviceSummary] = []
     var pairRecords: [String: PairListeningRecord] = [:]
@@ -72,9 +74,16 @@ struct CollectionView: View {
     @State private var dossierCardID: PresentedCardID?
     @State private var retireSheetCardID: PresentedCardID?
     @State private var pairGroupingCardID: PresentedCardID?
+    private struct CelebrationBatch: Identifiable {
+        let id = UUID()
+        let items: [CardCelebration]
+    }
+
     @State private var showLineage = false
     @State private var showComparison = false
     @State private var showGenericCards = false
+    @State private var presentedCelebrationBatch: CelebrationBatch?
+    @State private var pendingInspectCelebrationCardID: String?
     @AppStorage("collection.vaultExpanded") private var vaultExpanded = true
     #if DEBUG
     @State private var debugPreviewSelection: HeadphoneCard?
@@ -96,6 +105,7 @@ struct CollectionView: View {
     @Environment(DeviceColorStore.self) private var colorStore: DeviceColorStore?
     @Environment(ActiveAudioRouteMonitor.self) private var routeMonitor: ActiveAudioRouteMonitor?
     @Environment(DeviceLifecycleStore.self) private var lifecycleStore: DeviceLifecycleStore?
+    @Environment(CardCelebrationStore.self) private var celebrationStore: CardCelebrationStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
@@ -151,7 +161,7 @@ struct CollectionView: View {
         #endif
         return isActiveTab && !reduceMotion && selected == nil && dossierCardID == nil
             && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison && !showGenericCards
-            && pairGroupingCardID == nil && !previewActive
+            && presentedCelebrationBatch == nil && pairGroupingCardID == nil && !previewActive
     }
 
     var body: some View {
@@ -402,6 +412,21 @@ struct CollectionView: View {
             )
             .presentationDragIndicator(.visible)
         }
+        .sheet(item: $presentedCelebrationBatch, onDismiss: handleCelebrationDismissed) { batch in
+            CardCelebrationSheet(
+                celebrations: batch.items,
+                cardForID: { resolveCard(id: $0).map(displayCard(for:)) },
+                colorForCard: { colorStore?.selectedColor(for: $0) },
+                onInspectCard: { cardID in
+                    pendingInspectCelebrationCardID = cardID
+                    presentedCelebrationBatch = nil
+                },
+                onDismiss: {
+                    presentedCelebrationBatch = nil
+                }
+            )
+            .presentationDragIndicator(.visible)
+        }
         .task(id: cards.first?.modelAssetName) {
             guard let asset = cards.first?.modelAssetName else { return }
             try? await Task.sleep(for: .milliseconds(250))
@@ -411,8 +436,19 @@ struct CollectionView: View {
         .task { await runDemoIfNeeded() }
         .onAppear {
             openPendingCard()
+            reconcileCelebrations()
         }
         .onChange(of: router?.pendingCardID) { _, _ in openPendingCard() }
+        .onChange(of: librarySyncToken) { _, _ in reconcileCelebrations() }
+        .onChange(of: hasCompletedHealthSync) { _, completed in
+            if completed { reconcileCelebrations() }
+        }
+        .onChange(of: isLoading) { _, loading in
+            if !loading { reconcileCelebrations() }
+        }
+        .onChange(of: canPresentCelebration) { _, canPresent in
+            if canPresent { presentPendingCelebrationsIfPossible() }
+        }
         .onChange(of: cards.map(\.id)) { _, _ in openPendingCard() }
         .onChange(of: isLoading) { _, _ in openPendingCard() }
     }
@@ -427,6 +463,49 @@ struct CollectionView: View {
         } else if !isLoading && !isSampleData {
             router.pendingCardID = nil
         }
+    }
+
+    private var canPresentCelebration: Bool {
+        #if DEBUG
+        let previewActive = debugPreviewSelection != nil
+        #else
+        let previewActive = false
+        #endif
+        return isActiveTab && !hasAppModalPresented && selected == nil && dossierCardID == nil
+            && !showSettings && !showCardTiers && !showModelGallery && !showLineage && !showComparison
+            && !showGenericCards && retireSheetCardID == nil && pairGroupingCardID == nil
+            && presentedCelebrationBatch == nil && !previewActive
+    }
+
+    private func reconcileCelebrations() {
+        guard let celebrationStore else { return }
+        celebrationStore.reconcile(
+            cards: cards,
+            isSampleData: isSampleData,
+            isLoading: isLoading,
+            hasCompletedSync: hasCompletedHealthSync,
+            retiredCardIDs: Set(retiredCards.map(\.id))
+        )
+        presentPendingCelebrationsIfPossible()
+    }
+
+    private func presentPendingCelebrationsIfPossible() {
+        guard canPresentCelebration, let celebrationStore else { return }
+        let batch = celebrationStore.dequeuePendingBatch()
+        if !batch.isEmpty {
+            presentedCelebrationBatch = CelebrationBatch(items: batch)
+        }
+    }
+
+    private func handleCelebrationDismissed() {
+        if let inspectID = pendingInspectCelebrationCardID {
+            pendingInspectCelebrationCardID = nil
+            if let card = resolveCard(id: inspectID) {
+                selected = card
+            }
+            return
+        }
+        presentPendingCelebrationsIfPossible()
     }
 
     private var header: some View {
