@@ -1,3 +1,6 @@
+import SwiftUI
+import UIKit
+import Vision
 import XCTest
 @testable import Earprint
 
@@ -288,5 +291,126 @@ final class PairComparisonTests: XCTestCase {
         XCTAssertEqual(comparison.second.totalMinutes, 60, accuracy: 0.01)
         XCTAssertEqual(comparison.first.role, .commute)
         XCTAssertEqual(comparison.second.role, .lateNight)
+    }
+
+    @MainActor
+    func testRendersVaultedFourDigitHoursStressLayouts() throws {
+        let now = date(2026, 12, 7, hour: 19)
+        let suite = "PairComparisonTests.Stress.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let lifecycle = DeviceLifecycleStore(defaults: defaults)
+
+        let cardA = makeCard(
+            id: "airpods-4-anc",
+            nickname: "AirPods 4 (ANC)",
+            model: "AirPods 4 (ANC)",
+            serial: 1,
+            modelKey: .airpods4,
+            lifetimeMinutes: 82_462 // 1,374h 22m
+        )
+        let cardB = makeCard(
+            id: "airpods-pro-2",
+            nickname: "AirPods Pro 2 · USB-C",
+            model: "AirPods Pro 2 · USB-C",
+            serial: 2,
+            modelKey: .airpodsPro,
+            lifetimeMinutes: 33_514 // 558h 34m
+        )
+
+        let retirement = DeviceRetirement(
+            retiredAt: date(2026, 11, 20),
+            reason: .upgraded,
+            calendar: utcCalendar
+        )
+        lifecycle.saveRetirement(retirement, for: cardA)
+
+        // Generate realistic sessions totaling ~1,374h 22m for A (before retirement) and ~558h 34m for B.
+        let sessionsA: [WearSession] = (0..<500).map { i in
+            let dayOffset = -(i + 20)
+            let day = utcCalendar.date(byAdding: .day, value: dayOffset, to: now)!
+            let hour = [8, 9, 14, 18, 20, 21][i % 6]
+            let start = utcCalendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+            let mins = i == 0 ? 162.0 : 164.93
+            return WearSession(start: start, minutes: mins, averageDecibels: 61, peakDecibels: 68, isEstimated: false)
+        }
+        let sessionsB: [WearSession] = (0..<300).map { i in
+            let dayOffset = -i
+            let day = utcCalendar.date(byAdding: .day, value: dayOffset, to: now)!
+            let hour = [9, 13, 15, 20, 22, 23][i % 6]
+            let start = utcCalendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+            let mins = i == 0 ? 114.0 : 111.71
+            return WearSession(start: start, minutes: mins, averageDecibels: 59, peakDecibels: 65, isEstimated: false)
+        }
+
+        let dossierA = makeDossier(id: cardA.id, nickname: cardA.nickname, model: cardA.model, sessions: sessionsA, retirement: retirement, now: now)
+        let dossierB = makeDossier(id: cardB.id, nickname: cardB.nickname, model: cardB.model, sessions: sessionsB, now: now)
+        let dossiers = [cardA.id: dossierA, cardB.id: dossierB]
+
+        let exportDir = ProcessInfo.processInfo.environment["EARPRINT_EXPORT_COMPARE_SNAPSHOTS"]
+            .flatMap { val -> URL? in
+                guard !val.isEmpty, val != "0" else { return nil }
+                return val == "1" ? FileManager.default.temporaryDirectory : URL(fileURLWithPath: val)
+            }
+        let configs: [(name: String, style: UIUserInterfaceStyle, locale: Locale)] = [
+            ("light", .light, Locale(identifier: "en")),
+            ("dark", .dark, Locale(identifier: "en")),
+            ("zh", .light, Locale(identifier: "zh-Hans")),
+        ]
+
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first
+        let previousKeyWindow = scene?.windows.first(where: \.isKeyWindow)
+        defer { previousKeyWindow?.makeKeyAndVisible() }
+
+        for cfg in configs {
+            let root = PairComparisonView(
+                cards: [cardA, cardB],
+                initialFirstID: cardA.id,
+                isSampleData: false,
+                dossierForCard: { card, _ in dossiers[card.id] }
+            )
+            .environment(lifecycle)
+            .environment(\.locale, cfg.locale)
+            .preferredColorScheme(cfg.style == .dark ? .dark : .light)
+
+            let host = UIHostingController(rootView: root)
+            host.overrideUserInterfaceStyle = cfg.style
+            let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+            window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+            window.overrideUserInterfaceStyle = cfg.style
+            window.rootViewController = host
+            window.makeKeyAndVisible()
+            host.view.frame = window.bounds
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.35))
+            host.view.layoutIfNeeded()
+
+            let renderer = UIGraphicsImageRenderer(bounds: window.bounds)
+            let image = renderer.image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            window.isHidden = true
+            window.rootViewController = nil
+            window.windowScene = nil
+
+            XCTAssertGreaterThan(image.size.width, 300)
+            if cfg.name == "light", let cgImage = image.cgImage {
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                let handler = VNImageRequestHandler(cgImage: cgImage)
+                try handler.perform([request])
+                let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+                let joined = lines.joined(separator: " ")
+                XCTAssertTrue(joined.contains("Vaulted"), "Expected Vaulted badge in rendered header, got: \(lines)")
+                XCTAssertTrue(joined.contains("1,374h"), "Expected full 4-digit duration in rendered header, got: \(lines)")
+                XCTAssertTrue(joined.contains("USB-C"), "Expected untruncated AirPods Pro 2 · USB-C in rendered header, got: \(lines)")
+            }
+            if let exportDir, let data = image.pngData() {
+                try data.write(to: exportDir.appendingPathComponent("earprint-compare-stress-\(cfg.name).png"))
+            }
+        }
     }
 }

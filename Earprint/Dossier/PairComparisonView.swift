@@ -9,6 +9,7 @@ struct PairComparisonView: View {
     var dossierForCard: ((HeadphoneCard, DeviceRetirement?) -> DeviceDossier?)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -50,8 +51,12 @@ struct PairComparisonView: View {
         _secondID = State(initialValue: resolvedSecond)
     }
 
+    private var resolvedLanguage: AppLanguage {
+        AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
+    }
+
     private var displayNames: [String: String] {
-        PairComparison.displayNames(for: cards, isSampleData: isSampleData)
+        PairComparison.displayNames(for: cards, isSampleData: isSampleData, language: resolvedLanguage)
     }
 
     private var resolvedPair: (HeadphoneCard, HeadphoneCard)? {
@@ -115,7 +120,8 @@ struct PairComparisonView: View {
             secondCard: b,
             secondName: names[b.id] ?? b.nickname,
             secondDossier: dossierB,
-            period: period
+            period: period,
+            language: resolvedLanguage
         )
     }
 
@@ -188,7 +194,7 @@ struct PairComparisonView: View {
         let isAX = dynamicTypeSize.isAccessibilitySize
         let layout = isAX
             ? AnyLayout(VStackLayout(alignment: .center, spacing: 10))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 2))
 
         return layout {
             pairMenu(
@@ -224,6 +230,7 @@ struct PairComparisonView: View {
                 accent: PairComparisonPalette.second(colorScheme)
             )
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func pairMenu(
@@ -247,42 +254,48 @@ struct PairComparisonView: View {
                 }
             }
         } label: {
-            HStack(spacing: 8) {
-                pairAvatar(card: current.card, accent: accent)
+            let isAX = dynamicTypeSize.isAccessibilitySize
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    pairAvatar(card: current.card, accent: accent)
+                    Spacer(minLength: 4)
+                    if current.isRetired {
+                        Text("Vaulted")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Theme.secondaryText)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Theme.surfaceFill, in: Capsule())
+                    }
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Theme.tertiaryText)
+                        .accessibilityHidden(true)
+                }
+
+                Spacer(minLength: 0)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(current.displayName)
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(Theme.primaryText)
-                        .lineLimit(2)
+                        .lineLimit(isAX ? 2 : 1)
                         .minimumScaleFactor(0.85)
+                        .frame(minHeight: isAX ? nil : 16, alignment: .bottomLeading)
                         .multilineTextAlignment(.leading)
-                    HStack(spacing: 4) {
-                        Text(current.totalMinutes > 0 ? current.totalMinutes.minutesText : "—")
-                            .font(.caption2.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.secondaryText)
-                            .lineLimit(1)
-                        if current.isRetired {
-                            Text("Vaulted")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(Theme.secondaryText)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(Theme.surfaceFill, in: Capsule())
-                        }
-                    }
+                    Text(current.totalMinutes > 0 ? current.totalMinutes.minutesText(in: resolvedLanguage) : "—")
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.82)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Theme.tertiaryText)
-                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -427,7 +440,7 @@ struct PairComparisonView: View {
                 .strokeBorder(color.opacity(0.24), lineWidth: 0.75)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(AppLanguage.current.text(role.title))")
+        .accessibilityLabel("\(name): \(resolvedLanguage.text(role.title))")
     }
 
     // MARK: - 24-Hour DayClock Overlay Card
@@ -544,15 +557,19 @@ struct PairComparisonView: View {
             }
             if stat.minutes > 0 {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(stat.minutes.minutesText)
+                    Text(stat.minutes.minutesText(in: resolvedLanguage))
                         .font(.subheadline.weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.primaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if stat.averageDecibels > 0 {
                         Text("\(Int(stat.averageDecibels.rounded())) dB(A)")
                             .font(.caption.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.levelTextColor(db: stat.averageDecibels))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 }
                 Text("\(sharePct)% of this pair's listening")
@@ -584,10 +601,10 @@ struct PairComparisonView: View {
         let dbNote: String? = comparison.decibelDelta.map { delta in
             let rounded = Int(abs(delta).rounded())
             if rounded == 0 {
-                return AppLanguage.current.text("Same energy-averaged level")
+                return resolvedLanguage.text("Same energy-averaged level")
             }
             let louder = delta > 0 ? a.displayName : b.displayName
-            return AppLanguage.current.text("%1$@ +%2$lld dB(A) louder", louder, rounded)
+            return resolvedLanguage.text("%1$@ +%2$lld dB(A) louder", louder, rounded)
         }
 
         return VStack(alignment: .leading, spacing: 14) {
@@ -607,8 +624,8 @@ struct PairComparisonView: View {
                     titleKey: "Listening time",
                     leftName: a.displayName,
                     rightName: b.displayName,
-                    leftText: a.hasListening ? a.totalMinutes.minutesText : "—",
-                    rightText: b.hasListening ? b.totalMinutes.minutesText : "—",
+                    leftText: a.hasListening ? a.totalMinutes.minutesText(in: resolvedLanguage) : "—",
+                    rightText: b.hasListening ? b.totalMinutes.minutesText(in: resolvedLanguage) : "—",
                     leftValue: a.totalMinutes,
                     rightValue: b.totalMinutes,
                     leftColor: colorA,
@@ -631,8 +648,8 @@ struct PairComparisonView: View {
                     titleKey: "Avg session",
                     leftName: a.displayName,
                     rightName: b.displayName,
-                    leftText: a.sessionCount > 0 ? a.averageSessionMinutes.minutesText : "—",
-                    rightText: b.sessionCount > 0 ? b.averageSessionMinutes.minutesText : "—",
+                    leftText: a.sessionCount > 0 ? a.averageSessionMinutes.minutesText(in: resolvedLanguage) : "—",
+                    rightText: b.sessionCount > 0 ? b.averageSessionMinutes.minutesText(in: resolvedLanguage) : "—",
                     leftValue: a.averageSessionMinutes,
                     rightValue: b.averageSessionMinutes,
                     leftColor: colorA,
@@ -643,8 +660,8 @@ struct PairComparisonView: View {
                     titleKey: "Longest session",
                     leftName: a.displayName,
                     rightName: b.displayName,
-                    leftText: a.longestSessionMinutes > 0 ? a.longestSessionMinutes.minutesText : "—",
-                    rightText: b.longestSessionMinutes > 0 ? b.longestSessionMinutes.minutesText : "—",
+                    leftText: a.longestSessionMinutes > 0 ? a.longestSessionMinutes.minutesText(in: resolvedLanguage) : "—",
+                    rightText: b.longestSessionMinutes > 0 ? b.longestSessionMinutes.minutesText(in: resolvedLanguage) : "—",
                     leftValue: a.longestSessionMinutes,
                     rightValue: b.longestSessionMinutes,
                     leftColor: colorA,
@@ -681,11 +698,11 @@ struct PairComparisonView: View {
                 tapeDivider
                 tapeRow(
                     titleKey: "Ear Grade",
-                    subtitle: AppLanguage.current.text("Based on recent 30-day listening"),
+                    subtitle: resolvedLanguage.text("Based on recent 30-day listening"),
                     leftName: a.displayName,
                     rightName: b.displayName,
-                    leftText: a.grade.hasRecentData ? "\(a.grade.scoreText) · \(AppLanguage.current.text(a.grade.label))" : AppLanguage.current.text("UNGRADED"),
-                    rightText: b.grade.hasRecentData ? "\(b.grade.scoreText) · \(AppLanguage.current.text(b.grade.label))" : AppLanguage.current.text("UNGRADED"),
+                    leftText: a.grade.hasRecentData ? "\(a.grade.scoreText) · \(resolvedLanguage.text(a.grade.label))" : resolvedLanguage.text("UNGRADED"),
+                    rightText: b.grade.hasRecentData ? "\(b.grade.scoreText) · \(resolvedLanguage.text(b.grade.label))" : resolvedLanguage.text("UNGRADED"),
                     leftValue: a.grade.hasRecentData ? a.grade.score : 0,
                     rightValue: b.grade.hasRecentData ? b.grade.score : 0,
                     fixedScaleMax: 10,
@@ -731,7 +748,7 @@ struct PairComparisonView: View {
         let leftFrac = scaleMax > 0 ? min(1, max(0, leftValue / scaleMax)) : 0
         let rightFrac = scaleMax > 0 ? min(1, max(0, rightValue / scaleMax)) : 0
         let isAX = dynamicTypeSize.isAccessibilitySize
-        let spokenTitle = AppLanguage.current.text(titleKey)
+        let spokenTitle = resolvedLanguage.text(titleKey)
         let spokenSummary: String = if let subtitle {
             "\(spokenTitle): \(leftName) \(leftText), \(rightName) \(rightText). \(subtitle)"
         } else {
@@ -855,7 +872,7 @@ enum PairComparisonPalette {
 
     static func second(_ scheme: ColorScheme) -> Color {
         scheme == .light
-            ? Color(red: 0.78, green: 0.32, blue: 0.02)
+            ? Color(red: 0.72, green: 0.29, blue: 0.00)
             : Color(red: 1.00, green: 0.64, blue: 0.28)
     }
 }
@@ -869,6 +886,7 @@ struct DualDayClock: View {
     @Binding var selectedHour: Int?
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption2) private var bezelLabelSize: CGFloat = 11
@@ -927,14 +945,18 @@ struct DualDayClock: View {
         }
     }
 
+    private var resolvedLanguage: AppLanguage {
+        AppLanguage.systemResolved(preferredLanguages: [locale.identifier])
+    }
+
     private var accessibilityValue: String {
         guard let hour = selectedHour ?? comparison.defaultHighlightedHour else {
-            return AppLanguage.current.text("No listening data")
+            return resolvedLanguage.text("No listening data")
         }
         let aMin = comparison.first.stats.hours[hour].minutes
         let bMin = comparison.second.stats.hours[hour].minutes
-        let aText = aMin > 0 ? aMin.minutesText : AppLanguage.current.text("no listening")
-        let bText = bMin > 0 ? bMin.minutesText : AppLanguage.current.text("no listening")
+        let aText = aMin > 0 ? aMin.minutesText(in: resolvedLanguage) : resolvedLanguage.text("no listening")
+        let bText = bMin > 0 ? bMin.minutesText(in: resolvedLanguage) : resolvedLanguage.text("no listening")
         return "\(DossierFormat.hourLabel(hour)): \(comparison.first.displayName) \(aText), \(comparison.second.displayName) \(bText)"
     }
 
@@ -958,7 +980,7 @@ struct DualDayClock: View {
             let shareA = Int((comparison.first.hourShares[hour] * 100).rounded())
             let shareB = Int((comparison.second.hourShares[hour] * 100).rounded())
             VStack(spacing: 2) {
-                Text(verbatim: AppLanguage.current.text(selectedHour == nil ? "PEAK" : "SELECTED"))
+                Text(verbatim: resolvedLanguage.text(selectedHour == nil ? "PEAK" : "SELECTED"))
                     .font(.system(size: 10.5, weight: .bold, design: .rounded))
                     .tracking(0.35)
                     .foregroundStyle(Theme.secondaryText)

@@ -110,18 +110,23 @@ struct PairComparison {
         secondCard: HeadphoneCard,
         secondName: String,
         secondDossier: DeviceDossier,
-        period: DossierPeriod
+        period: DossierPeriod,
+        language: AppLanguage = AppLanguage.current
     ) {
         self.period = period
         let a = Self.buildSide(card: firstCard, displayName: firstName, dossier: firstDossier, period: period)
         let b = Self.buildSide(card: secondCard, displayName: secondName, dossier: secondDossier, period: period)
         self.first = a
         self.second = b
-        self.roleSplit = Self.buildRoleSplit(first: a, second: b)
+        self.roleSplit = Self.buildRoleSplit(first: a, second: b, lang: language)
     }
 
     /// Disambiguates duplicate nicknames in the comparable pool while keeping unique nicknames concise.
-    static func displayNames(for cards: [HeadphoneCard], isSampleData: Bool) -> [String: String] {
+    static func displayNames(
+        for cards: [HeadphoneCard],
+        isSampleData: Bool,
+        language: AppLanguage = AppLanguage.current
+    ) -> [String: String] {
         var baseCounts: [String: Int] = [:]
         var baseModelCounts: [String: Int] = [:]
         for card in cards {
@@ -138,7 +143,7 @@ struct PairComparison {
                     result[card.id] = "\(base) · \(card.model)"
                 } else if card.serial > 0 {
                     let prefix = base != card.model ? "\(base) · \(card.model)" : base
-                    result[card.id] = AppLanguage.current.text("%1$@ · #%2$lld", prefix, card.serial)
+                    result[card.id] = language.text("%1$@ · #%2$lld", prefix, card.serial)
                 } else {
                     result[card.id] = base != card.model ? "\(base) · \(card.model)" : base
                 }
@@ -219,8 +224,11 @@ struct PairComparison {
         return .allDay
     }
 
-    private static func buildRoleSplit(first: SideSummary, second: SideSummary) -> RoleSplitInsight {
-        let lang = AppLanguage.current
+    private static func buildRoleSplit(
+        first: SideSummary,
+        second: SideSummary,
+        lang: AppLanguage
+    ) -> RoleSplitInsight {
 
         if !first.hasListening && !second.hasListening {
             return RoleSplitInsight(
@@ -254,13 +262,15 @@ struct PairComparison {
         let overlap = min(1, max(0, (0..<24).reduce(0.0) { $0 + min(first.hourShares[$1], second.hourShares[$1]) }))
         let overlapPct = Int((overlap * 100).rounded())
 
+        let nameA = first.displayName.replacingOccurrences(of: " · ", with: "\u{00A0}·\u{00A0}")
+        let nameB = second.displayName.replacingOccurrences(of: " · ", with: "\u{00A0}·\u{00A0}")
         let headline: String
         if first.role != second.role {
             headline = lang.text(
                 "%1$@ leans %2$@ · %3$@ leans %4$@",
-                first.displayName,
+                nameA,
                 lang.text(first.role.title),
-                second.displayName,
+                nameB,
                 lang.text(second.role.title)
             )
         } else if overlap >= 0.68 {
@@ -268,9 +278,9 @@ struct PairComparison {
         } else if let peakA = first.peakHour, let peakB = second.peakHour, peakA != peakB {
             headline = lang.text(
                 "%1$@ peaks at %2$@ · %3$@ peaks at %4$@",
-                first.displayName,
+                nameA,
                 DossierFormat.hourLabel(peakA),
-                second.displayName,
+                nameB,
                 DossierFormat.hourLabel(peakB)
             )
         } else {
@@ -309,7 +319,7 @@ struct PairComparison {
                 return lang.text(
                     "%1$@ averages longer wears (%2$@) · %3$lld%% schedule overlap.",
                     longer.displayName,
-                    longer.averageSessionMinutes.minutesText,
+                    longer.averageSessionMinutes.minutesText(in: lang),
                     overlapPct
                 )
             }
