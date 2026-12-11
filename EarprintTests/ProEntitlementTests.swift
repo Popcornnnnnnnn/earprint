@@ -1,4 +1,5 @@
 import Observation
+import StoreKit
 import StoreKitTest
 import XCTest
 @testable import Earprint
@@ -246,19 +247,34 @@ final class ProEntitlementTests: XCTestCase {
         } catch let error as NSError where error.domain == "SKInternalErrorDomain" {
             throw XCTSkip("StoreKitTest daemon unavailable in headless xcodebuild")
         }
-        session.disableDialogs = true
         session.clearTransactions()
         defer { session.clearTransactions() }
 
         let store = makeSandboxStore(client: LiveProStoreClient())
+        await store.refreshEntitlements()
+        XCTAssertFalse(store.hasProPurchased)
+
+        // Drive the local StoreKit test service directly to avoid an App Store sign-in prompt.
+        let transaction: Transaction
+        do {
+            transaction = try await session.buyProduct(identifier: EarprintProductID.proLifetime.rawValue)
+        } catch StoreKitError.notEntitled {
+            let version = ProcessInfo.processInfo.operatingSystemVersion
+            guard version.majorVersion == 26, version.minorVersion == 5 else {
+                throw StoreKitError.notEntitled
+            }
+            // FB22237318: the iOS 26.5 simulator can fail to save the local configuration.
+            throw XCTSkip("StoreKitTest rejected the simulated purchase on iOS 26.5 (FB22237318)")
+        }
+        XCTAssertEqual(transaction.environment, .xcode)
+
         await store.loadProducts()
         XCTAssertNil(store.errorMessage)
         let pro = try XCTUnwrap(store.proProduct)
         XCTAssertEqual(pro.id, EarprintProductID.proLifetime.rawValue)
         XCTAssertEqual(store.tipProducts.map(\.id), EarprintProductID.tipIDs)
 
-        let purchased = await store.purchasePro()
-        XCTAssertTrue(purchased)
+        await store.refreshEntitlements()
         XCTAssertTrue(store.hasProPurchased)
     }
 

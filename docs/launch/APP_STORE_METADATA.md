@@ -12,6 +12,7 @@ Copy the fenced text into the matching App Store Connect locale and field. Chara
 
 - App Privacy label is **Data Not Collected**.
 - App Review contact is Weizhi Wang (`wmax43906@gmail.com`).
+- MIIT App ICP (approved 2026-12-11, `com.popcornnn.earprint`): Subject ICP `沪ICP备2026068002号`, App ICP `沪ICP备2026068002号-1A`, query URL `https://beian.miit.gov.cn/`.
 
 ## Naming & Trademark Positioning
 
@@ -105,10 +106,10 @@ Earprint is independently developed and is not affiliated with, sponsored by, or
 #### App Name
 
 ```text
-Earprint · 耳机听歌图鉴
+Earprint
 ```
 
-`17 / 30` characters.
+`8 / 30` characters. MIIT App ICP (`沪ICP备2026068002号-1A`) requires the Simplified Chinese App Store name to match the filed App Name `Earprint`.
 
 #### Subtitle
 

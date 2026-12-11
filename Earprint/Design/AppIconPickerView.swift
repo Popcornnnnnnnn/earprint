@@ -553,6 +553,22 @@ struct SettingsView: View {
                             .font(.footnote.monospacedDigit())
                             .foregroundStyle(Theme.secondaryText)
                     }
+                    Link(destination: URL(string: "https://beian.miit.gov.cn/")!) {
+                        HStack {
+                            Label("ICP Filing", systemImage: "checkmark.seal")
+                                .foregroundStyle(Theme.primaryText)
+                            Spacer()
+                            HStack(spacing: 4) {
+                                Text(verbatim: "沪ICP备2026068002号-1A")
+                                    .font(.footnote.monospacedDigit())
+                                    .foregroundStyle(Theme.secondaryText)
+                                Image(systemName: "arrow.up.right")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Theme.tertiaryText)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
                 }
                 .listRowBackground(Theme.card)
             }

@@ -11368,6 +11368,16 @@
           }
         }
       }
+    },
+    "ICP Filing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ICP 备案"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
