@@ -269,9 +269,21 @@ enum HeadphoneModelLoader {
         return resource
     }
 
+    @MainActor private static var recentDownloads: [String] = []
+
+    @MainActor
+    static func prepare(_ entry: CollectionModel) async -> Bool {
+        guard entry.sha256 != nil else { return true }
+        do {
+            guard try await ModelAssetCache.shared.file(for: entry, download: true) != nil else { return false }
+            return await loadTemplate(named: entry.id) != nil
+        } catch { return false }
+    }
+
     @MainActor
     private static func loadTemplate(named assetName: String) async -> Entity? {
-        guard !assetName.isEmpty,
+        let remote = CollectionModel.byID[assetName]
+        guard !assetName.isEmpty, remote != nil ||
               Bundle.main.url(forResource: assetName, withExtension: "usdz") != nil else { return nil }
         if let cached = templateCache[assetName] {
             return cached
@@ -280,7 +292,22 @@ enum HeadphoneModelLoader {
             return await existing.value
         }
         let task = Task<Entity?, Never> { @MainActor in
-            let entity = try? await Entity(named: assetName, in: .main)
+            let entity: Entity?
+            if let remote {
+                if let url = try? await ModelAssetCache.shared.file(for: remote, download: false) {
+                    entity = try? await Entity(contentsOf: url)
+                } else {
+                    entity = nil
+                }
+                if entity != nil {
+                    recentDownloads.append(assetName)
+                    if recentDownloads.count > 3 {
+                        templateCache.removeValue(forKey: recentDownloads.removeFirst())
+                    }
+                }
+            } else {
+                entity = try? await Entity(named: assetName, in: .main)
+            }
             if let entity {
                 templateCache[assetName] = entity
             }

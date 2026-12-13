@@ -3,8 +3,16 @@ import Foundation
 import UIKit
 #endif
 
-/// Which 3D model / illustration a card should use. Raw values are stable (used in the cache and by the 3D card).
-enum HeadphoneModelKey: String, Codable, CaseIterable, Sendable {
+/// Model selection is derived from the device each time the library snapshot is built.
+enum HeadphoneModelKey: Hashable, Sendable {
+    case catalog(String)
+    case genericCard(HeadphoneKind)
+
+    var catalogModel: CollectionModel? {
+        guard case .catalog(let id) = self else { return nil }
+        return CollectionModel.byID[id]
+    }
+
     case airpods            // AirPods 1, 2 (stem)
     case airpods3           // Shared open-ear artwork for AirPods 3 and 5
     case airpods4           // AirPods 4 and AirPods 4 (ANC), with charging case
@@ -19,6 +27,8 @@ enum HeadphoneModelKey: String, Codable, CaseIterable, Sendable {
     /// Artwork used for collectible detail cards (includes open charging case for AirPods 4 / Pro).
     var collectibleArtwork: String? {
         switch self {
+        case .catalog(let id): id
+        case .genericCard(let kind): kind == .earbuds ? "EarbudsGeneric" : "HeadphoneGeneric"
         case .airpods, .airpods3: "CardRenderAirPodsOpen"
         case .airpods4: "CardRenderAirPods4"
         case .airpodsPro: "CardRenderAirPodsProCase"
@@ -40,6 +50,8 @@ enum HeadphoneModelKey: String, Codable, CaseIterable, Sendable {
 
     var collectibleModel: String? {
         switch self {
+        case .catalog: catalogModel?.asset
+        case .genericCard(let kind): kind == .earbuds ? "EarbudsGeneric" : "HeadphoneGeneric"
         case .airpods, .airpods3, .airpods4: "AirPods4"
         case .airpodsPro: "AirPodsPro"
         case .airpodsMax: "AirPodsMax"
@@ -61,6 +73,8 @@ enum HeadphoneModelKey: String, Codable, CaseIterable, Sendable {
     /// The 3D model family used by `HeadphoneModelView`.
     var kind: HeadphoneKind {
         switch self {
+        case .catalog: catalogModel?.kind ?? .overEar
+        case .genericCard(let kind): kind
         case .airpodsMax, .beatsOverEar, .overEarGeneric: .overEar
         case .airpods, .airpods3, .airpods4, .airpodsPro, .earbudsGeneric: .earbuds
         case .beatsEarbuds, .beatsEarhook: .sportBuds
@@ -70,6 +84,7 @@ enum HeadphoneModelKey: String, Codable, CaseIterable, Sendable {
     /// Closest of the five base shapes, for a 3D renderer that only has the basic set.
     var baseShape: HeadphoneModelKey {
         switch self {
+        case .catalog, .genericCard: kind == .earbuds ? .earbudsGeneric : .overEarGeneric
         case .airpods, .airpods3, .airpods4: .airpods
         case .airpodsPro: .airpodsPro
         case .airpodsMax: .airpodsMax
@@ -201,8 +216,13 @@ enum HeadphoneModelCatalog {
                     if isApple { return unknownApple(id: id, name: device.name) }
                 }
             }
-            if let guess = guess(from: text) { return guess }
         }
+        let match = CollectionModel.match(device)
+        // Preserve AirPods finishes and gallery progress when Health omits the product ID.
+        // Other exact matches take precedence over broad guesses such as "beats".
+        if let match, match.brand != "Apple" { return match.info }
+        if device.hasCompatibleAppleManufacturer, let guess = guess(from: text) { return guess }
+        if let match { return match.info }
         // 3. Unknown: guess the shape from common over-ear words, else in-ear.
         let overEarWords = ["wh-", "headphone", "qc", "quietcomfort", "momentum", "studio", "solo", "max", "over-ear", "xm"]
         let overEar = overEarWords.contains { text.contains($0) } && !text.contains("wf-") && !text.contains("buds")

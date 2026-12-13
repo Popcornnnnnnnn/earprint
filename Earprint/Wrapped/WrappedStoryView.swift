@@ -1111,7 +1111,7 @@ struct WrappedReelPoster: View {
 private extension HeadphoneCard {
     static func wrappedFallback(from summary: WrappedSummary) -> HeadphoneCard {
         HeadphoneCard(
-            id: "wrapped-\(summary.topDeviceKey.rawValue)",
+            id: "wrapped-\(String(describing: summary.topDeviceKey))",
             nickname: summary.topDeviceName,
             model: summary.topDeviceModel,
             symbol: summary.topDeviceSymbol,

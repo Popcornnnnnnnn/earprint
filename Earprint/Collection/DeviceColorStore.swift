@@ -195,7 +195,7 @@ struct DeviceColorOption: Identifiable, Equatable, Hashable {
             return beatsEarbudFinishes
         case .beatsOverEar:
             return beatsOverEarFinishes
-        case .airpods, .airpods3, .airpods4, .airpodsPro, .earbudsGeneric, .overEarGeneric:
+        case .airpods, .airpods3, .airpods4, .airpodsPro, .earbudsGeneric, .overEarGeneric, .catalog, .genericCard:
             return []
         }
     }

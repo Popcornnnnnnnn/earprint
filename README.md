@@ -3,7 +3,7 @@
 
   <h1>Earprint</h1>
   <p>
-    <strong>Turn Apple Health headphone listening history into interactive 3D collectible cards, a PSA-style Device Dossier, and 28-day Earprint Rings — 100% on-device for iPhone.</strong>
+    <strong>Turn Apple Health headphone listening history into interactive 3D collectible cards, a PSA-style Device Dossier, and 28-day Earprint Rings on your iPhone.</strong>
   </p>
 
   <p>
@@ -14,7 +14,7 @@
     <a href="https://apps.apple.com/app/id6837883616"><img src="https://img.shields.io/badge/App%20Store-Free-007AFF?style=flat-square&logo=apple&logoColor=white" alt="Download on the App Store"></a>
     <img src="https://img.shields.io/badge/iOS-18%2B-0A84FF?style=flat-square&logo=apple&logoColor=white" alt="iOS 18+">
     <img src="https://img.shields.io/badge/SwiftUI%20%2B%20RealityKit-3D%20Foil%20Cards-149F8A?style=flat-square" alt="SwiftUI + RealityKit">
-    <img src="https://img.shields.io/badge/HealthKit-100%25%20On--Device-34C759?style=flat-square" alt="100% On-Device">
+    <img src="https://img.shields.io/badge/HealthKit-100%25%20On--Device-34C759?style=flat-square" alt="HealthKit data processed on device">
     <a href="https://popcornnnnnnnn.github.io/earprint/privacy.html"><img src="https://img.shields.io/badge/Privacy%20Policy-Data%20Not%20Collected-5856D6?style=flat-square" alt="Privacy Policy"></a>
     <a href="https://popcornnnnnnnn.github.io/earprint/support.html"><img src="https://img.shields.io/badge/Support%20%26%20FAQ-Live-FF9F0A?style=flat-square" alt="Support & FAQ"></a>
     <a href="https://linux.do/"><img src="https://img.shields.io/badge/Community-LINUX%20DO-FFB003?style=flat-square" alt="LINUX DO"></a>
@@ -63,7 +63,7 @@ Supported AirPods and Beats pairs become real-time **RealityKit** trading cards 
   - Supported AirPods and Beats pairs mint interactive 3D collectible cards with sculpted `.usdz` models (including multi-zone Beats USDZs) and retail finishes, evolving across six Series 4 liquid-silk foil tiers by lifetime listening hours:
     `Brushed Mist` (`0h+`) → `Arctic Ice` (`25h+`) → `Glacier Teal` (`120h+`) → `Deep Cobalt` (`400h+`) → `Smoked Titanium` (`1,000h+`) → `Prism Aurora` (`2,000h+`).
   - Compact 2×3 multi-device Collector Binder highlights your highest achieved tier and records real unlock months computed directly from daily HealthKit listening history.
-  - Headphones with dedicated 3D models appear as Collection cards. Open **Collection → Other headphones** to see the remaining identified pairs. Their listening history is available in Rings and archive exports.
+  - The [model library](docs/ASSETS.md) covers 81 named models across 35 brands. Open **Collection → Match headphones** to override a match, use a generic card, or return to automatic matching. Open a card to download its 3D model on demand. A built-in preview stays available offline.
 - **Retire to Vault & Hall of Fame (`Earprint/Collection/`, `Earprint/Dossier/`):**
   - Archive past, sold, or retired AirPods and Beats pairs out of your active Collection into the Vault while preserving full lifetime history, optional farewell notes, Hall of Fame Farewell Posters, and one-tap restore.
 - **PSA-Style Device Dossier (`Earprint/Dossier/`):**
@@ -75,9 +75,9 @@ Supported AirPods and Beats pairs become real-time **RealityKit** trading cards 
   - Plots the last `28 days × 24 hours` in a concentric local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), paired with listening personas and weekly **WHO / ITU H.870** budget tracking (`80 dB(A)` for 40h/week, halving every `+3 dB`).
 - **Widgets, Themes & Accessibility (`Earprint/Design/`, `EarprintWidgets/`):**
   - Place Home & Lock Screen widgets, switch among `41` custom app icons, and enjoy Light/Dark/System craft, higher-contrast labels, VoiceOver clarity, and full `English` & `简体中文` localization.
-- **100% On-Device Privacy (`Earprint/Data/`, `PrivacyInfo.xcprivacy`):**
+- **On-device listening history (`Earprint/Data/`, `PrivacyInfo.xcprivacy`):**
   - Reads **only** `HKQuantityType(.headphoneAudioExposure)` in strict read-only mode (requests read-only access with `toShare: []` and never writes to Apple Health; `NSHealthUpdateUsageDescription` is included solely to satisfy App Store Connect's HealthKit validation).
-  - Zero user accounts, zero servers, zero analytics or ad SDKs (`Data Not Collected`). Incremental `HKAnchoredObjectQueryDescriptor` sync runs off the main thread into an encrypted Application Support cache (`NSFileProtectionCompleteUntilFirstUserAuthentication`).
+  - Listening records stay on the phone. The static model host can see the requested file and IP address. No accounts, analytics or advertising SDKs. Incremental `HKAnchoredObjectQueryDescriptor` sync runs off the main thread into an encrypted Application Support cache (`NSFileProtectionCompleteUntilFirstUserAuthentication`).
 
 ---
 

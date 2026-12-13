@@ -4,9 +4,9 @@
 **App:** Earprint (`com.popcornnn.earprint`)  
 **Developer / Contact / 开发者联系方式:** `Weizhi Wang` · `wmax43906@gmail.com`
 
-> **Plain-language summary:** Earprint works **100% on your iPhone**. It reads your Apple Health Headphone Audio Levels in read-only mode to render your 3D headphone cards, Device Dossier, 28-day Earprint Rings, and Home/Lock Screen widgets. Earprint has no user accounts, no backend servers, no analytics or advertising SDKs, and never sends your listening or Health data off your device.
+> **Plain-language summary:** Earprint processes listening data on your iPhone. It reads your Apple Health Headphone Audio Levels in read-only mode to render your 3D headphone cards, Device Dossier, 28-day Earprint Rings, and Home/Lock Screen widgets. Earprint has no user accounts, no analytics or advertising SDKs, and never sends your listening or Health data off your device. The static model host sees the IP address and requested file when a model downloads.
 >
-> **一句话说明：** Earprint **100% 在你的 iPhone 本地运行**。App 仅以只读方式读取 Apple“健康”中的耳机音量曝光数据，用于生成 3D 耳机卡片、设备档案、28 天声学聆听环与桌面/锁屏小组件。我们不设账号系统、没有后台服务器、不含任何第三方统计或广告 SDK，也不会将你的任何健康或听歌数据上传或离开你的设备。
+> **一句话说明：** Earprint 在你的 iPhone 本地处理聆听数据。App 仅以只读方式读取 Apple“健康”中的耳机音量曝光数据，用于生成 3D 耳机卡片、设备档案、28 天声学聆听环与桌面/锁屏小组件。我们不设账号系统、不含任何第三方统计或广告 SDK，也不会上传你的健康数据或聆听记录。下载模型时，静态资源托管服务可看到 IP 地址和请求的文件。
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### 1. Overview
 
-Earprint is an independent iOS utility that visualizes your headphone listening history stored in Apple Health. Protecting your privacy is built directly into the app's architecture: **Earprint does not collect, transmit, store on external servers, sell, or share any personal or Health data.**
+Earprint is an independent iOS utility that visualizes your headphone listening history stored in Apple Health. Protecting your privacy is built directly into the app's architecture: **Earprint does not upload listening history or Health data.**
 
 For Apple App Store Privacy ("Privacy Nutrition Label") purposes, Earprint operates under **Data Not Collected**.
 
@@ -41,9 +41,11 @@ All processing happens locally on your iPhone:
 2. **App Group Snapshot for Widgets:** To display your listening summary on iOS Home Screen and Lock Screen widgets (`EarprintWidgets`), the app writes a compact derived summary file (`widget-snapshot.json`) and widget display preference (such as the currently featured card index) into the app's private App Group container (`group.com.popcornnn.earprint`). This container stays strictly on your iPhone and is shared only between the Earprint app and its embedded `EarprintWidgets` extension.
 3. **Optional User-Initiated Image Exports:** When you export a 1-page or 4-page Dossier poster or a Rings share card, the PNG image is rendered locally on your iPhone and is only shared if and where you choose using the standard iOS Share Sheet.
 
-### 4. Zero Servers, Zero Analytics, Zero Third-Party Tracking
+### 4. Model downloads and tracking
 
-- **No backend servers:** Earprint does not operate servers to collect or sync your data.
+Opening a 3D card or preview can download a static model from earprint.popcornnn.xyz. The hosting provider receives the IP address and requested file, which can identify the model. Earprint does not include the headphone nickname, accessory identifier, Health samples or listening history in the request. Cached models can be reused offline.
+
+- **No listening history sync:** Earprint does not operate servers to collect or sync your data.
 - **No accounts or sign-in:** No name, email address, phone number, or account registration is required.
 - **No analytics, ad, or crash SDKs:** Earprint contains zero third-party analytics, telemetry, advertising, or behavioral tracking libraries.
 - **HealthKit Compliance:** Consistent with Apple's App Review Guidelines (Section 5.1.3), data accessed via HealthKit is never used for advertising, marketing, or data brokerage, and is never disclosed to third parties.
@@ -78,7 +80,7 @@ Support & FAQ: https://popcornnnnnnnn.github.io/earprint/support.html
 
 ### 一、概述
 
-Earprint 是一款独立开发的 iOS 应用，用于将存储在 Apple“健康”中的耳机聆听记录可视化为 3D 耳机卡片、设备档案与声学聆听环。隐私保护从一开始就内建于应用架构中：**Earprint 不会收集、上传、向外部服务器存储、出售或向任何第三方共享你的个人数据或健康数据。**
+Earprint 是一款独立开发的 iOS 应用，用于将存储在 Apple“健康”中的耳机聆听记录可视化为 3D 耳机卡片、设备档案与声学聆听环。隐私保护从一开始就内建于应用架构中：**Earprint 不会上传聆听历史或健康数据。**
 
 在 App Store“App 隐私”标签下，Earprint 属于 **“不收集数据”（Data Not Collected）**。
 
@@ -105,9 +107,11 @@ Earprint **不会**：
 2. **桌面与锁屏小组件本地共享容器：** 为了在主屏幕小组件与锁屏小组件（`EarprintWidgets`）中显示统计结果，主应用仅将精简后的衍生汇总数据（`widget-snapshot.json`）及小组件展示偏好（如当前展示卡片索引）写入本地 iOS App Group 容器（`group.com.popcornnn.earprint`）。该容器仅在 Earprint 主应用及其内置小组件扩展之间本地访问，不会离开你的设备。
 3. **主动导出的分享图片：** 当你使用“分享档案”或分享“声学聆听环”海报时，PNG 图片在设备本地渲染生成，仅在你主动点击系统分享面板（Share Sheet）选择发送目标时才由你自行分享。
 
-### 四、无服务器、无埋点统计、无第三方追踪
+### 四、模型下载与追踪
 
-- **无后台服务器：** Earprint 不运营任何用于收集、同步或备份用户数据的服务器。
+打开 3D 卡片或预览时，应用可能会从 earprint.popcornnn.xyz 下载静态模型。托管服务会收到 IP 地址和所请求的文件，可由文件判断对应的耳机型号。请求不包含耳机昵称、配件标识符、健康样本或聆听记录。缓存的模型可以离线使用。
+
+- **不在云端同步聆听记录：** Earprint 不运营任何用于收集、同步或备份用户数据的服务器。
 - **无需账号登录：** 不要求填写姓名、手机号、邮箱或注册账号。
 - **零第三方分析与广告 SDK：** 应用内不包含任何第三方埋点分析、崩溃上报、广告归因或行为追踪 SDK。
 - **HealthKit 合规承诺：** 严格遵守 Apple《App 审核指南》第 5.1.3 条，从 Apple“健康”读取的任何数据绝不用于广告、营销或数据交易，也不会向任何第三方披露。

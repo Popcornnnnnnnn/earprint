@@ -3,7 +3,7 @@
 
   <h1>Earprint</h1>
   <p>
-    <strong>将 Apple 健康耳机聆听历史转化为可交互的 3D 收藏卡、PSA 风格设备档案与 28 天声纹圆环（Earprint Rings）——100% 本地运行于 iPhone。</strong>
+    <strong>将 Apple 健康耳机聆听历史转化为可交互的 3D 收藏卡、PSA 风格设备档案与 28 天声纹圆环（Earprint Rings），在 iPhone 上查看你的聆听记录。</strong>
   </p>
 
   <p>
@@ -14,7 +14,7 @@
     <a href="https://apps.apple.com/app/id6837883616"><img src="https://img.shields.io/badge/App%20Store-Free-007AFF?style=flat-square&logo=apple&logoColor=white" alt="在 App Store 下载"></a>
     <img src="https://img.shields.io/badge/iOS-18%2B-0A84FF?style=flat-square&logo=apple&logoColor=white" alt="iOS 18+">
     <img src="https://img.shields.io/badge/SwiftUI%20%2B%20RealityKit-3D%20Foil%20Cards-149F8A?style=flat-square" alt="SwiftUI + RealityKit">
-    <img src="https://img.shields.io/badge/HealthKit-100%25%20On--Device-34C759?style=flat-square" alt="100% 本地运行">
+    <img src="https://img.shields.io/badge/HealthKit-100%25%20On--Device-34C759?style=flat-square" alt="健康数据在本机处理">
     <a href="https://popcornnnnnnnn.github.io/earprint/privacy.html"><img src="https://img.shields.io/badge/Privacy%20Policy-Data%20Not%20Collected-5856D6?style=flat-square" alt="隐私政策"></a>
     <a href="https://popcornnnnnnnn.github.io/earprint/support.html"><img src="https://img.shields.io/badge/Support%20%26%20FAQ-Live-FF9F0A?style=flat-square" alt="支持与常见问题"></a>
     <a href="https://linux.do/"><img src="https://img.shields.io/badge/Community-LINUX%20DO-FFB003?style=flat-square" alt="LINUX DO"></a>
@@ -63,7 +63,7 @@
   - 支持的 AirPods 与 Beats 耳机可铸造带有精细 `.usdz` 3D 模型（含多分区上色 Beats 模型）与官方配色的收藏卡，随累计聆听时长在 Series 4 六阶液态丝光卡面间自动晋级：
     `Brushed Mist`（`雾银拉丝`，`0h+`）→ `Arctic Ice`（`极地冰蓝`，`25h+`）→ `Glacier Teal`（`冰川青`，`120h+`）→ `Deep Cobalt`（`深钴蓝`，`400h+`）→ `Smoked Titanium`（`烟熏钛`，`1,000h+`）→ `Prism Aurora`（`棱镜极光`，`2,000h+`）。
   - 紧凑的 2×3 多设备收藏册突出展示你达到的最高等级，并记录直接从每日 HealthKit 聆听历史中计算出的真实解锁月份。
-  - 有专用 3D 模型的耳机会显示为收藏卡片。其他已识别的耳机可在「收藏 → 其他耳机」中查看，聆听记录可在声纹圆环和档案导出中查看。
+  - [模型库](docs/ASSETS.md) 收录 35 个品牌的 81 个型号。可在「收藏 → 匹配耳机型号」手动选择专属模型、使用通用卡片或恢复自动匹配。打开卡片时按需下载 3D 模型，离线时仍可查看内置预览图。
 - **封存入柜与名人堂（`Earprint/Collection/`、`Earprint/Dossier/`）：**
   - 可将已退役、出售或闲置的 AirPods 与 Beats 移入封存柜，完整保留历史数据、可选告别寄语与名人堂告别海报，也可随时一键恢复。
 - **PSA 风格设备档案（`Earprint/Dossier/`）：**
@@ -75,9 +75,9 @@
   - 在同心本地时间表盘中绘制最近 `28 天 × 24 小时` 的聆听分布与能量平均响度（`Leq`），结合聆听画像与 **WHO / ITU H.870** 每周安全听力预算（`80 dB(A)` 下每周 40 小时，每升高 `+3 dB` 减半）。
 - **小组件、主题与无障碍打磨（`Earprint/Design/`、`EarprintWidgets/`）：**
   - 支持主屏/锁屏小组件、`41` 款桌面图标，以及全新打磨的对比度、VoiceOver 旁白与 `English` / `简体中文` 完整本地化。
-- **100% 本地隐私保护（`Earprint/Data/`、`PrivacyInfo.xcprivacy`）：**
+- **聆听记录保留在本机（`Earprint/Data/`、`PrivacyInfo.xcprivacy`）：**
   - 严格以只读方式**仅**读取 `HKQuantityType(.headphoneAudioExposure)`（以 `toShare: []` 请求只读权限，绝不向 Apple 健康写入数据；保留 `NSHealthUpdateUsageDescription` 仅用于满足 App Store Connect 的 HealthKit 校验要求）。
-  - 零用户账号、零服务器、零统计或广告 SDK（`不收集数据`）。通过 `HKAnchoredObjectQueryDescriptor` 在后台线程进行增量同步，写入受系统保护的 Application Support 加密缓存（`NSFileProtectionCompleteUntilFirstUserAuthentication`）。
+  - 聆听记录保留在本机。静态资源托管服务可以看到请求的模型文件和 IP 地址。无需账号，不含统计或广告 SDK。通过 `HKAnchoredObjectQueryDescriptor` 在后台线程进行增量同步，写入受系统保护的 Application Support 加密缓存（`NSFileProtectionCompleteUntilFirstUserAuthentication`）。
 
 ---
 

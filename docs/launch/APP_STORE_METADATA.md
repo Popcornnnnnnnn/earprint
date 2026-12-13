@@ -94,7 +94,7 @@ Revisit the headphones, hours, and habits that shaped your year. Make a six-seco
 Custom Foil Studio & Live Sessions
 Choose Gold Bullion, Obsidian Prism, Sakura Pearl, or Raw Titanium for your card. Customize the title, serial tag, and rim color of its display slab. Export watermark-free 2100×2800 Dossier posters or save multi-year daily and session summaries as CSV or JSON. Run a Live Listening Session from Settings to view recent loudness and a rest countdown on the Lock Screen and, on supported iPhones, Dynamic Island; tap the activity to open that device card, or use Shortcuts to start, stop, or reset its rest timer.
 
-Every feature is free with no ads, accounts, or subscriptions. Earprint reads Headphone Audio Levels from Apple Health with your permission. There are no accounts, servers, ad SDKs, or analytics SDKs.
+Every feature is free with no ads, accounts, or subscriptions. Earprint reads Headphone Audio Levels from Apple Health with your permission. There are no accounts, ad SDKs, or analytics SDKs. Additional 3D models download on demand.
 
 Earprint is independently developed and is not affiliated with, sponsored by, or endorsed by Apple Inc. Apple, Apple Health, and AirPods are trademarks of Apple Inc. Beats is a trademark of Beats Electronics, LLC. Earprint is for personal information and entertainment and is not a medical device or a tool for diagnosis.
 ```
@@ -173,7 +173,7 @@ Earprint 读取 Apple「健康」中的耳机音量记录，为支持的 AirPods
 定制卡面与实时聆听会话
 为卡片换上金锭、黑曜棱镜、樱花珠光或原色钛箔面，自定义收藏封装的标题铭文、编号和边框颜色。支持导出 2100×2800 无水印设备档案海报，或将多年的聆听记录保存为 CSV 或 JSON。开启实时聆听活动后，可在锁屏和支持机型的灵动岛查看近期音量和休息倒计时，也能用「快捷指令」开始、结束或重置休息计时。
 
-全部功能均免费开放，无广告、无需账号、无订阅。经你授权，Earprint 只读访问 Apple「健康」中的耳机音量数据，不使用服务器、广告或统计 SDK。
+全部功能均免费开放，无广告、无需账号、无订阅。经你授权，Earprint 只读访问 Apple「健康」中的耳机音量数据，其他 3D 模型按需下载，不使用广告或统计 SDK。
 
 Earprint 由独立开发者制作，与 Apple Inc. 无隶属关系，亦未获得其赞助或背书。Apple、Apple Health 和 AirPods 是 Apple Inc. 的商标；Beats 是 Beats Electronics, LLC 的商标。Earprint 仅供个人记录、参考与娱乐，不是医疗器械，也不用于诊断。
 ```

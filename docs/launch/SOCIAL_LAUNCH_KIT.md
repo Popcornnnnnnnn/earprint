@@ -8,7 +8,7 @@ Complete, platform-tailored launch playbook for **`Earprint - Headphone Archive`
 - **Support FAQ:** `https://popcornnnnnnnn.github.io/earprint/support.html`
 - **Privacy Policy:** `https://popcornnnnnnnn.github.io/earprint/privacy.html`
 - **Public GitHub Repo (Open Source):** `https://github.com/Popcornnnnnnnn/earprint`
-- **Price / Business Model:** 100% Free in `v1.1.0` with zero In-App Purchases, subscriptions, accounts, servers, or analytics/ads (`Data Not Collected`)
+- **Price / Business Model:** 100% Free in `v1.1.0` with zero In-App Purchases, subscriptions, accounts, or analytics/ads
 
 ---
 
@@ -39,7 +39,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   - **Rings Share Card:** `3:4` (`1080 × 1440 px`) or `9:16` (`1080 × 1920 px`), Light or Dark theme.
 - **28-Day Earprint Rings & WHO Weekly Budget:** Concentric `28 × 24` local-time chronometer dial colored by energy-averaged loudness (`Leq` in `dB(A)`), listening personas (`Night Owl`, `Commute Soundtracker`, `Early Bird`, `All-Day Listener`), and **WHO / ITU H.870** budget (`80 dB(A)` × `40h/week` = `100%`, equal-energy `+3.01 dB` halving rule).
 - **Widgets & Live Listening Session (`v1.1.0`):** Home Screen `Today` (interactive card cycler), `Card Shelf` (up to 3 cards with `earprint://card/<id>` deep links), and `Large Earprint Ring + Heatmap + WHO Budget`; Lock Screen Circular, Rectangular, and Inline accessories; plus Dynamic Island / Lock Screen **Live Listening Session** with Shortcuts intents (`Start Listening Session`, `Reset Listening Rest Timer`, `Stop Listening Session`).
-- **Verifiable Privacy:** Zero networking code, zero servers, zero accounts, zero tracking/ad SDKs. Calls `HKHealthStore.requestAuthorization(toShare: [], read:)` strictly read-only for `headphoneAudioExposure` (`NSHealthUpdateUsageDescription` is declared in `Info.plist` solely to satisfy Apple static check `ITMS-90683`, while zero HealthKit write/save symbols exist in the Release binary).
+- **Verifiable Privacy:** Listening records stay on the phone. Model downloads expose the IP address and requested file to the static host. No accounts, tracking or ad SDKs. Calls `HKHealthStore.requestAuthorization(toShare: [], read:)` strictly read-only for `headphoneAudioExposure` (`NSHealthUpdateUsageDescription` is declared in `Info.plist` solely to satisfy Apple static check `ITMS-90683`, while zero HealthKit write/save symbols exist in the Release binary).
 
 ---
 
@@ -79,11 +79,11 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 - **视频配乐：** 节拍清晰的轻节奏电子 / Synthwave，无口播，保留原生动效节奏。
 - **发布标题文案：**
   ```text
-  给我的 AirPods 做了一套会反光的 3D 收藏卡，翻开 Apple 健康才发现已经戴了一百多小时。纯本地只读不联网、免费无广，已开源。#独立开发 #AirPods #iOS技巧 #数码好物 #Apple健康
+  给我的 AirPods 做了一套会反光的 3D 收藏卡，翻开 Apple 健康才发现已经戴了一百多小时。只读健康记录，模型按需下载、免费无广，已开源。#独立开发 #AirPods #iOS技巧 #数码好物 #Apple健康
   ```
 - **置顶评论：**
   ```text
-  App Store 直接搜索英文名「Earprint」（全名 Earprint - Headphone Archive，iOS 18+ 可用）。纯本地读取 Apple 健康耳机音量，没有服务器、不用注册登录，项目代码也在 GitHub 开源啦～ 如果打开没有数据，记得去「设置 - 健康 - 数据访问」确认已允许读取（另外苹果系统只有放声音时才会记时长，纯开降噪不记）。（独立开发者作品，非 Apple 官方应用）
+  App Store 直接搜索英文名「Earprint」（全名 Earprint - Headphone Archive，iOS 18+ 可用）。纯本地读取 Apple 健康耳机音量，模型按需下载、不用注册登录，项目代码也在 GitHub 开源啦～ 如果打开没有数据，记得去「设置 - 健康 - 数据访问」确认已允许读取（另外苹果系统只有放声音时才会记时长，纯开降噪不记）。（独立开发者作品，非 Apple 官方应用）
   ```
 
 ### 抖音 Script 2：悬念揭晓流（22–25s，实拍+录屏）
@@ -92,7 +92,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   - `3–8s` 切 App 首页：`188h 22m` + 6 阶稀有度（`0h 雾银拉丝 → 25h 极地冰蓝 → 120h 冰川青 → 400h 深钴蓝 → 1000h 烟熏钛 → 2000h 棱镜极光`）
   - `8–16s` 翻转进入 **PSA 亚克力评级档案**：展示 `EAR GRADE` 评分（如 `9.5 GEM MINT`）、`周/月/年/全部` 切换与 `24 小时钟盘`
   - `16–22s` 滑到桌面上小号/中号 3 卡架/大号 28 天耳纹小组件
-- **口播参考：** “你知道 iPhone 里的健康 App，默默记了好几年你戴 AirPods 的总时间吗？我写了这个免费开源工具，一秒把你的历史数据变成 3D 收藏卡，还能给佩戴习惯做 PSA 评级，全程纯本地不联网。快看你的耳机现在排第几阶？”
+- **口播参考：** “你知道 iPhone 里的健康 App，默默记了好几年你戴 AirPods 的总时间吗？我写了这个免费开源工具，一秒把你的历史数据变成 3D 收藏卡，还能给佩戴习惯做 PSA 评级，聆听记录留在手机上。快看你的耳机现在排第几阶？”
 - **发布文案：**
   ```text
   翻出 iPhone 健康里存了好几年的耳机记录，给每副 AirPods 都发了张带编号的 3D 收藏卡 + PSA 评级档案。你是第几阶？#AirPodsPro #AirPodsMax #iPhone #独立开发者 #宝藏App
@@ -117,12 +117,12 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 - **On-screen hook (`0–2.5s`):** `Your iPhone has been tracking EVERY hour you wore your AirPods 👀`
 - **Voiceover / Captions:**
   - `Apple Health quietly stores years of your headphone listening history.`
-  - `I built a free, 100% offline iOS app that turns it into 3D collectible foil cards.`
+  - `I built a free iOS app that turns it into 3D collectible foil cards.`
   - `6 tiers from Brushed Mist up to Prism Aurora at 2,000 hours — plus a PSA-style Ear Grade slab & 28-day Earprint Rings.`
-  - `No login. Zero servers. Open source on GitHub.`
+  - `No login. Listening history stays on your iPhone. Open source on GitHub.`
 - **Caption:**
   ```text
-  Turns out Apple Health kept receipts on every single hour in my AirPods 💀 Built a free, 100% offline + open-source iOS app called Earprint to turn that history into 3D foil cards & a PSA-style Ear Grade slab. Search "Earprint" on the App Store (iOS 18+). #airpods #iphone #iosapp #applehealth #indiedev #tech #opensource
+  Turns out Apple Health kept receipts on every single hour in my AirPods 💀 Built a free, open-source iOS app called Earprint to turn that history into 3D foil cards & a PSA-style Ear Grade slab. Search "Earprint" on the App Store (iOS 18+). #airpods #iphone #iosapp #applehealth #indiedev #tech #opensource
   ```
 - **Pinned Comment:**
   ```text
@@ -134,14 +134,14 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 - **Beats:** Card flip → Light-mode Acrylic Grading Slab (`EAR GRADE 9.5 · GEM MINT`) → WHO Weekly Hearing Budget (`80 dB(A) for 40h/wk`) → Export customizable 4-page carousel PNGs.
 - **Caption:**
   ```text
-  My AirPods Pro graded 9.5 GEM MINT based on decibels, WHO safe listening limits, and late-night hours 😂 Search "Earprint" on iOS (free & offline). What grade would yours get? #airpodspro #tech #edc #ios #apple #earprint
+  My AirPods Pro graded 9.5 GEM MINT based on decibels, WHO safe listening limits, and late-night hours 😂 Search "Earprint" on iOS (free, no account). What grade would yours get? #airpodspro #tech #edc #ios #apple #earprint
   ```
 
-### TikTok 3 — "Zero Servers, Audit the Code Yourself"
-- **On-screen hook:** `A Health data app that actually sends 0 bytes to the internet 🔓`
+### TikTok 3 — "Check How Earprint Handles Health Data"
+- **On-screen hook:** `Your listening history stays on your iPhone 🔓`
 - **Caption:**
   ```text
-  Most health/tracker apps want an account & cloud sync. Earprint asks read-only Apple Health access, makes 0 network calls, and the Swift code is public on GitHub. #privacy #iosdev #swiftui #realitykit #opensource #airpods
+  Most health/tracker apps want an account & cloud sync. Earprint asks read-only Apple Health access, downloads 3D models on demand, and the Swift code is public on GitHub. #privacy #iosdev #swiftui #realitykit #opensource #airpods
   ```
 
 ---
@@ -153,19 +153,19 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
 > ```text
 > 独立开发者｜做了一款免费开源的 AirPods 3D 收藏卡 App 🎧
 > App Store 搜「Earprint」｜iOS 18+ 免费无广
-> 只读 Apple 健康 · 100% 本地不联网 · 非 Apple 官方应用
+> 只读 Apple 健康 · 聆听记录留在本机 · 非 Apple 官方应用
 > ```
 
 ### 小红书 Post 1：正式上线主推（直接使用 `rednote-zh/01..06`）
 - **标题备选：**
   1. `给陪伴你几百小时的 AirPods，发一张会反光的 3D 收藏卡`
   2. `翻开 Apple 健康才发现我戴了 188 小时耳机，顺手做了这个免费开源 App`
-  3. `把 iPhone 健康里的耳机记录变成 PSA 评级闪卡（纯本地零上传）`
+  3. `把 iPhone 健康里的耳机记录变成 PSA 评级闪卡（聆听记录不上传）`
 - **正文：**
   ```text
   之前突然发现，只要 iPhone 开着「耳机音量」记录，Apple 健康其实默默攒了好几年的 AirPods 听歌数据——只是原生的柱状图太枯燥了，很少有人点进去看。
 
-  花了几周用 SwiftUI + RealityKit 写了一个 100% 免费开源、不联网的小工具，叫 **Earprint**（无任何内购或订阅）：
+  花了几周用 SwiftUI + RealityKit 写了一个 100% 免费开源、无需账号的小工具，叫 **Earprint**（无任何内购或订阅）：
 
   🔸 **实时 3D 耳机收藏卡**：自动读取本机健康里的历史（不用从零攒起），支持的 AirPods / Beats 型号都会生成带首次佩戴日期与编号的立体卡片。拖动旋转、双指放大、长按飞旋、倾斜手机看镭射反光，轻点翻面查看近 4 周听歌环形图；闲置或退役耳机还能「封存入柜」进入名人堂，留下告别寄语与海报。
   🔸 **6 阶稀有度收藏图鉴（0h → 2,000h）**：0h 雾银拉丝 → 25h 极地冰蓝 → 120h 冰川青 → 400h 深钴蓝 → 1,000h 烟熏钛 → 2,000h 棱镜极光，记录每副耳机达成高阶的月份。
@@ -173,7 +173,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   🔸 **28 天声学聆听环 & WHO 护耳预算**：所有有健康记录的耳机均纳入统计，一眼看清自己是「夜猫子」还是「通勤声景师」，对照 WHO 每周安全额度（80 dB(A) 下每周 40 小时）。
   🔸 **桌面/锁屏小组件 + 41 款图标 + AirPods Max 10 色切换**，还有 2026 Wrapped 旋转 3D 短片与灵动岛实时聆听会话，浅色/深色主题随意切。
 
-  **最重要的是：** 零登录、零服务器、零广告和统计 SDK，所有健康计算加密留在你的 iPhone 上，源码也已在 GitHub 公开（同名搜 `Popcornnnnnnnn/earprint`）欢迎检查。
+  **最重要的是：** 无需登录，不含广告和统计 SDK。健康数据留在 iPhone 上，下载模型时托管服务可看到 IP 地址和请求的文件，源码也已在 GitHub 公开（同名搜 `Popcornnnnnnnn/earprint`）欢迎检查。
 
   App Store 直接搜英文名 **`Earprint`** 就能免费下载体验全部功能（iOS 18+，支持中英文随系统切换，完全免费无订阅）。快去看看你的主力耳机攒了多少小时、拿了几分 Ear Grade，评论区蹲一波最高段位 👀
 
@@ -212,7 +212,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   ```text
   Apple Health has been silently logging every hour you wore your AirPods for years.
 
-  So I built Earprint — a free, open-source, 100% offline iOS app that turns your headphone history into interactive 3D foil cards, a PSA-style Device Dossier & 28-day acoustic rings.
+  So I built Earprint — a free, open-source iOS app that turns your headphone history into interactive 3D foil cards, a PSA-style Device Dossier & 28-day acoustic rings.
 
   Just shipped on the App Store 🧵👇
   https://apps.apple.com/app/id6837883616
@@ -244,7 +244,7 @@ Cards evolve automatically as lifetime HealthKit hours accumulate, and the `2×3
   Everything runs locally in SwiftUI + RealityKit:
 
   • Strictly read-only HealthKit (headphoneAudioExposure only)
-  • Zero servers, zero accounts, zero analytics/ad SDKs
+  • On-device listening history, zero accounts, zero analytics/ad SDKs
   • Home & Lock Screen widgets included
   • Excludes host iPhone speakers automatically
 
@@ -279,7 +279,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 > **Reddit Rule:** Post genuine, story-first text with specs & open-source link; reply to every comment; check `r/Apple` Self-Promotion Sunday rule before posting there (`r/iosapps`, `r/airpods`, `r/swift`, `r/SideProject` allow launch posts any day following their flair/disclosure rules).
 
 ### `r/iosapps` (`[Free · Open Source]`)
-- **Title:** `[iOS 18+] [Free] [Open Source] Earprint – Turns your Apple Health AirPods history into 3D collectible cards, PSA Device Dossier & 28-day rings (100% offline)`
+- **Title:** `[iOS 18+] [Free] [Open Source] Earprint – Turns your Apple Health AirPods history into 3D collectible cards, PSA Device Dossier & 28-day rings (no account)`
 - **Body (Attach `00-hero-banner-16x9.png` + `01..04` or video):**
   ```text
   Hey r/iosapps! Apple Health quietly logs every hour you listen through headphones (`headphoneAudioExposure`), usually buried inside a tiny chart. I built **Earprint** to turn that existing multi-year history into something tactile and fun.
@@ -293,7 +293,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 
   **Privacy & Cost:**
   - **100% Free** (zero subscriptions, zero IAP, zero ads, no accounts).
-  - **100% offline & open source:** Zero network code, read-only HealthKit access (`toShare: []`), excludes `HKDevice.local()` iPhone speakers.
+  - **Open source:** On-demand 3D models, read-only HealthKit access (`toShare: []`), excludes `HKDevice.local()` iPhone speakers.
 
   - App Store: https://apps.apple.com/app/id6837883616
   - GitHub (full Swift source): https://github.com/Popcornnnnnnnn/earprint
@@ -303,7 +303,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
   ```
 
 ### `r/airpods`
-- **Title:** `I built a free, offline iOS app that turns years of your Apple Health AirPods listening history into 3D collectible cards (no account, open source)`
+- **Title:** `I built a free iOS app that turns years of your Apple Health AirPods listening history into 3D collectible cards (no account, open source)`
 - **Tone:** Lead with the relatable AirPods nostalgia hook + `34` mapped Apple/Beats Bluetooth PIDs + `10` AirPods Max colors + quick tip about `HKDevice.local()` / silent ANC, plus clear non-affiliation disclaimer.
 
 ### `r/swift` & `r/iOSProgramming`
@@ -326,7 +326,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
   2. `00-hero-banner-16x9.png` — *"6-Tier 3D Foil Cards, PSA Device Dossier & 28-Day Rings"*
   3. `app-store-screenshots/en-US/02-card-tiers.png` — *"Evolve from Brushed Mist (0h) to Prism Aurora (2,000h)"*
   4. `app-store-screenshots/en-US/03-device-dossier.png` — *"Collector-Grade Acrylic Dossier, Ear Grade & 3:4 PNG Export"*
-  5. `app-store-screenshots/en-US/04-earprint-rings.png` — *"28-Day Acoustic Chronometer & WHO Weekly Budget (Zero Servers)"*
+  5. `app-store-screenshots/en-US/04-earprint-rings.png` — *"28-Day Acoustic Chronometer & WHO Weekly Budget"*
 - **Maker First Comment (Copy & Paste):**
   ```text
   Hey Product Hunt! 👋
@@ -338,7 +338,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
   • **6 Evolving Tiers (0h → 2,000h)** tracked in a multi-device Collector Binder (plus Retire to Vault / Hall of Fame archival)
   • **PSA-Style Device Dossier** with an Ear Grade (1.0–10.0), 30-day scrub charts, 24h Day Clock, WHO/ITU H.870 safe-listening score, and customizable watermark-free 2100×2800 3:4 PNG share posters
   • **28-Day Earprint Rings + Native Home & Lock Screen Widgets** (including third-party headphones logged in Apple Health) + Dynamic Island Live Listening Session
-  • **100% Free in v1.1.0** (zero IAP, zero subscriptions, zero accounts, zero servers, zero tracking SDKs, `toShare: []` read-only HealthKit).
+  • **100% Free in v1.1.0** (zero IAP, zero subscriptions, zero accounts, zero tracking SDKs, `toShare: []` read-only HealthKit).
 
   Source code & architecture docs: https://github.com/Popcornnnnnnnn/earprint
   App Store (iOS 18+, EN & 简体中文): https://apps.apple.com/app/id6837883616
@@ -355,7 +355,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 - **URL:** `https://github.com/Popcornnnnnnnn/earprint` (HN strongly prefers direct GitHub / technical writeup over App Store redirects, with App Store link in README & top comment!)
 - **First Comment:**
   ```text
-  Hi HN, I built Earprint (`com.popcornnn.earprint`), a free, open-source SwiftUI + RealityKit iOS 18+ app that visualizes Apple Health `HKQuantityType(.headphoneAudioExposure)` history without touching a network socket.
+  Hi HN, I built Earprint (`com.popcornnn.earprint`), a free, open-source SwiftUI + RealityKit iOS 18+ app that visualizes Apple Health `HKQuantityType(.headphoneAudioExposure)` history on device and downloads 3D headphone models on demand.
 
   A few interesting implementation notes in case you're building with HealthKit audio data:
   1. **True energy-averaged Leq & WHO dose:** Apple's individual exposure samples are weighted cleanly via `E = 10^(dB/10) * duration`, computing weekly budget share against WHO/ITU H.870 (`80 dB(A)` × 40h/week, halving every `10*log10(2) ≈ 3.01 dB`).
@@ -377,7 +377,7 @@ All open source: https://github.com/Popcornnnnnnnn/earprint
 
 把 Apple 健康里躺了好几年的 AirPods 耳机音量历史，直接变成可转动的 3D 收藏闪卡（0h 雾银拉丝 → 2000h 棱镜极光 6 阶进化）、支持封存入柜与名人堂、带 EAR GRADE 的 PSA 评级档案和 28 天声纹指环，顺手把小组件、浅/深色主题和 41 款图标也补齐了。
 
-零账号、零服务器、不联网，GitHub 已全量开源，App Store 直接搜 `Earprint` 就能装～
+无需账号，聆听记录留在本机，模型按需下载，GitHub 已全量开源，App Store 直接搜 `Earprint` 就能装～
 （个人独立作品，非 Apple 官方 App）
 
 GitHub：https://github.com/Popcornnnnnnnn/earprint
@@ -385,7 +385,7 @@ App Store：https://apps.apple.com/app/id6837883616
 ```
 
 ### 11.2 V2EX（`/go/apple` 或 `/go/share` 节点）
-- **标题：** `[开源免费 / iOS] Earprint：把 Apple 健康里的 AirPods 历史变成 3D 收藏卡、PSA 档案与 28 天声纹环（纯本地不联网）`
+- **标题：** `[开源免费 / iOS] Earprint：把 Apple 健康里的 AirPods 历史变成 3D 收藏卡、PSA 档案与 28 天声纹环（聆听记录保留在本机）`
 - **要点：** 简洁技术风：说明用 `HKAnchoredObjectQueryDescriptor` 增量只读 `headphoneAudioExposure`、按 `-tacl` 合并改名设备、排除 `HKDevice.local()`、Leq 能量加权 + WHO ITU H.870 剂量算法、支持中英文与深浅主题、开源地址 + App Store 链接 + 免责声明。
 
 ### 11.3 少数派 (SSPai) — App+1 / Matrix 投稿结构

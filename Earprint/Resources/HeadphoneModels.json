@@ -1,0 +1,1092 @@
+[
+  {
+    "id": "sony-wh-1000xm4",
+    "brand": "Sony",
+    "model": "WH-1000XM4",
+    "author": "Chizuko V",
+    "title": "SONY headphone WH-1000XM4",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sony-headphone-wh-1000xm4-f90f76c75d8143eb97eb49844050aa26",
+    "aliases": [
+      "WH-1000XM4",
+      "WH-1000XM4 Stereo",
+      "LE_WH-1000XM4",
+      "Sony XM4 Headphones"
+    ],
+    "bytes": 2742407,
+    "sha256": "4bea4dd50cc713046b84e53682224cbb189283217ec900c920edec4e52285a18"
+  },
+  {
+    "id": "sony-wh-1000xm5",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "author": "Zalaneke",
+    "title": "Sony Wh-1000xm5",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sony-wh-1000xm5-5d8aea0a780b49fa89c9c205912414e3",
+    "aliases": [
+      "WH-1000XM5",
+      "WH-1000XM5 Stereo",
+      "LE_WH-1000XM5"
+    ],
+    "bytes": 2122335,
+    "sha256": "6ee1a8a3cdaa0ab3ea561cf3d8154fe483804fa4e9e4b83407b41af7dacb2023"
+  },
+  {
+    "id": "sennheiser-momentum-4",
+    "brand": "Sennheiser",
+    "model": "Momentum 4",
+    "author": "V0ID_01",
+    "title": "Sennheiser Momentum 4 headphones (edited)",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sennheiser-momentum-4-headphones-edited-feba2f8590d54700b24bd68d78848e6e",
+    "aliases": [
+      "MOMENTUM 4",
+      "MOMENTUM 4 Wireless",
+      "Sennheiser Momentum 4 Wireless"
+    ],
+    "bytes": 761607,
+    "sha256": "2a723aebae0b679af1bf93e3794cf6b0973d726012044acae657ce2af7e435d6"
+  },
+  {
+    "id": "huawei-freebuds-studio",
+    "brand": "Huawei",
+    "model": "FreeBuds Studio",
+    "author": "Avag.Ghazaryan",
+    "title": "HUAWEI FreeBuds Studio 3d model",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/huawei-freebuds-studio-3d-model-34ad45b029f341eca4867d78b4b1cf8c",
+    "aliases": [
+      "FreeBuds Studio"
+    ],
+    "bytes": 1795089,
+    "sha256": "14e78495fff86e4863c727ab9ecd1ec8438fb9fd3be085ecf2fefad5098576e4"
+  },
+  {
+    "id": "beyerdynamic-dt-900-pro-x",
+    "brand": "Beyerdynamic",
+    "model": "DT 900 PRO X",
+    "author": "niko.rummukainen",
+    "title": "beyerdynamics DT900 PRO X",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/beyerdynamics-dt900-pro-x-ca0da01d2ff84c5fb6ef0e2a2423b7da",
+    "aliases": [
+      "DT 900 PRO X"
+    ],
+    "bytes": 514281,
+    "sha256": "9919a7e8e847e32861a4c586251323c2a7113533b22f40266172a94022d91ea1"
+  },
+  {
+    "id": "jbl-tour-one-m3",
+    "brand": "JBL",
+    "model": "Tour One M3",
+    "author": "Cubemodelex",
+    "title": "JBL Tour One M3 (Black)",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-tour-one-m3-black-45f0b3ccbee84492a05998d5daecff16",
+    "aliases": [
+      "JBL TOUR ONE M3"
+    ],
+    "bytes": 3960910,
+    "sha256": "d945d41ea5a3b524ebc03ee4b58ef5a0c76d0f27603e9f11ec16df8ed0e1d97e"
+  },
+  {
+    "id": "samsung-galaxy-buds3-pro",
+    "brand": "Samsung",
+    "model": "Galaxy Buds3 Pro",
+    "author": "crisorte",
+    "title": "Samsung Buds Pro 3",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/samsung-buds-pro-3-aba9c22695414d75a74a3589d9885653",
+    "aliases": [
+      "Galaxy Buds3 Pro",
+      "Galaxy Buds 3 Pro",
+      "Samsung Buds Pro 3",
+      "Galaxy Buds3 Pro LE"
+    ],
+    "bytes": 2566876,
+    "sha256": "eb96712d023b1411a456159403e8ba4fd2ffef26061ad72b0a4ccd091584e873"
+  },
+  {
+    "id": "marshall-major-iv",
+    "brand": "Marshall",
+    "model": "Major IV",
+    "author": "LukasAndres",
+    "title": "Marshall Major IV headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/marshall-major-iv-headphones-102ca77328c24c4b890e4f7c71bda101",
+    "aliases": [
+      "Major IV",
+      "Marshall Major 4"
+    ],
+    "bytes": 1561434,
+    "sha256": "ece2d764f626099c9563784b927761c545ff0f8db3dace44855b03faac7a4010"
+  },
+  {
+    "id": "bose-qc25",
+    "brand": "Bose",
+    "model": "QC25",
+    "author": "romanvisio",
+    "title": "BOSE_QC25",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/bose-qc25-12a4585f80cc4f38b6a2b6bdd5cfd368",
+    "aliases": [
+      "Bose QuietComfort 25"
+    ],
+    "bytes": 2782941,
+    "sha256": "4acc309ab69b3b29a1d246cb7ee0df3493475edee67fcb8369ca866e9025fcde"
+  },
+  {
+    "id": "bose-qc35",
+    "brand": "Bose",
+    "model": "QC35",
+    "author": "ChristyHsu",
+    "title": "BOSE QC35 wireless headphone high poly",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/bose-qc35-wireless-headphone-high-poly-4a601812c86d46a7b0ec91fefcf738fe",
+    "aliases": [
+      "Bose QuietComfort 35",
+      "Bose QC35 Bluetooth"
+    ],
+    "bytes": 3902280,
+    "sha256": "248bc09f101708f4582292ec4218fb214ceb9d221136f226a98cf638d93bdd57"
+  },
+  {
+    "id": "jbl-tune-720bt",
+    "brand": "JBL",
+    "model": "Tune 720BT",
+    "author": "polyman Studio",
+    "title": "JBL Tune 720BT",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-tune-720bt-9b5791b07d8b44deb46212ed450567e9",
+    "aliases": [],
+    "bytes": 3239738,
+    "sha256": "5659a2dcdd4b5dbd5988a4f60d21d1b5c91b247e39b797f5acc3ed5c65e5a7c3"
+  },
+  {
+    "id": "jbl-tour-pro-2",
+    "brand": "JBL",
+    "model": "Tour Pro 2",
+    "author": "polyman Studio",
+    "title": "JBL Tour Pro 2",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/jbl-tour-pro-2-7838773c4d954bd6aed6c14836ae9543",
+    "aliases": [],
+    "bytes": 2828525,
+    "sha256": "aebd6d7fd5f8b1ce4640db77ba72ffff3eb1d3adc1e62d9902d18a819a688555"
+  },
+  {
+    "id": "soundcore-liberty-air-2",
+    "brand": "Soundcore",
+    "model": "Liberty Air 2",
+    "author": "Yegor K.",
+    "title": "Anker Soundcore Liberty Air 2",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/anker-soundcore-liberty-air-2-ab9b011d2718477ab0e1405143a2fc1c",
+    "aliases": [
+      "Soundcore Liberty Air 2",
+      "Anker Soundcore Liberty Air 2"
+    ],
+    "bytes": 2358756,
+    "sha256": "70aba096a11f8413b9101953a98ef7773832eb9b59046ae60d2d97648b51dc25"
+  },
+  {
+    "id": "soundcore-life-q30",
+    "brand": "Soundcore",
+    "model": "Life Q30",
+    "author": "1oscargao2004",
+    "title": "Anker Soundcore Q30 Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/anker-soundcore-q30-headphones-77cc5fe0c44d46e5b94379e77a4d84bc",
+    "aliases": [
+      "Soundcore Q30",
+      "Anker Soundcore Life Q30"
+    ],
+    "bytes": 2074357,
+    "sha256": "13734b1dd6c30ac0b388170b2428c83bff588f58c8ef6398949580cf1f209f36"
+  },
+  {
+    "id": "koss-porta-pro",
+    "brand": "Koss",
+    "model": "Porta Pro",
+    "author": "yanix",
+    "title": "KOSS Porta Pro",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/koss-porta-pro-2708f98b7bef49b2ad95db3f9b48bdca",
+    "aliases": [
+      "Koss PortaPro Wireless"
+    ],
+    "bytes": 2559083,
+    "sha256": "5c7fa5b7aa4853f3b4fcbfa5afa5e774af1f16e7f0b58ead94c252e558ee98e1"
+  },
+  {
+    "id": "bang-olufsen-beoplay-h100",
+    "brand": "Bang & Olufsen",
+    "model": "Beoplay H100",
+    "author": "syamilumar",
+    "title": "Beoplay H100 Headphone",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/beoplay-h100-headphone-89cba430ac054aa19728a830ccbd4be1",
+    "aliases": [
+      "Beoplay H100",
+      "B&O Beoplay H100"
+    ],
+    "bytes": 2142650,
+    "sha256": "e0a3522d98d10da44a8dc41c9c91a4ecd3183af38ba35ec75853296d9530359b"
+  },
+  {
+    "id": "steelseries-arctis-9x",
+    "brand": "SteelSeries",
+    "model": "Arctis 9X",
+    "author": "gozdemrl",
+    "title": "Arctis 9X I Bluetooth/Xbox Gaming Headset",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/arctis-9x-i-bluetoothxbox-gaming-headset-d3cd4573a0ef4350adf78d43c41d2ce0",
+    "aliases": [
+      "Arctis 9X"
+    ],
+    "bytes": 5071835,
+    "sha256": "dec8c9a00ee902b3fc8824b72a4d4074563f4692accbd349ec23c9f6b40b2601"
+  },
+  {
+    "id": "sennheiser-hd-600",
+    "brand": "Sennheiser",
+    "model": "HD 600",
+    "author": "Roberto Domínguez",
+    "title": "Auriculares Senn heiser HD 600",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/auriculares-senn-heiser-hd-600-d0728363a473421da7015765a8bdbae0",
+    "aliases": [
+      "HD600"
+    ],
+    "bytes": 3309041,
+    "sha256": "7032a82755249073be1a2db2e525acdebbb4eacf2a754d41fecc63687e531a6c"
+  },
+  {
+    "id": "sony-mdr-7506",
+    "brand": "Sony",
+    "model": "MDR-7506",
+    "author": "AndreiVNK",
+    "title": "Sony MDR-7506 Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sony-mdr-7506-headphones-05735b74d3524f00b648231138122a28",
+    "aliases": [
+      "MDR-7506"
+    ],
+    "bytes": 1001495,
+    "sha256": "4ba307929da806c4e77a2d2ab05d1f578021d3e321e7f8a7269a394e6fb9a00c"
+  },
+  {
+    "id": "sony-wh-ch500",
+    "brand": "Sony",
+    "model": "WH-CH500",
+    "author": "Vahe Sargsyan",
+    "title": "Sony WH-CH500 Wireless Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sony-wh-ch500-wireless-headphones-4881d1c2c40e420899d0aa542f431a3b",
+    "aliases": [
+      "WH-CH500"
+    ],
+    "bytes": 3184559,
+    "sha256": "2713a367ac0ee0532ff21c28d942be2a4246392a08f0bf208c0814a2bd24b139"
+  },
+  {
+    "id": "sony-wh-ch700n",
+    "brand": "Sony",
+    "model": "WH-CH700N",
+    "author": "ThimovanNimwegen",
+    "title": "Sony WH-CH700N",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sony-wh-ch700n-2fa681072d714d5593a7eac87694d027",
+    "aliases": [
+      "WH-CH700N"
+    ],
+    "bytes": 955380,
+    "sha256": "c662d8de6736f1f0bc9e43b42f3f4a93a9215dbd0547114d8b1f23b5b3860488"
+  },
+  {
+    "id": "razer-kraken",
+    "brand": "Razer",
+    "model": "Kraken",
+    "author": "tacocrepe",
+    "title": "\"Color Pop\" Razer Kraken Headset",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/color-pop-razer-kraken-headset-fb58a6772ac447a588404892cf20fed8",
+    "aliases": [],
+    "bytes": 595418,
+    "sha256": "efc4f7ca0e024ce3263e95467cc9900bed51f0e8bd978cd2e1f0b1030c6a0bcc"
+  },
+  {
+    "id": "sennheiser-hd-6xx",
+    "brand": "Sennheiser",
+    "model": "HD 6XX",
+    "author": "jenimdeans",
+    "title": "6XX Model Sennheiser Headphone",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/6xx-model-sennheiser-headphone-0afa8eee78da4955b27e8800e5566658",
+    "aliases": [
+      "HD6XX"
+    ],
+    "bytes": 2384383,
+    "sha256": "9c433bc1b03948fa7054698cf7d19b81583fe17a4b232d3258209604a0110b75"
+  },
+  {
+    "id": "audio-technica-ath-m50x",
+    "brand": "Audio-Technica",
+    "model": "ATH-M50x",
+    "author": "misukka05",
+    "title": "Ath-m50x Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/ath-m50x-headphones-252ab5630553482f86fc7ee56e704899",
+    "aliases": [
+      "ATH-M50x"
+    ],
+    "bytes": 2152499,
+    "sha256": "4daae6093cea076256f37026358d29f7decf357de1a0af4eedac29f616577c6c"
+  },
+  {
+    "id": "apple-airpods-3",
+    "brand": "Apple",
+    "model": "AirPods 3",
+    "author": "polyman Studio",
+    "title": "AirPods (3ᵉ génération)",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/airpods-3e-generation-ed331e742ab944e683dcddd59ab0713e",
+    "aliases": [],
+    "bytes": 3222911,
+    "sha256": "7c4f77560d4bb9c0de5377e5ed3ee2f1eedca585bcd4ad34f05cd0597dc9fb2b"
+  },
+  {
+    "id": "apple-airpods-4",
+    "brand": "Apple",
+    "model": "AirPods 4",
+    "author": "Falah3D",
+    "title": "AirPods 4",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/airpods-4-e44730974131402eb496352cab19c82e",
+    "aliases": [],
+    "bytes": 0,
+    "bundled": "AirPods4"
+  },
+  {
+    "id": "apple-airpods-2",
+    "brand": "Apple",
+    "model": "AirPods 2",
+    "author": "pinkpocketTV",
+    "title": "Apple AirPods Gen 2",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/apple-airpods-gen-2-2dab5f8c8b6b43efbabe5c28f6b36dc5",
+    "aliases": [],
+    "bytes": 2256486,
+    "sha256": "5842869eb1a14336af2b17415b7cb670e95b0372f7c2b37f9ad4ff45641e51ff"
+  },
+  {
+    "id": "apple-airpods-max-2",
+    "brand": "Apple",
+    "model": "AirPods Max 2",
+    "author": "rashed_mahfuz",
+    "title": "AirPods Max 2",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/airpods-max-2-4a121bf5a6904e9ea4baf7a41d037d4e",
+    "aliases": [],
+    "bytes": 2748413,
+    "sha256": "0cb6839ffa50c7db3cc502e091b01bb97f131e43e5d465e0a0e1624dde4c2171"
+  },
+  {
+    "id": "apple-airpods-pro-2",
+    "brand": "Apple",
+    "model": "AirPods Pro 2",
+    "author": "Ken-Ichi Burgues",
+    "title": "Airpods pro 2 -",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/airpods-pro-2-ab832f1595f44ecbb25c44047ae1a0a0",
+    "aliases": [],
+    "bytes": 2514877,
+    "sha256": "a9f146f16db75b71b582a92369bbdd03667a9e26b00cf0633d6b4872d5955526"
+  },
+  {
+    "id": "akg-k240",
+    "brand": "AKG",
+    "model": "K240",
+    "author": "TK",
+    "title": "AKG K 240 Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/akg-k-240-headphones-00edc19f33cc4a8386eadb95ab931d97",
+    "aliases": [
+      "AKG K 240"
+    ],
+    "bytes": 1928624,
+    "sha256": "55b4361a9b6b48b3b67f7ad5de6d11df7895023c042467f50d1ebe6ffc0de987"
+  },
+  {
+    "id": "akg-k92",
+    "brand": "AKG",
+    "model": "K92",
+    "author": "acidcarlson",
+    "title": "AKG K92 Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/akg-k92-headphones-fd3ca071579d41ee93fe26b9db560e13",
+    "aliases": [],
+    "bytes": 1279266,
+    "sha256": "20c03815e881c1e266b1a67e0478a3f5ff59ee784c02ebb26cc6f1ae5a91cd30"
+  },
+  {
+    "id": "steelseries-arctis-5",
+    "brand": "SteelSeries",
+    "model": "Arctis 5",
+    "author": "yarankepang",
+    "title": "Arctis 5 steelseries Headphone",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/arctis-5-steelseries-headphone-c416a2943aa84875b761b8b48ffbb7e4",
+    "aliases": [
+      "Arctis 5"
+    ],
+    "bytes": 6069783,
+    "sha256": "8ba4a337a42afe8a6521075cf536364e1b43b745e92fff9ed07cb02e0b2c58e0"
+  },
+  {
+    "id": "astro-a20",
+    "brand": "ASTRO",
+    "model": "A20",
+    "author": "CharzyXD",
+    "title": "Astro A20 Wireless Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/astro-a20-wireless-headphones-14d0418f43954a7390a886334f143edc",
+    "aliases": [],
+    "bytes": 129676,
+    "sha256": "088cfb855566347b72fcef359dd19de813acd43de1a5cebe90bd84a320f98878"
+  },
+  {
+    "id": "astro-a50",
+    "brand": "ASTRO",
+    "model": "A50",
+    "author": "Jawws",
+    "title": "Astro A50 Wireless Headset",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/astro-a50-wireless-headset-d18b2372cbb44c62adb627050af6587d",
+    "aliases": [],
+    "bytes": 549141,
+    "sha256": "781bcb1f68cff97b6b3faf0725d68eca6d8562365fb669581393afae99af14be"
+  },
+  {
+    "id": "beats-mixr",
+    "brand": "Beats",
+    "model": "Mixr",
+    "author": "HectorValenzuela",
+    "title": "Audifonos Beats Mixr",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/audifonos-beats-mixr-de95fa8c2950462b87ff0a40ac208db7",
+    "aliases": [],
+    "bytes": 1803348,
+    "sha256": "a8a90d1a5757f354bc9d20f7143f427885079aee2655582b1b2f3361910200ac"
+  },
+  {
+    "id": "audio-technica-ath-a990z",
+    "brand": "Audio-Technica",
+    "model": "ATH-A990Z",
+    "author": "Russian guy",
+    "title": "Audio Technica ath-a990z",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/audio-technica-ath-a990z-23d15805808f45a787cb105b7bb9c2b4",
+    "aliases": [
+      "ATH-A990Z"
+    ],
+    "bytes": 963313,
+    "sha256": "9efe5718d2d24316f366f05ce9bfc3a840edfb120b15e4ec07ad6fcb9640ee6a"
+  },
+  {
+    "id": "audio-technica-ath-m40x",
+    "brand": "Audio-Technica",
+    "model": "ATH-M40x",
+    "author": "dimavoinov",
+    "title": "Audio-technica M40x",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/audio-technica-m40x-3252a2795a484831ba709fd31758bbe2",
+    "aliases": [
+      "ATH-M40x"
+    ],
+    "bytes": 1084497,
+    "sha256": "260562a289918d6e405eb6c617d15fc64fcfc01ca8dd1c9a922854d2f4288662"
+  },
+  {
+    "id": "boat-rockerz-510",
+    "brand": "boAt",
+    "model": "Rockerz 510",
+    "author": "Danish shaikh",
+    "title": "Boat Rockerz 510 Headphone 3D Model",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/boat-rockerz-510-headphone-3d-model-bde4efd32a6c42b9a4297f3ff614528e",
+    "aliases": [
+      "Rockerz 510"
+    ],
+    "bytes": 660572,
+    "sha256": "c211c19f287a13ea52dc0d40e625e8ff98538da79f1c8711e65b91d4cfdf940e"
+  },
+  {
+    "id": "corsair-virtuoso-se",
+    "brand": "Corsair",
+    "model": "Virtuoso SE",
+    "author": "wavecommotion",
+    "title": "Corsair Virtuoso SE",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/corsair-virtuoso-se-4b10a8bbed07493e8caed635dd5d9097",
+    "aliases": [],
+    "bytes": 3028240,
+    "sha256": "3f097a27e15f32caa5e13c5486ad8b041d62b4c395451d738a69eee9466cb800"
+  },
+  {
+    "id": "beyerdynamic-dt-990-pro",
+    "brand": "Beyerdynamic",
+    "model": "DT 990 Pro",
+    "author": "umkhero",
+    "title": "Dt990 Pro 250ohm",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/dt990-pro-250ohm-c3e9332167dc46889c47e4535b25569a",
+    "aliases": [
+      "DT 990 PRO 250 OHM"
+    ],
+    "bytes": 1593745,
+    "sha256": "b8701f9cdbc2ad27a0db4f22b836ae5c2a26b085d8b16a19bb66c69b8d2b54b2"
+  },
+  {
+    "id": "logitech-g435",
+    "brand": "Logitech",
+    "model": "G435",
+    "author": "VagnerZNMods",
+    "title": "Fone Logitech G435",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/fone-logitech-g435-d4cc71d02f6f40a48441f9045fe4e1ae",
+    "aliases": [
+      "G435",
+      "G435 LIGHTSPEED"
+    ],
+    "bytes": 1035812,
+    "sha256": "117b416247b76137cd0a0015f5760340bae5dddb24dcafefe1a0373f49f5039b"
+  },
+  {
+    "id": "logitech-g735",
+    "brand": "Logitech",
+    "model": "G735",
+    "author": "shaielwolf",
+    "title": "G735 Logitech Gaming Headset",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/g735-logitech-gaming-headset-8930ea831c7e45e8929c77888a6b5e7d",
+    "aliases": [
+      "G735"
+    ],
+    "bytes": 4519918,
+    "sha256": "5a3f6d84fc23e5256b1901d534eb2d64eef7e3960f391b83f30188b7e9ae9af4"
+  },
+  {
+    "id": "sennheiser-hd-515",
+    "brand": "Sennheiser",
+    "model": "HD 515",
+    "author": "Dmitry Borisov",
+    "title": "Head Phones Sennheiser HD 515 Draft",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/head-phones-sennheiser-hd-515-draft-16e3769c6d7f4427ab63004e4832a6f2",
+    "aliases": [
+      "HD 515"
+    ],
+    "bytes": 395730,
+    "sha256": "401bb7fab5fdb7df2638114ea083eb98a4473ba8299d7783b29debe25fa94538"
+  },
+  {
+    "id": "beats-studio-2-wireless",
+    "brand": "Beats",
+    "model": "Studio 2 Wireless",
+    "author": "NIKOKWAK",
+    "title": "Headphone beats studio 2 wireless",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headphone-beats-studio-2-wireless-46b2eaf3af4e4453a700d85ef233dd85",
+    "aliases": [
+      "Beats Studio Wireless 2",
+      "Beats Studio2 Wireless"
+    ],
+    "bytes": 2413769,
+    "sha256": "bbd7870383b14244a1c34e32d4d5b85e59f266772c27e6963519aea83918426b"
+  },
+  {
+    "id": "razer-kraken-pro-v2",
+    "brand": "Razer",
+    "model": "Kraken Pro V2",
+    "author": "Ferdiansyah",
+    "title": "Headphone Razer Kraken V2 Pro Costum",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headphone-razer-kraken-v2-pro-costum-88b0172ab0874e0ab9de12198afda033",
+    "aliases": [],
+    "bytes": 10432951,
+    "sha256": "830ab2ed930f295c61ec6d728bda154b48845313cce30719f6fd7fb26e517b53"
+  },
+  {
+    "id": "razer-orca",
+    "brand": "Razer",
+    "model": "Orca",
+    "author": "AzTiZ",
+    "title": "Headphones Razer Orca",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headphones-razer-orca-0bd0c3baa5514861be7d997eb2d7dea7",
+    "aliases": [],
+    "bytes": 3025496,
+    "sha256": "35cf1af5620e302841b745399b8ba915e638b52cd96039edba31237c8a070d27"
+  },
+  {
+    "id": "skullcandy-crusher-wireless",
+    "brand": "Skullcandy",
+    "model": "Crusher Wireless",
+    "author": "Ankledot",
+    "title": "Headphones Skullcandy Crusher Wireless",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headphones-skullcandy-crusher-wireless-4e902017e4624547b440da0a6658a689",
+    "aliases": [],
+    "bytes": 385757,
+    "sha256": "d8a9285409be8e39f1e96035f78579ac4bd7e0d7732fc72cb9505e070effbd83"
+  },
+  {
+    "id": "steelseries-arctis-3",
+    "brand": "SteelSeries",
+    "model": "Arctis 3",
+    "author": "Ciasny",
+    "title": "Headphones Steelseries Arctis 3",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headphones-steelseries-arctis-3-f4a030c364ef435b90954d86bae0472f",
+    "aliases": [],
+    "bytes": 1717514,
+    "sha256": "34245e4f6684d93ec21f8929bbc94b5624a1878785aa948ef38bcf0b9fb81c87"
+  },
+  {
+    "id": "eksa-e800",
+    "brand": "EKSA",
+    "model": "E800",
+    "author": "CodEnAmEiT66Gx",
+    "title": "Headset EKSA E800",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headset-eksa-e800-65c1ca532f5b4769b991654bcdb51208",
+    "aliases": [
+      "EKSA E800"
+    ],
+    "bytes": 1546352,
+    "sha256": "912f344ae8fbb2ce07173ee9518c520a1a48976c3142a77e550ccafc12e6da3b"
+  },
+  {
+    "id": "sog-h70",
+    "brand": "SOG",
+    "model": "H70",
+    "author": "sidouw",
+    "title": "Headset SOG h70",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headset-sog-h70-b2c1fc509240456894c803a7d77dd549",
+    "aliases": [],
+    "bytes": 2697722,
+    "sha256": "89da897eee92df6cb403c8ad6a23d388c314416cd403a26d8afea90b1e790fd6"
+  },
+  {
+    "id": "jbl-e45bt",
+    "brand": "JBL",
+    "model": "E45BT",
+    "author": "Tomaso",
+    "title": "JBL E45BT Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-e45bt-headphones-37ea9b0da02c4263a25dec853d54aca0",
+    "aliases": [],
+    "bytes": 1344700,
+    "sha256": "d96a2e64003c0ac7abeefd65a507b21000bcbeeae6cef7231782341aebd0f49e"
+  },
+  {
+    "id": "jbl-live-670nc",
+    "brand": "JBL",
+    "model": "Live 670NC",
+    "author": "polyman Studio",
+    "title": "JBL Live 670NC",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-live-670nc-0e75fa1a3ccc4c72a028fa3dc6a8659d",
+    "aliases": [
+      "JBL LIVE670NC"
+    ],
+    "bytes": 4083984,
+    "sha256": "5a7a65c9dd0e151df051fd7bfb38d4967d1f9b600fb4f87e4167dc0e25802850"
+  },
+  {
+    "id": "jbl-ms881c",
+    "brand": "JBL",
+    "model": "MS881C",
+    "author": "Bobythunderbolt",
+    "title": "Jbl ms881c blue headphone",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-ms881c-blue-headphone-dc25092971c5489db5d9b7e54e3697f0",
+    "aliases": [],
+    "bytes": 2049507,
+    "sha256": "83b43b445370ac6d89bca273fabe4b1ce17c8c509fe5bdd1074af0b7ae3607b9"
+  },
+  {
+    "id": "jbl-t450",
+    "brand": "JBL",
+    "model": "T450",
+    "author": "Oleksii Rozumnyi",
+    "title": "JBL T450",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-t450-6db4c5b60e124d40a8be06ec1fe22c67",
+    "aliases": [],
+    "bytes": 1510334,
+    "sha256": "8da48ce7ef7d2686ade9e13c50aefada2de667ffeb9dce43f410d0954c1500d6"
+  },
+  {
+    "id": "jbl-tour-one-m2",
+    "brand": "JBL",
+    "model": "Tour One M2",
+    "author": "polyman Studio",
+    "title": "JBL Tour One M2",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-tour-one-m2-65a833b6396348efa728e166f18807e3",
+    "aliases": [
+      "JBL TOUR ONE M2"
+    ],
+    "bytes": 3676525,
+    "sha256": "c7a0a39f0d05827e52aa5f762819d81d72c4135f94fd7768dbc99f7f005eea98"
+  },
+  {
+    "id": "jbl-tune-560bt",
+    "brand": "JBL",
+    "model": "Tune 560BT",
+    "author": "Jiří Pavlíček",
+    "title": "JBL Tune 560BT Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/jbl-tune-560bt-headphones-1d8e73a8f6394b37899b028469dccd3e",
+    "aliases": [],
+    "bytes": 2469873,
+    "sha256": "e817ff37a8d01555d72b06498dc538c1078493a8af0decdb5e7bcd3418c731bc"
+  },
+  {
+    "id": "razer-kraken-bt-kitty",
+    "brand": "Razer",
+    "model": "Kraken BT Kitty",
+    "author": "o1o6o",
+    "title": "LowPoly Razer Kraken BT Kitty Edition",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/lowpoly-razer-kraken-bt-kitty-edition-480856b2b29d496fbb72047c459c2b25",
+    "aliases": [
+      "Razer Kraken BT Kitty Edition"
+    ],
+    "bytes": 461931,
+    "sha256": "f5fc516d7617900589e99eec2e305ed58bb555577686afc93239df64b7cd1daf"
+  },
+  {
+    "id": "cmf-by-nothing-buds-pro-2",
+    "brand": "CMF by Nothing",
+    "model": "Buds Pro 2",
+    "author": "zhe_kan",
+    "title": "Nothing BUDS 2 PRO",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/nothing-buds-2-pro-31aad73d773e4648a917811770d6ae5f",
+    "aliases": [
+      "CMF Buds Pro 2",
+      "CMF BUDS 2 PRO"
+    ],
+    "bytes": 2308000,
+    "sha256": "12307d498ae540dc08e979306701358cf772ff0a8ad3b0bb2f83ba59e458a789"
+  },
+  {
+    "id": "philips-fidelio-x2hr",
+    "brand": "Philips",
+    "model": "Fidelio X2HR",
+    "author": "Javild",
+    "title": "Philips Fidelio X2HR Studio Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/philips-fidelio-x2hr-studio-headphones-ccf60b0502784fb38e483a6b07cfad53",
+    "aliases": [
+      "Fidelio X2HR"
+    ],
+    "bytes": 1922915,
+    "sha256": "3905bf5bf0ad2a6ae3da56d63357bddfb820b89fe7d250fa5b63bb985a2b5aed"
+  },
+  {
+    "id": "pioneer-se-21",
+    "brand": "Pioneer",
+    "model": "SE-21",
+    "author": "Fredrik Johansen",
+    "title": "Pioneer SE-21 Stereo Headphone",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/pioneer-se-21-stereo-headphone-e183ba7cd94040d394046ee6609f7966",
+    "aliases": [
+      "SE-21"
+    ],
+    "bytes": 1968796,
+    "sha256": "56cac5f22b3c985d075f56d4fb65fc0bc6ac6549175a3580249ac637b0807783"
+  },
+  {
+    "id": "razer-kraken-pro",
+    "brand": "Razer",
+    "model": "Kraken Pro",
+    "author": "Brozuca",
+    "title": "Razer Kraken Pro",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/razer-kraken-pro-b4f4e2fcacec4ebcbdbd8f55bf9f3f67",
+    "aliases": [],
+    "bytes": 616928,
+    "sha256": "797e5d0d1e8fcc2214a4da4bf028cd03a94e3cd771ab370f9c4cf9a408a4349e"
+  },
+  {
+    "id": "razer-kraken-v2",
+    "brand": "Razer",
+    "model": "Kraken V2",
+    "author": "leonsavelind",
+    "title": "Razer kraken v2",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/razer-kraken-v2-88dc32e383b243c1913bde9dd42f9200",
+    "aliases": [],
+    "bytes": 371066,
+    "sha256": "04fd30bb258f11f08e6c76004e8f17de66cd86dfd5b522a082d127b89027af36"
+  },
+  {
+    "id": "sennheiser-hd-58x",
+    "brand": "Sennheiser",
+    "model": "HD 58X",
+    "author": "polywolf",
+    "title": "sennheiser 58x headphones 3D model",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sennheiser-58x-headphones-3d-model-a4ceee566d0f479a9b5a4a54acc36bc1",
+    "aliases": [
+      "HD58X"
+    ],
+    "bytes": 5586532,
+    "sha256": "2d831b3f13f67da4bdd6c4c0c03238669511975e2bc584fa49adb59aba992f29"
+  },
+  {
+    "id": "sennheiser-hd-4-50-btnc",
+    "brand": "Sennheiser",
+    "model": "HD 4.50 BTNC",
+    "author": "Puzoid",
+    "title": "Sennheiser HD 4.50 BTNC",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sennheiser-hd-450-btnc-38f0c99f1846460eb322e0f75e3cb154",
+    "aliases": [
+      "HD 4.50 BTNC",
+      "HD 4.50BTNC Wireless"
+    ],
+    "bytes": 512217,
+    "sha256": "fb7c53997c3a0a78f4984f9cb7379db556260154e43626a6c134ecd3ddeed98b"
+  },
+  {
+    "id": "sennheiser-momentum-2",
+    "brand": "Sennheiser",
+    "model": "Momentum 2",
+    "author": "cyberreno",
+    "title": "Sennheiser Momentum 2",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/sennheiser-momentum-2-0eba0fce04c9448ca7df36bdb7723dd8",
+    "aliases": [],
+    "bytes": 4095172,
+    "sha256": "876d3a2429e8d3597d326197dc71e5ab706184274aa9bb00518ed8c124bfaa09"
+  },
+  {
+    "id": "skullcandy-aviator",
+    "brand": "Skullcandy",
+    "model": "Aviator",
+    "author": "treintayocho",
+    "title": "Skullcandy Aviator",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/skullcandy-aviator-78a5e1a8426741bbadfa33eaa712447f",
+    "aliases": [],
+    "bytes": 2963589,
+    "sha256": "0ed56c1ac8b366a4ba82afa05b79e434a79c2dc55d164d3a3f5609889fcbccd1"
+  },
+  {
+    "id": "soundpeats-trueair-2",
+    "brand": "SoundPEATS",
+    "model": "TrueAir 2+",
+    "author": "Flow Studio",
+    "title": "Soundpeats - TrueAir 2+ earphones",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/soundpeats-trueair-2-earphones-3388b6f9edac43899672724afe3d2e5c",
+    "aliases": [
+      "TrueAir2+"
+    ],
+    "bytes": 2908289,
+    "sha256": "939725040fe410652f7b87b008ce571b11c12ee864113001b7ee76ac6ada5386"
+  },
+  {
+    "id": "steelseries-arctis-pro-wireless",
+    "brand": "SteelSeries",
+    "model": "Arctis Pro Wireless",
+    "author": "mariokart64n",
+    "title": "SteelSeries Arctis Wireless Pro",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/steelseries-arctis-wireless-pro-2eeabb208f9f45cf87e2eb1d5bc83ab3",
+    "aliases": [
+      "Arctis Pro Wireless"
+    ],
+    "bytes": 2781669,
+    "sha256": "1a4395dcce4e839344802aaa8278d174dee0d77d6b61e77124ebe7f8baf45e15"
+  },
+  {
+    "id": "monolith-m1060",
+    "brand": "Monolith",
+    "model": "M1060",
+    "author": "hcm b cvmcv mckfchb",
+    "title": "Monolith M1060 Planar-Magnetic Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/monolith-m1060-planar-magnetic-headphones-11eee26963934144af60a48cad3f7474",
+    "aliases": [],
+    "bytes": 1628602,
+    "sha256": "13f6b8e099c02fe45163bf9d34433dbdb7629a6bc81f82c4bd5a45daf1302694"
+  },
+  {
+    "id": "bose-a30",
+    "brand": "Bose",
+    "model": "A30",
+    "author": "Roberto Domínguez",
+    "title": "Auriculares Para Pilotos A30 De B ose",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/auriculares-para-pilotos-a30-de-b-ose-bdc20d77687a484cac4c9ea7dedb90b6",
+    "aliases": [],
+    "bytes": 4649259,
+    "sha256": "815d739dae7a6afc8ae27912bbd83213fc37036c2c5c9ce0b5548979c0b82578"
+  },
+  {
+    "id": "bose-quietcomfort-ultra-headphones",
+    "brand": "Bose",
+    "model": "QuietComfort Ultra Headphones",
+    "author": "Roberto Domínguez",
+    "title": "Auriculares B ose Quiet Comfort Ultra 2models",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/auriculares-b-ose-quiet-comfort-ultra-2models-52e74e7a14fb4887845f5480c0fddf6f",
+    "aliases": [
+      "Bose QC Ultra Headphones",
+      "QuietComfort Ultra Headphones",
+      "Bose QC Ultra Headset"
+    ],
+    "bytes": 5920609,
+    "sha256": "7a3c3ab95811c782a62ffc184bc1bb556ba98ace50ad83af98cb6aaeb163e5b2"
+  },
+  {
+    "id": "bose-quietcomfort-ultra-earbuds",
+    "brand": "Bose",
+    "model": "QuietComfort Ultra Earbuds",
+    "author": "Roberto Domínguez",
+    "title": "Auriculares Quiet Comfort Ultra De B ose",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/auriculares-quiet-comfort-ultra-de-b-ose-977f3b0b931246b8a3ccded65d5a5177",
+    "aliases": [
+      "Bose QC Ultra Earbuds",
+      "QuietComfort Ultra Earbuds"
+    ],
+    "bytes": 3458815,
+    "sha256": "aac21b4e09db9a9ebe6fe9798baabbb8e9cde4c33dd082dc87aeef9bc87a29f1"
+  },
+  {
+    "id": "lenovo-lp40-pro",
+    "brand": "Lenovo",
+    "model": "LP40 Pro",
+    "author": "syamilumar",
+    "title": "Lenovo LP40 Pro TWS",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/lenovo-lp40-pro-tws-7ac72b6006ee4360843d2f2d56af1060",
+    "aliases": [
+      "LP40 Pro"
+    ],
+    "bytes": 2003471,
+    "sha256": "be8f5b033c58f6f0632e54ed1e5a4b585fe687912ba0156aad9673a5bb85dbe5"
+  },
+  {
+    "id": "redgear-comet-7-1",
+    "brand": "Redgear",
+    "model": "Comet 7.1",
+    "author": "Yolala3D | Y3D",
+    "title": "Redgear Comet 7.1 RGB headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/redgear-comet-71-rgb-headphones-30b0aaae48eb4673bba6c68428028851",
+    "aliases": [],
+    "bytes": 19653864,
+    "sha256": "92574a686f3b6d4cf0566f20c97e4c5a0551b81fe1976bbadb8f60604d459de0"
+  },
+  {
+    "id": "hp-h100",
+    "brand": "HP",
+    "model": "H100",
+    "author": "shadowsudip",
+    "title": "HP H100 Gaming Headset with Mic",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/hp-h100-gaming-headset-with-mic-dd2a70f08ce94cf1ba4e751b4ce4c96c",
+    "aliases": [],
+    "bytes": 1927954,
+    "sha256": "f52c0fd9c33243b298ee277d914fc56032a728257f80c1df07810688f415ce60"
+  },
+  {
+    "id": "panasonic-rp-hf100m-k",
+    "brand": "Panasonic",
+    "model": "RP-HF100M-K",
+    "author": "sayanans",
+    "title": "Panasonic RP-HF100M-K On Ear Headphone",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/panasonic-rp-hf100m-k-on-ear-headphone-eade9f6789ee47d38bdaa94a2835cba5",
+    "aliases": [
+      "RP-HF100M-K"
+    ],
+    "bytes": 2545135,
+    "sha256": "6045216bfe504f6b0c61041b26db53785fbb88ab7f0a5e0f191691165dcbe8e9"
+  },
+  {
+    "id": "bluedio-t5",
+    "brand": "Bluedio",
+    "model": "T5",
+    "author": "maciekoleks",
+    "title": "bluedio t5 headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/bluedio-t5-headphones-b51dee4cf6264891ba934bf64c3d8681",
+    "aliases": [
+      "Bluedio T5"
+    ],
+    "bytes": 214666,
+    "sha256": "5bf81fce59d160d6ce6387308cb106ccb0dd776e0123af96e2015a027b246fff"
+  },
+  {
+    "id": "bloody-g200",
+    "brand": "Bloody",
+    "model": "G200",
+    "author": "p4v3l",
+    "title": "Bloody G200 Headset",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/bloody-g200-headset-ce1befd111424b4f886c794fa237e5c6",
+    "aliases": [
+      "Bloody G200"
+    ],
+    "bytes": 393863,
+    "sha256": "fd3be0418163ad1fbd4c8e6abf0d1e4a455ac8e7b1f1a7d555ee00b4a0d606bd"
+  },
+  {
+    "id": "skullcandy-crusher",
+    "brand": "Skullcandy",
+    "model": "Crusher",
+    "author": "ezariucosmin (EnZa)",
+    "title": "Headphones",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/headphones-d0f19b09588644e0a6c5222b1cc22ae5",
+    "aliases": [],
+    "bytes": 865502,
+    "sha256": "eea9f0ef04b86e0f1269eb36a3ea175060381003ee902a08711f1066a5d791dc"
+  },
+  {
+    "id": "apple-airpods-pro",
+    "brand": "Apple",
+    "model": "AirPods Pro",
+    "author": "polyman Studio",
+    "title": "Airpods Pro With Magsafe Charging Case Ios15",
+    "kind": "earbuds",
+    "source": "https://sketchfab.com/3d-models/airpods-pro-with-magsafe-charging-case-ios15-52e5f28b37f94f05b6c0768773137689",
+    "aliases": [],
+    "bytes": 0,
+    "bundled": "AirPodsPro"
+  },
+  {
+    "id": "apple-airpods-max",
+    "brand": "Apple",
+    "model": "AirPods Max",
+    "author": "polyman Studio",
+    "title": "Airpods max sky blue",
+    "kind": "overEar",
+    "source": "https://sketchfab.com/3d-models/airpods-max-sky-blue-3d0643db08fc4ef89bda55a74077ece4",
+    "aliases": [],
+    "bytes": 0,
+    "bundled": "AirPodsMax"
+  }
+]

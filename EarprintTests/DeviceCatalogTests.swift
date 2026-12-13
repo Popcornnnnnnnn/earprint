@@ -131,7 +131,7 @@ final class DeviceCatalogTests: XCTestCase {
         // Third-party over-ear headphone
         let sony = DeviceDescriptor(name: "WH-1000XM5", manufacturer: "Sony", model: "WH-1000XM5")
         let sonyInfo = HeadphoneModelCatalog.resolve(sony)
-        XCTAssertEqual(sonyInfo.key, .overEarGeneric)
+        XCTAssertEqual(sonyInfo.key, .catalog("sony-wh-1000xm5"))
         XCTAssertEqual(sonyInfo.key.kind, .overEar)
         XCTAssertFalse(sonyInfo.isApple)
 
@@ -275,7 +275,7 @@ final class DeviceCatalogTests: XCTestCase {
     }
 
     @MainActor
-    func testCollectionHidesPairsWithoutDedicatedModelsAndKeepsListeningHistory() throws {
+    func testCollectionShowsRecognizedModelsAndKeepsUnknownPairsInRings() throws {
         let now = Date(timeIntervalSince1970: 1_795_000_000)
         let headphones = DeviceDescriptor(name: "Sony WH-1000XM5", manufacturer: "Sony", localIdentifier: "test-sony")
         let buds = DeviceDescriptor(name: "Travel Buds", localIdentifier: "test-travel-buds")
@@ -291,9 +291,9 @@ final class DeviceCatalogTests: XCTestCase {
         cache.save(aggregate: aggregate, anchor: nil)
         let library = HeadphoneLibrary(cache: cache)
 
-        XCTAssertEqual(library.cards.map(\.id), [beats.identityKey])
+        XCTAssertEqual(Set(library.cards.map(\.id)), [beats.identityKey, headphones.identityKey])
         XCTAssertEqual(library.cards.first?.rarity, .bronze)
-        XCTAssertEqual(Set(library.hiddenGenericCards.map(\.id)), [headphones.identityKey, buds.identityKey])
+        XCTAssertEqual(Set(library.hiddenGenericCards.map(\.id)), [buds.identityKey])
         XCTAssertEqual(library.summary(forCardID: nil).lifetimeMinutes, 50)
         XCTAssertEqual(library.summary(forCardID: headphones.identityKey).lifetimeMinutes, 10)
     }
@@ -424,9 +424,9 @@ final class DeviceCatalogTests: XCTestCase {
         XCTAssertEqual(snap.invalidSamples, 0)
 
         let cards = snap.cards(now: now, calendar: utcCalendar)
-        XCTAssertEqual(cards.count, 3)
+        XCTAssertEqual(cards.count, 4)
         XCTAssertEqual(Set(snap.genericCards(now: now, calendar: utcCalendar).compactMap(\.modelAssetName)),
-                       ["HeadphoneGeneric", "EarbudsGeneric"])
+                       ["EarbudsGeneric"])
         XCTAssertEqual(cards.first?.model, "AirPods Pro 2 · USB-C")
         XCTAssertEqual(cards.first?.modelKey, .airpodsPro)
         XCTAssertEqual(cards.first?.kind, .earbuds)

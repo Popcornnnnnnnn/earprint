@@ -46,7 +46,7 @@ final class CardCelebrationStore {
         var membershipByCardID: [String: [String]] = [:]
     }
 
-    static let defaultStorageKey = "earprint.cardCelebrationState"
+    nonisolated static let defaultStorageKey = "earprint.cardCelebrationState"
 
     private let defaults: UserDefaults
     private let storageKey: String

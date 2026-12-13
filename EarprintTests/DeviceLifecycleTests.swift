@@ -429,7 +429,7 @@ final class DeviceLifecycleTests: XCTestCase {
         XCTAssertEqual(frozenCard.rarity, retiredDossier.rarity)
 
         XCTAssertFalse(retiredDossier.milestones.contains { $0.kind == .upcoming })
-        XCTAssertTrue(retiredDossier.milestones.contains { $0.kind == .retired && $0.title == "Retired to Vault" })
+        XCTAssertTrue(retiredDossier.milestones.contains { $0.kind == .retired && $0.title == AppLanguage.current.text("Retired to Vault") })
         XCTAssertTrue(activeAtLastSession.milestones.contains { $0.kind == .upcoming })
 
         // Post-retirement detection still sees liveLastWearDate.
@@ -1038,6 +1038,10 @@ final class DeviceLifecycleTests: XCTestCase {
 
     @MainActor
     func testLongFarewellRedactsSpanAndHistoryDaysAcrossPeriodsAndTimezoneRange() throws {
+        // Milestones capture the app language before the English OCR renderer supplies its locale.
+        let previousLanguage = UserDefaults.standard.string(forKey: AppLanguage.storageKey)
+        UserDefaults.standard.set(AppLanguage.english.rawValue, forKey: AppLanguage.storageKey)
+        defer { UserDefaults.standard.set(previousLanguage, forKey: AppLanguage.storageKey) }
         let maxCard = SampleCards.all[1]
         var localCal = Calendar(identifier: .gregorian)
         localCal.timeZone = .current
