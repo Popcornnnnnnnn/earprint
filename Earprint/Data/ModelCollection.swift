@@ -26,7 +26,9 @@ struct CollectionModel: Codable, Identifiable, Hashable, Sendable {
         guard let url = Bundle.main.url(forResource: "HeadphoneModels", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let entries = try? JSONDecoder().decode([Self].self, from: data) else { return [] }
-        return entries.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        var seen = Set<String>()
+        return entries.filter { seen.insert($0.id).inserted }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }()
     static let byID = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 

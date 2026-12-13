@@ -217,8 +217,12 @@ enum HeadphoneModelCatalog {
                 }
             }
         }
-        if let match = CollectionModel.match(device) { return match.info }
+        let match = CollectionModel.match(device)
+        // Preserve AirPods finishes and gallery progress when Health omits the product ID.
+        // Other exact matches take precedence over broad guesses such as "beats".
+        if let match, match.brand != "Apple" { return match.info }
         if device.hasCompatibleAppleManufacturer, let guess = guess(from: text) { return guess }
+        if let match { return match.info }
         // 3. Unknown: guess the shape from common over-ear words, else in-ear.
         let overEarWords = ["wh-", "headphone", "qc", "quietcomfort", "momentum", "studio", "solo", "max", "over-ear", "xm"]
         let overEar = overEarWords.contains { text.contains($0) } && !text.contains("wf-") && !text.contains("buds")

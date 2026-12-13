@@ -4,9 +4,9 @@
 **App:** Earprint (`com.popcornnn.earprint`)  
 **Developer / Contact / 开发者联系方式:** `Weizhi Wang` · `wmax43906@gmail.com`
 
-> **Plain-language summary:** Earprint processes listening data on your iPhone. It reads your Apple Health Headphone Audio Levels in read-only mode to render your 3D headphone cards, Device Dossier, 28-day Earprint Rings, and Home/Lock Screen widgets. Earprint has no user accounts, no backend servers, no analytics or advertising SDKs, and never sends your listening or Health data off your device.
+> **Plain-language summary:** Earprint processes listening data on your iPhone. It reads your Apple Health Headphone Audio Levels in read-only mode to render your 3D headphone cards, Device Dossier, 28-day Earprint Rings, and Home/Lock Screen widgets. Earprint has no user accounts, no analytics or advertising SDKs, and never sends your listening or Health data off your device. The static model host sees the IP address and requested file when a model downloads.
 >
-> **一句话说明：** Earprint 在你的 iPhone 本地处理聆听数据。App 仅以只读方式读取 Apple“健康”中的耳机音量曝光数据，用于生成 3D 耳机卡片、设备档案、28 天声学聆听环与桌面/锁屏小组件。我们不设账号系统、没有后台服务器、不含任何第三方统计或广告 SDK，也不会将你的任何健康或听歌数据上传或离开你的设备。
+> **一句话说明：** Earprint 在你的 iPhone 本地处理聆听数据。App 仅以只读方式读取 Apple“健康”中的耳机音量曝光数据，用于生成 3D 耳机卡片、设备档案、28 天声学聆听环与桌面/锁屏小组件。我们不设账号系统、不含任何第三方统计或广告 SDK，也不会上传你的健康数据或聆听记录。下载模型时，静态资源托管服务可看到 IP 地址和请求的文件。
 
 ---
 
@@ -45,7 +45,7 @@ All processing happens locally on your iPhone:
 
 Opening a 3D card or preview can download a static model from earprint.popcornnn.xyz. The hosting provider receives the IP address and requested file, which can identify the model. Earprint does not include the headphone nickname, accessory identifier, Health samples or listening history in the request. Cached models can be reused offline.
 
-- **No backend servers:** Earprint does not operate servers to collect or sync your data.
+- **No listening history sync:** Earprint does not operate servers to collect or sync your data.
 - **No accounts or sign-in:** No name, email address, phone number, or account registration is required.
 - **No analytics, ad, or crash SDKs:** Earprint contains zero third-party analytics, telemetry, advertising, or behavioral tracking libraries.
 - **HealthKit Compliance:** Consistent with Apple's App Review Guidelines (Section 5.1.3), data accessed via HealthKit is never used for advertising, marketing, or data brokerage, and is never disclosed to third parties.
@@ -111,7 +111,7 @@ Earprint **不会**：
 
 打开 3D 卡片或预览时，应用可能会从 earprint.popcornnn.xyz 下载静态模型。托管服务会收到 IP 地址和所请求的文件，可由文件判断对应的耳机型号。请求不包含耳机昵称、配件标识符、健康样本或聆听记录。缓存的模型可以离线使用。
 
-- **无后台服务器：** Earprint 不运营任何用于收集、同步或备份用户数据的服务器。
+- **不在云端同步聆听记录：** Earprint 不运营任何用于收集、同步或备份用户数据的服务器。
 - **无需账号登录：** 不要求填写姓名、手机号、邮箱或注册账号。
 - **零第三方分析与广告 SDK：** 应用内不包含任何第三方埋点分析、崩溃上报、广告归因或行为追踪 SDK。
 - **HealthKit 合规承诺：** 严格遵守 Apple《App 审核指南》第 5.1.3 条，从 Apple“健康”读取的任何数据绝不用于广告、营销或数据交易，也不会向任何第三方披露。

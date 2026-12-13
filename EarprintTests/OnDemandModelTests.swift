@@ -5,6 +5,18 @@ import XCTest
 @testable import Earprint
 
 final class OnDemandModelTests: XCTestCase {
+    func testNameOnlyAppleHeadphonesKeepTheirOriginalGalleryFamilies() {
+        let cases: [(String, HeadphoneModelKey)] = [
+            ("AirPods Pro", .airpodsPro), ("AirPods Max", .airpodsMax), ("AirPods 4", .airpods)
+        ]
+        for (name, expected) in cases {
+            for vendor in ["Apple Inc.", nil] {
+                let device = DeviceDescriptor(name: name, manufacturer: vendor)
+                XCTAssertEqual(HeadphoneModelCatalog.resolve(device).key, expected, name)
+            }
+        }
+    }
+
     func testCatalogAndMatching() throws {
         let entries = CollectionModel.all
         XCTAssertEqual(entries.count, 81)
@@ -30,6 +42,7 @@ final class OnDemandModelTests: XCTestCase {
             XCTAssertNil(HeadphoneModelCatalog.resolve(DeviceDescriptor(name: label)).key.catalogModel)
         }
         XCTAssertNil(CollectionModel.match(DeviceDescriptor(name: "WH-1000XM4", manufacturer: "JBL")))
+        XCTAssertEqual(HeadphoneModelCatalog.resolve(DeviceDescriptor(name: "Beats Mixr")).key, .catalog("beats-mixr"))
         XCTAssertEqual(HeadphoneModelCatalog.resolve(DeviceDescriptor(name: "WH-1000XM4", model: "0x2024")).key, .airpodsPro)
         XCTAssertEqual(CollectionModel.all.filter { $0.matches(search: "xm4") }.count, 1)
     }
