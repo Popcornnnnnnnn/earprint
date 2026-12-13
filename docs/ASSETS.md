@@ -2,6 +2,14 @@
 
 Earprint bundles eight optimized `.usdz` models in `Earprint/Resources/Models/` for interactive RealityKit display inside headphone collection cards (iOS 18+). Each model is normalized to unit bounding size (largest dimension = `1.0`, centered at the origin, Y-up, facing `+Z`) and verified with `usdchecker` and live iOS Simulator RealityKit rendering.
 
+## On-demand library
+
+[HeadphoneModels.json](../Earprint/Resources/HeadphoneModels.json) lists 81 named models across 35 brands. Three entries reuse the bundled AirPods 4, Pro and Max files. The [other 78 packs and credits](site/models/credits.txt) are served by the existing Pages workflow under `/models/<sha256>.usdz`. Keep the assets outside the app target. The bundled artwork under `ModelArt` comes from local renders of the prepared files. Native product IDs take priority over names. Use Collection → Match headphones to override a match or choose a generic silhouette.
+
+The model browser links to each original and its CC BY 4.0 license. Models have been adapted for presentation, including orientation, scale, texture bindings, optional mesh reduction, material adjustments and removal of unrelated scene objects. Source authors retain their rights. Brand names identify compatible hardware.
+
+Before shipping, run `python3 tools/assets/verify_model_packs.py` and the simulator tests, including `OnDemandModelTests`. Check the files against the release manifest before app distribution. Preserve previously shipped hashes for older clients when adding new versions. For simulator development only, serve `docs/site/models` on loopback port 18763 and launch with `-localModelPacks`. Production uses HTTPS. Only opening a card or gallery preview requests an uncached asset. Prewarming uses local files only. Verified files use a 160 MiB cache budget, and a missing pack leaves the static artwork available.
+
 ## Collectible support
 
 | Identified product family | Card artwork | Interactive 3D |
@@ -14,7 +22,7 @@ Earprint bundles eight optimized `.usdz` models in `Earprint/Resources/Models/` 
 | Powerbeats earhook (Powerbeats Pro, Pro 2, Powerbeats, Powerbeats3) | Sport earbud artwork and finish choices | Original procedural Blender USDZ (`BeatsEarhook.usdz`) with per-zone PBR finish support |
 | Beats over-ear (Studio Pro, Solo 4, Studio3, Solo Pro, Solo3) | Custom closed-back over-ear artwork and finish choices | Original procedural Blender USDZ (`BeatsOverEar.usdz`) with per-zone PBR finish support |
 
-Generation names come from the HealthKit product catalog. Artwork and interactive models are shared within their listed families. Pairs with dedicated 3D models mint Collection cards automatically. **Collection → Other headphones** lists identified pairs without dedicated models, and their listening history is available in Rings.
+Generation names come from the HealthKit product catalog. Artwork and interactive models are shared within their listed families. Pairs with dedicated 3D models mint Collection cards automatically. **Collection → Match headphones** lets users choose a model even when a product is unknown. Their listening history is available in Rings.
 
 ## Attribution Table (CC-BY 4.0)
 

@@ -467,7 +467,7 @@ struct SettingsView: View {
                         HStack {
                             Label("Model Gallery", systemImage: "cube.transparent")
                             Spacer()
-                            Text("\(unlockedCount)/\(totalCatalogModels)")
+                            Text("Apple & Beats · \(unlockedCount)/\(totalCatalogModels)")
                                 .font(.footnote.monospacedDigit())
                                 .foregroundStyle(Theme.secondaryText)
                         }
@@ -694,6 +694,12 @@ struct PrivacyPolicyView: View {
                     detail: "All aggregation happens locally. There is no account, no cloud upload, no ads, and no analytics tracking."
                 )
                 privacyRow(
+                    icon: "icloud.and.arrow.down",
+                    tint: Theme.quietColor,
+                    title: "3D model downloads",
+                    detail: "Opening a 3D card can request a static file. The host sees your IP address and which model was requested. Earprint sends no listening records, device names or accessory IDs."
+                )
+                privacyRow(
                     icon: "square.and.arrow.up",
                     tint: Theme.moderateColor,
                     title: "You control sharing",
@@ -797,6 +803,13 @@ struct CreditsView: View {
 
                 sectionHeader("3D Models & Artwork (CC-BY 4.0)")
                     .padding(.top, 4)
+
+                NavigationLink {
+                    ModelBrowser()
+                } label: {
+                    Label("3D model sources and licenses", systemImage: "cube.transparent")
+                }
+                .card()
 
                 ForEach(Self.models) { model in
                     VStack(alignment: .leading, spacing: 6) {
@@ -910,7 +923,7 @@ struct HealthOnboardingView: View {
                                subtitle: "Uses Apple Health headphone audio exposure minutes and dB levels.")
                         bullet(icon: "lock.shield.fill", tint: Theme.moderateColor,
                                title: "Private by design",
-                               subtitle: "Processed on your iPhone with no account, cloud servers, or tracking.")
+                               subtitle: "Listening history is processed on your iPhone without accounts or tracking.")
                         bullet(icon: "sparkles", tint: Theme.loudColor,
                                title: "6 metallic card tiers",
                                subtitle: "Every pair levels up from Bronze Slate (0h) to Liquid Holo (2,000h).")

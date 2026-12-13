@@ -269,7 +269,7 @@ final class PairComparisonTests: XCTestCase {
     func testUnmodeledGenericPairBuildsDossierForComparison() throws {
         let now = date(2026, 6, 20, hour: 18)
         let apple = DeviceDescriptor(name: "AirPods Pro", model: "0x2024", localIdentifier: "apple-1")
-        let sony = DeviceDescriptor(name: "WH-1000XM5", model: "Sony", localIdentifier: "sony-1")
+        let sony = DeviceDescriptor(name: "WH-Unknown", model: "Sony", localIdentifier: "sony-1")
         var aggregate = ListeningAggregate()
         aggregate.ingest([
             RawListeningSample(start: date(2026, 6, 19, hour: 8), end: date(2026, 6, 19, hour: 9), decibels: 72, device: apple),

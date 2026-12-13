@@ -1,6 +1,196 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Apple & Beats · %lld/%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 与 Beats · %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "3D model downloads": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 模型下载"
+          }
+        }
+      }
+    },
+    "Opening a 3D card can request a static file. The host sees your IP address and which model was requested. Earprint sends no listening records, device names or accessory IDs.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 3D 卡片时可能会下载静态文件。托管服务可以看到 IP 地址和所请求的模型。Earprint 不发送聆听记录、设备名称或配件标识符。"
+          }
+        }
+      }
+    },
+    "3D model sources and licenses": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 模型来源与许可"
+          }
+        }
+      }
+    },
+    "Choose a model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择型号"
+          }
+        }
+      }
+    },
+    "Choose a 3D model for each pair. This only changes the card, never your listening history.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为每副耳机选择 3D 模型。此设置只改变卡片外观，不会改动聆听记录。"
+          }
+        }
+      }
+    },
+    "Match headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匹配耳机型号"
+          }
+        }
+      }
+    },
+    "Automatic matching": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动匹配"
+          }
+        }
+      }
+    },
+    "Generic earbuds": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用入耳式耳机"
+          }
+        }
+      }
+    },
+    "Included": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已内置"
+          }
+        }
+      }
+    },
+    "Preview in 3D": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览 3D 模型"
+          }
+        }
+      }
+    },
+    "Model details": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型详情"
+          }
+        }
+      }
+    },
+    "3D models": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 模型"
+          }
+        }
+      }
+    },
+    "Opening a 3D card downloads its model if needed. Downloads are cached on this device. Models are adapted for scale, materials and performance under CC BY 4.0. Use the menu for the original work and license.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 3D 卡片时按需下载模型，下载后会缓存在本机。模型根据 CC BY 4.0 许可调整了比例、材质或面数，点按菜单可查看原作及许可。"
+          }
+        }
+      }
+    },
+    "Search brand or model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索品牌或型号"
+          }
+        }
+      }
+    },
+    "Select Match headphones to choose a 3D model or a generic card.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按「匹配耳机型号」，选择专属 3D 模型或通用卡片。"
+          }
+        }
+      }
+    },
+    "Browse all 3D models": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览全部 3D 模型"
+          }
+        }
+      }
+    },
+    "Retry 3D download": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新下载 3D 模型"
+          }
+        }
+      }
+    },
+    "Loading 3D model…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载 3D 模型…"
+          }
+        }
+      }
+    },
     "Archive": {
       "localizations": {
         "zh-Hans": {
@@ -5705,12 +5895,12 @@
         }
       }
     },
-    "Processed on your iPhone with no account, cloud servers, or tracking.": {
+    "Listening history is processed on your iPhone without accounts or tracking.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全程在本机处理，无需注册账号，绝不上传服务器或追踪数据。"
+            "value": "聆听历史在本机处理，无需账号，不追踪用户。"
           }
         }
       }

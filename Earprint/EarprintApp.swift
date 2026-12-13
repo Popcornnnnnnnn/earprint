@@ -67,6 +67,7 @@ struct EarprintApp: App {
                         pairRecords: library.snapshot?.pairRecords ?? [:],
                         hiddenGenericCards: library.hiddenGenericCards,
                         archiveCards: library.archiveCards,
+                        onAssignModel: { library.assignModel($0, to: $1) },
                         onApplyPairGrouping: { await library.applyPairGrouping($0, lifecycle: lifecycleStore, colors: colorStore) },
                         onConnectHealth: { Task { await library.connectAndSync() } },
                         onPreviewFirstLaunch: previewFirstLaunch,

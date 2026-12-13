@@ -5,6 +5,7 @@ import SwiftUI
 private enum VaultCardSnapshotCache {
     private struct Key: Hashable {
         let cardID: String
+        let modelKey: HeadphoneModelKey
         let aliasIDs: [String]
         let lifetimeMinutesHundredths: Int
         let sessions: Int
@@ -25,6 +26,7 @@ private enum VaultCardSnapshotCache {
     ) -> HeadphoneCard {
         let key = Key(
             cardID: liveCard.id,
+            modelKey: liveCard.modelKey,
             aliasIDs: liveCard.aliasIDs,
             lifetimeMinutesHundredths: Int((liveCard.lifetimeMinutes * 100).rounded()),
             sessions: liveCard.sessions,
@@ -61,6 +63,7 @@ struct CollectionView: View {
     var pairRecords: [String: PairListeningRecord] = [:]
     var hiddenGenericCards: [HeadphoneCard] = []
     var archiveCards: [HeadphoneCard]? = nil
+    var onAssignModel: ((String?, String) -> Void)? = nil
     var onApplyPairGrouping: ((PairGroupingChange) async -> Bool)? = nil
     var onConnectHealth: (() -> Void)? = nil
     var onPreviewFirstLaunch: (() -> Void)? = nil
@@ -257,8 +260,8 @@ struct CollectionView: View {
                             showComparison = true
                         }
                     }
-                    if !hiddenGenericCards.isEmpty {
-                        collectionLink("Other Headphones", symbol: "headphones") {
+                    if !isSampleData && !routeCards.isEmpty && onAssignModel != nil {
+                        collectionLink("Match headphones", symbol: "headphones") {
                             showGenericCards = true
                         }
                     }
@@ -301,7 +304,7 @@ struct CollectionView: View {
             if let debugSelection = debugPreviewSelection {
                 CardDetail(
                     card: debugSelection,
-                    cards: ModelGalleryCatalog.allCards,
+                    cards: debugSelection.modelKey.catalogModel == nil ? ModelGalleryCatalog.allCards : [debugSelection],
                     isModelPreview: true,
                     unlockedPreviewIDs: ModelGalleryCatalog.unlockedIDs(for: cards),
                     catalogDetails: ModelGalleryCatalog.detailsByCardID,
@@ -384,7 +387,7 @@ struct CollectionView: View {
             .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showGenericCards) {
-            OtherHeadphonesSheet(pairs: hiddenGenericCards)
+            OtherHeadphonesSheet(pairs: hiddenGenericCards + cards) { onAssignModel?($0, $1) }
                 .presentationDragIndicator(.visible)
         }
         .sheet(item: $pairGroupingCardID) { presented in
@@ -594,7 +597,7 @@ struct CollectionView: View {
         let title: LocalizedStringKey = hiddenGenericCards.isEmpty ? "No supported headphones yet" : "No cards yet"
         let hint: LocalizedStringKey = hiddenGenericCards.isEmpty
             ? "Sync Apple Health to find headphones for your Collection."
-            : "These headphones are tracked in Rings. A dedicated 3D model is required for a Collection card."
+            : "Select Match headphones to choose a 3D model or a generic card."
         return VStack(spacing: 14) {
             if isLoading {
                 ProgressView()
@@ -809,7 +812,7 @@ struct CollectionView: View {
         if !demoStarted,
            let i = args.firstIndex(of: "-modelPreview"), i + 1 < args.count {
             let targetID = args[i + 1]
-            if let targetCard = ModelGalleryCatalog.allCards.first(where: { $0.id == targetID || $0.modelKey.rawValue == targetID }) {
+            if let targetCard = CollectionModel.byID[targetID]?.previewCard ?? ModelGalleryCatalog.allCards.first(where: { $0.id == targetID || String(describing: $0.modelKey) == targetID }) {
                 demoStarted = true
                 if let fIdx = args.firstIndex(of: "-modelFinish"), fIdx + 1 < args.count {
                     let finishID = args[fIdx + 1]
@@ -883,7 +886,7 @@ enum ModelGalleryCatalog {
         case .airpodsPro: return .airPodsPro
         case .airpodsMax: return .airPodsMax
         case .beatsEarbuds, .beatsEarhook, .beatsOverEar: return .beats
-        case .earbudsGeneric, .overEarGeneric: return nil
+        case .earbudsGeneric, .overEarGeneric, .catalog, .genericCard: return nil
         }
     }
 
@@ -993,6 +996,18 @@ struct ModelGalleryView: View {
         ZStack {
             List {
                 Section {
+                    NavigationLink {
+                        ModelBrowser()
+                    } label: {
+                        HStack {
+                            Label("Browse all 3D models", systemImage: "cube.transparent")
+                            Spacer()
+                            Text(verbatim: String(CollectionModel.all.count)).foregroundStyle(.secondary)
+                        }
+                    }
+                    .listRowBackground(Theme.card)
+                }
+                Section {
                     HStack(spacing: 12) {
                         Image(systemName: "trophy.fill")
                             .font(.title3)
@@ -1000,7 +1015,7 @@ struct ModelGalleryView: View {
                             .frame(width: 34, height: 34)
                             .background(Theme.moderateColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(unlockedIDs.count) of \(ModelGalleryCatalog.allAppleAndBeatsCount) unlocked")
+                            Text("Apple & Beats · \(unlockedIDs.count)/\(ModelGalleryCatalog.allAppleAndBeatsCount)")
                                 .font(.subheadline.weight(.semibold))
                             Text("Listen with any supported pair to add it to your Collection.")
                                 .font(.caption)
@@ -1438,6 +1453,9 @@ struct CardDetail: View {
     @State private var isHiding3DForSwap = false
     @State private var swapHideToken = 0
     @State private var modelReloadNonce = 0
+    @State private var preparedAsset: String?
+    @State private var failedAsset: String?
+    @State private var retryDownload = 0
     @State private var loaded3DCardID: String? = nil
     @State private var settled3DCardID: String? = nil
     @State private var settle3DTask: Task<Void, Never>? = nil
@@ -1486,7 +1504,8 @@ struct CardDetail: View {
     }
 
     private func resolvedAssetName(for item: HeadphoneCard) -> String? {
-        item.modelAssetName
+        if let remote = item.modelKey.catalogModel, remote.sha256 != nil, preparedAsset != remote.id { return nil }
+        return item.modelAssetName
     }
 
     private var deckHasAny3DModel: Bool {
@@ -1586,6 +1605,31 @@ struct CardDetail: View {
         .accessibilityAction(.escape) { dismissDetail() }
         .overlay(alignment: .topTrailing) {
             topCloseButton
+        }
+        .overlay(alignment: .topLeading) {
+            if let entry = card.modelKey.catalogModel, entry.sha256 != nil, preparedAsset != entry.id {
+                Group {
+                    if failedAsset == entry.id {
+                        Button { retryDownload += 1 } label: {
+                            Label("Retry 3D download", systemImage: "arrow.clockwise")
+                        }
+                    } else {
+                        HStack { ProgressView(); Text("Loading 3D model…") }
+                    }
+                }
+                .font(.footnote.weight(.medium))
+                .padding(.horizontal, 12).frame(minHeight: 40)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.leading, 14).padding(.top, 12)
+            }
+        }
+        .task(id: (card.modelAssetName ?? "") + "-\(retryDownload)") {
+            failedAsset = nil
+            guard let entry = card.modelKey.catalogModel, entry.sha256 != nil else { return }
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+            let ready = await HeadphoneModelLoader.prepare(entry)
+            guard !Task.isCancelled else { return }
+            if ready { preparedAsset = entry.id } else { failedAsset = entry.id }
         }
         .readLayoutSpace($space)
         .onChange(of: canShowFlipHint, initial: true) { _, canShow in

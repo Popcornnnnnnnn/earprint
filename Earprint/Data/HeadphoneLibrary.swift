@@ -117,11 +117,20 @@ final class HeadphoneLibrary: ObservableObject {
         rebuildDerivedCache(now: Date())
     }
 
+    func assignModel(_ choice: String?, to id: String) {
+        guard let pair = snapshot?.devices.first(where: { $0.id == id }),
+              !pair.isUnattributed, pair.isOtherHeadphone || pair.model.key.hasDedicatedModel else { return }
+        ModelAssignments().set(choice, for: id)
+        objectWillChange.send()
+        rebuildDerivedCache()
+    }
+
     private func rebuildDerivedCache(now: Date = Date(), calendar: Calendar = .current) {
         cacheDayStart = calendar.startOfDay(for: now)
         cacheLanguage = AppLanguage.current
 
-        if let snapshot, !snapshot.isEmpty {
+        if let original = snapshot, !original.isEmpty {
+            let snapshot = ModelAssignments().applying(to: original)
             let primarySummary = snapshot.homeSummary(now: now, calendar: calendar) ?? SampleData.summary
             let combined = snapshot.combinedHomeSummary(now: now, calendar: calendar) ?? primarySummary
             var byID: [String: ListeningSummary] = [:]
