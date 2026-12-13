@@ -17,6 +17,7 @@
     <img src="https://img.shields.io/badge/HealthKit-100%25%20On--Device-34C759?style=flat-square" alt="100% On-Device">
     <a href="https://popcornnnnnnnn.github.io/earprint/privacy.html"><img src="https://img.shields.io/badge/Privacy%20Policy-Data%20Not%20Collected-5856D6?style=flat-square" alt="Privacy Policy"></a>
     <a href="https://popcornnnnnnnn.github.io/earprint/support.html"><img src="https://img.shields.io/badge/Support%20%26%20FAQ-Live-FF9F0A?style=flat-square" alt="Support & FAQ"></a>
+    <a href="https://linux.do/"><img src="https://img.shields.io/badge/Community-LINUX%20DO-FFB003?style=flat-square" alt="LINUX DO"></a>
   </p>
 
   <p>
@@ -183,6 +184,7 @@ plutil -p build/Build/Products/Release-iphoneos/Earprint.app/Info.plist \
 - **Website:** <https://popcornnnnnnnn.github.io/earprint/>
 - **Privacy Policy:** <https://popcornnnnnnnn.github.io/earprint/privacy.html>
 - **Support & FAQ:** <https://popcornnnnnnnn.github.io/earprint/support.html>
+- **Community:** [LINUX DO](https://linux.do/)
 - **Contact:** Weizhi Wang (`wmax43906@gmail.com`)
 
 ### 3D Model Attributions (CC-BY 4.0)

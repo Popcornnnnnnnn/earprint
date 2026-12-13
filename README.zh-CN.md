@@ -17,6 +17,7 @@
     <img src="https://img.shields.io/badge/HealthKit-100%25%20On--Device-34C759?style=flat-square" alt="100% 本地运行">
     <a href="https://popcornnnnnnnn.github.io/earprint/privacy.html"><img src="https://img.shields.io/badge/Privacy%20Policy-Data%20Not%20Collected-5856D6?style=flat-square" alt="隐私政策"></a>
     <a href="https://popcornnnnnnnn.github.io/earprint/support.html"><img src="https://img.shields.io/badge/Support%20%26%20FAQ-Live-FF9F0A?style=flat-square" alt="支持与常见问题"></a>
+    <a href="https://linux.do/"><img src="https://img.shields.io/badge/Community-LINUX%20DO-FFB003?style=flat-square" alt="LINUX DO"></a>
   </p>
 
   <p>
@@ -183,6 +184,7 @@ plutil -p build/Build/Products/Release-iphoneos/Earprint.app/Info.plist \
 - **网站：** <https://popcornnnnnnnn.github.io/earprint/>
 - **隐私政策：** <https://popcornnnnnnnn.github.io/earprint/privacy.html>
 - **支持与常见问题：** <https://popcornnnnnnnn.github.io/earprint/support.html>
+- **开源社区：** [LINUX DO](https://linux.do/)
 - **联系作者：** Weizhi Wang（`wmax43906@gmail.com`）
 
 ### 3D 模型署名（CC-BY 4.0）
